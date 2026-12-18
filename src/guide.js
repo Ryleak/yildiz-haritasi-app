@@ -1,3 +1,6 @@
+import {aspectText} from './aspect-stories.js';
+import {signStory} from './sign-stories.js';
+import {pointAspect} from './points.js';
 import {atlasTopics,windowsFor,transitWords} from './periods.js';
 import {readChart,reading,yearly,cityReading} from './reading.js';
 const $=id=>document.getElementById(id);
@@ -77,7 +80,10 @@ export function skyGuide(sky,profile,preview=false){
    const asp=i===11?ch.aspects.filter(([,b])=>b===10).map(([a,b,ang,e,m])=>[a,11,180-ang,e,m]):ch.aspects.filter(([a,b])=>a===i||b===i);
    get('.orbit').innerHTML=wheel(ch,i,hs);
    sys.options[0].textContent=ch.fallback?'Porphyry':'Placidus';
-   const msg=reading(ch,i,hs,context);
+   const nearest=asp.find(([,b])=>b<10)||asp[0];
+   const note=nearest&&(nearest[1]<10?aspectText(...nearest):pointAspect(...nearest));
+   const related=note?`<details><summary>${name[nearest[0]]} – ${name[nearest[1]]} · ${kinds[nearest[2]]}</summary>${note}</details>`:'';
+   const msg=[reading(ch,i,hs,context),signStory(ch,i)].filter(Boolean).join(' ')+related;
    get('.explain').innerHTML=`<small>${ch.city} · ${date(ch.date)}</small><strong>${title(ch,i,hs)}</strong><div>${msg}</div><div class="miniangles">${asp.map(([a,b,ang,e])=>`<button data-dot="${a===i?b:a}">${name[a===i?b:a]} · ${kinds[ang]} <small>${dm(e)}</small></button>`).join('')||'<small>Bu seçimde gösterilen bir açı yok.</small>'}</div>`;
    get('.note').innerHTML=desc(ch,+pick.value,hs);
    get('.positions').innerHTML=`<div class="values">${ch.x.map((x,j)=>`<div><b>${name[j]}</b> ${title(ch,j,hs)}</div>`).join('')}</div><div class="values">${ch.c.map((x,j)=>`<div><b>${j+1}. ev</b> ${degree(hs==='h'?x:Math.floor(ch.x[16]/30)*30+30*j)}</div>`).join('')}</div>`;
@@ -95,6 +101,10 @@ export function skyGuide(sky,profile,preview=false){
  $('angles').innerHTML=`<div class="skytools"><label>Açıları süz<select id="angleFilter"><option value="all">Bütün göstergeler</option><option value="main">On ana gökcismi</option>${options(name.slice(0,18),-1)}</select></label></div><div id="angleRows"></div>`;
  function renderAngles(){
   const f=$('angleFilter').value,rows=+f===11?birth.aspects.filter(([,b])=>b===10).map(([a,b,ang,e,m])=>[a,11,180-ang,e,m]):birth.aspects.filter(([a,b])=>f==='all'||(f==='main'?b<10:a===+f||b===+f));
+  const ids=new Set(rows.map(([a,b])=>a+'-'+b));
+  for(const el of $('aspectNotes').children)el.hidden=!ids.has(el.dataset.pair);
+  const points=rows.filter(([,b])=>b>=10);
+  $('pointNotes').innerHTML=points.length?`<details${f==='all'?'':' open'}><summary>Eksenler ve yardımcı noktalar · ${points.length}</summary><p><small>Bu bağlantılar ana yoruma ek bir bakış sunar. Tek başlarına bir olayın habercisi sayılmazlar.</small></p>${points.map(([a,b,k])=>`<p><b>${name[a]} – ${name[b]} · ${kinds[k]}</b><br>${pointAspect(a,b,k)}</p>`).join('')}</details>`:'';
   $('angleRows').innerHTML=`<small>${rows.length} açı · Sapma küçükten büyüğe · ${hours[1]}</small>`+rows.map(([a,b,ang,e,m])=>`<div class="angle"><b>${name[a]} – ${name[b]}</b><span>${kinds[ang]} ${ang}°</span><span>${dm(e)}</span><small>${m>0?'Yaklaşan':m<0?'Ayrılan':'Sabit nokta'}</small></div>`).join('')+(rows.length?'':'Seçilen sınırlar içinde açı yok.')+(+f===11?'Güney düğümünü seçtiğin için karşı uçtaki açıların eşdeğerlerini görüyorsun.':'');
  }
  $('angleFilter').onchange=renderAngles;renderAngles();

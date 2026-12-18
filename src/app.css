@@ -83,3 +83,10 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 #basis{color:var(--muted)}
 #persona{scroll-margin-top:15px}
 #methods{max-width:76ch}
+
+#second:not(:empty){border-inline-start:3px solid var(--red);padding:0 0 0 16px;margin:18px 0 22px;max-width:72ch;scroll-margin-top:24px}
+#second h3{font-size:1rem;margin:0}
+#second p{margin:5px 0}
+#houses details{margin:-14px 0 22px;max-width:72ch}
+#pointNotes{max-width:72ch}
+#aspectNotes [hidden]{display:none}
