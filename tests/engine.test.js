@@ -41,7 +41,7 @@ test('Dönüşler, yer değişimi, geçiş anı ve artık gün',()=>{
  assert.deepEqual(sky.rel[1].x.slice(0,14),b.x.slice(0,14));
  const events=scan(s,b,input.start);
  assert.ok(events.length>10);
- for(const [t,p,k] of events)near(s.calc_ut(t,p,4)[0],k===18?b.c[6]:b.x[k],.00001);
+ for(const [t,p,k] of events)near(s.calc_ut(t,p,4)[0],k===18?b.c[6]:k===19?b.c[8]:k===20?b.c[3]:b.x[k],.00001);
 });
 test('Dizin yerel ve geçerli',()=>{
  const rows=JSON.parse(readFileSync('src/cities.json'));

@@ -55,13 +55,13 @@ export function calculate(s,{jd,home,base,locations,birthYear,start}){
 // Only report actual crossings, ignore the discontinuity at 180 degrees.
 export function scan(s,b,start){
  const list=[],begin=Math.max(b.t,s.julday(start,1,1,0)),end=s.julday(start+31,1,1,0);
- for(const [p,targets] of [[6,[6,16,17]],[5,[5,3,18,17]],[7,[16,17]],[9,[17]]]){
+ for(const [p,targets] of [[6,[6,16,17]],[5,[5,3,18,17,19,20]],[7,[16,17]],[9,[17]]]){
   const pos=t=>s.calc_ut(t,p,4)[0];
   let t=begin,u=pos(t);
   while(t<end){
    const to=Math.min(end,t+1),w=pos(to);
    for(const k of targets){
-    const x=k===18?b.c[6]:b.x[k],a=diff(u,x),z=diff(w,x);
+    const x=k===18?b.c[6]:k===19?b.c[8]:k===20?b.c[3]:b.x[k],a=diff(u,x),z=diff(w,x);
     if(Math.abs(a)>1||a*z>0||a===0)continue;
     let lo=t,hi=to;
     for(let i=0;i<22;i++){

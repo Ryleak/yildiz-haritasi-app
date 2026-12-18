@@ -70,3 +70,8 @@ dialog p,article p{margin:15px 0;max-width:76ch}
  #trRows,#angleRows{max-height:none!important;overflow:visible!important}
  .skygrid,p,.geo{break-inside:avoid}h2{break-after:avoid}
 }
+
+.citypick{display:grid;grid-template-columns:1fr auto;gap:6px 12px;border-bottom:1px solid var(--line);text-align:left;padding:14px 5px;width:100%;line-height:1.55;border-radius:0}
+.citypick span,#windows strong{color:var(--red);font-weight:600}
+.citypick small{grid-column:1/-1;font-size:.92rem}
+#themes{margin-bottom:28px}#windows p{margin-bottom:24px}

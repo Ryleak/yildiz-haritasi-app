@@ -1,3 +1,4 @@
+import {atlasTopics,windowsFor,transitWords} from './periods.js';
 import {readChart,reading,yearly,cityReading} from './reading.js';
 const $=id=>document.getElementById(id);
 export function skyGuide(sky,profile,preview=false){
@@ -56,6 +57,7 @@ export function skyGuide(sky,profile,preview=false){
 
  if(preview)return wheel(birth,0,'h');
  const hours=natal.map(c=>c.date.slice(11));
+ name.push('9. ev','Dip noktası');
  const context={name,zodiac,key,mode,area,degree,dm,date,num,title,kinds,wrap};
  readChart(sky,profile,context);
  const years=solar.map(ch=>yearly(ch,context));
@@ -97,12 +99,9 @@ export function skyGuide(sky,profile,preview=false){
  }
  $('angleFilter').onchange=renderAngles;renderAngles();
 
- const chapters=[
- 'Kimliğinde neyi kendi kararınla değiştirmek istiyorsun?','Hangi harcama veya beceri sana kalıcı bir değer sağlıyor?','Kime neyi daha açık anlatabilirsin?','Günün sonunda dönmek istediğin evi tarif et.','Takvime sadece keyif için ne koyacaksın?','Hangi günlük işi daha iyi bir yöntemle yapabilirsin?','Kararı tek başına vermek yerine kiminle müzakere edeceksin?','Ortak bir yükü paylaşmak için hangi açık anlaşmaya ihtiyacın var?','Hangi yabancı dil veya eğitim deneyimini yerinde sınayabilirsin?','Hangi işinin sonucunu görünür kılacaksın?','Kimlerle ortak bir proje üreteceksin?','Dinlenebilmek için hangi sorumluluğu bırakacaksın?'];
-
  chartUI('returns',solar,[profile.base.city+' · Güneş dönüşü',...solar.map(c=>c.year+' · '+c.age+' yaş')],0,0,(ch,i,hs)=>
-  `<b>${years[i][0]} · ${years[i][1]}</b><br>${years[i][2]}<br><br><b>Dönüşün sorusu</b> · ${chapters[ch[hs][0]-1]}<br>Güneş ${ch[hs][0]}. evde, Ay ${ch[hs][1]}. evde. Ay’ın alanı ${area[ch[hs][1]-1]}.<br><b>İkincil ilerletim</b> · Doğumdan ${ch.age} gün sonraki Güneş ${degree(ch.progress[0])}, Ay ${degree(ch.progress[1])}.`);
- const pairs={'6-6':'Sorumluluk','6-16':'Kişisel sınırlar','6-17':'Yetki ve görev','5-5':'Eğitim','5-3':'Değerler ve yakınlık','5-17':'Görünürlük','5-18':'Ortaklık','7-16':'Yeni yön','7-17':'Meslekte yenilik','9-17':'Güç ve meslek'};
+  `<b>${ch.year} · ${yearly(ch,context,hs)[1]}</b><br>${yearly(ch,context,hs)[2]}<br><b>İkincil ilerletim</b> · Doğumdan ${ch.age} gün sonraki Güneş ${degree(ch.progress[0])}, Ay ${degree(ch.progress[1])}.`);
+ const pairs={'5-19':'Okul ve yurt dışı','5-20':'Yuva','6-6':'Sorumluluk','6-16':'Kişisel sınırlar','6-17':'Yetki ve görev','5-5':'Eğitim','5-3':'Değerler ve yakınlık','5-17':'Görünürlük','5-18':'Ortaklık','7-16':'Yeni yön','7-17':'Meslekte yenilik','9-17':'Güç ve meslek'};
  $('transits').innerHTML=`<div class="skytools"><label>Geçiş konusu<select id="trFilter"><option value="">Tüm geçişler</option>${Object.entries(pairs).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label></div><div id="trRows"></div>`;
  function renderTransit(){
   const f=$('trFilter').value;if(!events.length){$('trRows').textContent='Geçişler hesaplanıyor…';return}
@@ -133,8 +132,7 @@ export function skyGuide(sky,profile,preview=false){
   $('skyBody').value='auto';$('mapHour').value=1;$('skyCity').value=row.dataset.city;
   $('atlas').onchange();$('atlas').scrollIntoView();$('skyCity').focus({preventScroll:true});
  };
- const tests=[
- 'İş dışındaki kimliğini hangi çevrede gösterebilirsin?', 'Seni evinde hissettirecek üç şey orada ne kadar erişilebilir?', 'Haftada kaç kez yerel dilde gerçekten konuşacaksın?', 'Ortak ilgi duyduğun bir etkinliğin saatini ve maliyetini araştır.', 'Yeni tempoda spor ve dinlenme için kaç akşamın kalır?', 'Hangi ekipte biri sana mentorluk edebilir?', 'İlk altı ayda hangi sorumlulukları tek başına üstleneceksin?', 'Deneme süresinde yön değiştirebilmen için ne gerekli?', 'Orada çalışan birinden hayalindeki sıradan günü doğrulamasını iste.', 'Sana verilen yetkiyle hesap vereceğin sonuçlar dengeli mi?'];
+ atlasTopics(cities,places,birth,nearest,name,axes,rel,num);
  $('atlas').innerHTML=`<div class="skytools"><label>Şehir<select id="skyCity">${options(cities,1)}</select></label><label>Gökyüzü hatları<select id="skyBody"><option value="auto">En yakın hattı izle</option>${options(name.slice(0,10),-1)}</select></label><label>Doğum saati<select id="mapHour">${options(hours,1)}</select></label></div><div id="carto"></div><div id="cityReading"></div>`;
  function renderMap(){
   const city=cities[+$('skyCity').value],[lat,lon]=places[city],ch=natal[+$('mapHour').value];
@@ -159,7 +157,7 @@ export function skyGuide(sky,profile,preview=false){
   $('carto').innerHTML=`<div class="geo"><svg viewBox="-180 -80 360 150" role="img" aria-label="${city} ve ${name[i]} hatları">${earth}${marker(2.5)}</svg>
     <div class="geokey"><b>● ${city}</b> ${axes.map((a,j)=>`<span class="geo${j}">━ ${a}</span>`).join('')}</div></div>
    <div class="closemap"><svg viewBox="${Math.max(-180,Math.min(140,lon-20))} ${Math.min(42,Math.max(-80,-lat-14))} 40 28" role="img" aria-label="${city} çevresi, 40 boylam derecesi">${earth}${marker(.8)}</svg>
-   <div><b>${city} · ${name[i]} ${axes[best.k]}</b><br>${num(best.d)}° boylam farkı · ${topics[best.k]}<br>${tests[i]}<br><small>Yakın görünüm 40° · Haritadaki beyaz nokta şehir merkezi.</small></div></div>
+   <div><b>${city} · ${name[i]} ${axes[best.k]}</b><br>${num(best.d)}° boylam farkı · ${topics[best.k]}<br><small>Yakın görünüm 40° · Haritadaki beyaz nokta şehir merkezi.</small></div></div>
    <details><summary>${name[i]} hatlarının bu enlemdeki boylamları</summary>${lineRows.map(({k,x,d})=>`<div class="georow"><b>${axes[k]}</b> ${geo(x)} <span>${num(d)}° fark</span></div>`).join('')}</details>
    <b>${city} için en yakın üç hat</b>${lines.slice(0,3).map(({i,k,x,d})=>`<button class="georow" data-line="${i}"><b>${name[i]} ${axes[k]}</b> ${geo(x)} <span>${num(d)}° fark</span></button>`).join('')}
    <small>Şehir ${num(Math.abs(lat))}° ${lat<0?'G':'K'} · ${geo(lon)}. On gökcismi ve dört hat tarandı. Yakınlık, yaşam kalitesini ölçmez.</small>`;
@@ -185,11 +183,12 @@ export function skyGuide(sky,profile,preview=false){
   $('trCount').textContent=list.length+' temas';
   for(const op of [...$('trFilter').options])if(op.value&&!list.some(([,p,k])=>op.value===p+'-'+k))op.remove();
   if(!list.length)$('trRows').textContent='Bu aralıkta seçilen temas yok.';else renderTransit();
-  $('timeline').innerHTML=Object.entries(pairs).map(([k,label])=>{
+  windowsFor(list,profile,date);
+  $('timeline').innerHTML=Object.entries(pairs).filter(([id])=>!id.startsWith('5-')||id==='5-5').map(([k,label])=>{
     const hits=list.filter(([,p,t])=>p+'-'+t===k);
     if(!hits.length)return '';
     const [,p,t]=hits[0];
-    const advice={'6-6':'Sürdürmek istediğin sorumlulukları yeniden seç. Üstlendiğin bir işi devretmenin koşullarını yaz.','6-16':'Sana ait olmayan bir beklentiyle kendi sınırını ayır.','6-17':'Yetkinle taşıdığın sorumluluk dengeli mi? Görev tanımını yeniden oku.','5-5':'Öğrendiğin bir konuyu birine öğret ve sonraki eğitimini ona göre seç.','5-3':'Yakınlık ve cömertlik üzerine düşün. Keyifli bir plana para ve zaman sınırını baştan ekle.','5-17':'Sergileyebileceğin bir çalışmayı tamamla ve güvenilir birinden görüş al.','5-18':'Bir kişiye ortak bir deneyim öner. İlişkide veya ortaklıkta iki tarafın beklentisini dinle.','7-16':'Kendini farklı tanıtabileceğin küçük bir deneme yap.','7-17':'Bir iş değişikliğini önce kısa bir projede sına.','9-17':'Karar gücünü kiminle paylaşıyorsun? Yerini bir gün devredebileceğin bir kişiye alan aç.'};
+    const advice=transitWords;
     return `<p><b>${label} · ${name[p]} ve ${name[t]}</b><br>${hits.map(([d])=>date(d).split(' · ')[0]).join(' / ')}<br>${advice[k]}</p>`;
   }).join('');
  };

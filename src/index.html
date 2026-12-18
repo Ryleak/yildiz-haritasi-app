@@ -56,21 +56,21 @@
 <div id="persona"><strong id="character"></strong><p id="sentence"></p>
 <div><button id="whyBtn" aria-expanded="false">Bu unvan nasıl çıktı?</button><button id="copy">Özeti kopyala</button><button id="print">Yazdır</button></div>
 <small id="why" hidden></small><small id="feedback" role="status"></small></div>
-<nav class="skylinks" aria-label="Kısa yollar"><a href="#acilar">Açılar</a><a href="#iliskiler">İlişkiler</a><a href="#yillar">Güneş dönüşü</a><a href="#gecisler">Geçişler</a><a href="#dunya">Dünya haritası</a></nav>
+<nav class="skylinks" aria-label="Kısa yollar"><a href="#acilar">Açılar</a><a href="#iliskiler">İlişkiler</a><a href="#gecisler">Yaş dönemleri</a><a href="#yillar">Güneş dönüşü</a><a href="#dunya">Dünya haritası</a></nav>
 <div id="natal"></div>
 <p>Çemberdeki bir simgeyi veya listeden bir göstergeyi seç. Dış kuşakta burçlar, içte ev numaraları var. Çizgiler açılara, ince uçlar gerçek derecelere gider. AS doğu ufku, DS batı ufku, MC tepe ve IC dip noktasıdır.</p>
 <p>Yazılı yorumlar ilk girdiğin saat ve ana ev sistemiyle hazırlanır. Seçiciler yalnız kendi görsellerini ve yanlarındaki açıklamaları günceller. Astrolojik yorumlar eğlence ve kişisel düşünme amaçlıdır.</p>
 <h2 id="uclu">Güneş, Ay ve yükselen</h2><div id="signature"></div>
 <h2 id="oruntu">Yönetici ve elementler</h2><div id="pattern"></div><div id="figureNotes"></div>
-<h2 id="gezegenler">On gökcismi</h2><div id="allplanets"></div>
+<h2 id="gezegenler">Merkür’den Plüton’a</h2><div id="allplanets"></div>
 <h2 id="evler">On iki ev</h2><div id="houses"></div>
 <h2 id="acilar">Açılar ve yorumları</h2><div id="angles"></div><div id="aspectNotes"></div><div id="shapeNotes"></div>
 <h2 id="dugumler">Düğümler ve özel noktalar</h2><div id="extra"></div>
 <h2 id="iliskiler">İlişkiler, evlilik ve çocuk</h2><div id="love"></div>
 <h2 id="kariyer">Kariyer ve para</h2><div id="work"></div><div id="jobNotes"></div>
 <h2 id="yillar">Güneş dönüşleri</h2><p id="yearIntro"></p><div id="returns"></div><div id="annualNotes"></div>
-<h2 id="gecisler">Gezegen geçişleri</h2><strong id="trCount"></strong><p id="period"></p><div id="transits"></div><div id="timeline"></div>
-<h2 id="dunya">Dünya haritası</h2><p id="citiesInfo"></p><div id="atlas"></div><div id="compare"></div>
+<h2 id="gecisler">Yaş dönemleri ve geçişler</h2><strong id="trCount"></strong><p id="period"></p><div id="windows"></div><div id="transits"></div><div id="timeline"></div>
+<h2 id="dunya">Dünya haritası</h2><p id="citiesInfo"></p><div id="themes"></div><div id="atlas"></div><div id="compare"></div>
 <p>Üst meridyen MC, alt meridyen IC, doğuş ASC ve batış DSC. Bunlar sırasıyla meslek, aidiyet, kendini sunma ve ortaklık temalarıyla yorumlanır. Hesapta en yakın çizginin mutlaka ilk sırada çıkması o şehri sana uygun kılmaz.</p>
 <h2 id="yer">Yer değişimi haritası</h2><p>Aynı evrensel anda başka bir yerden bak. Gezegen boylamları aynı kalırken ufuk, evler, Vertex ve Şans noktası değişebilir. Saat doğum yerinin saatidir.</p><div id="relocate"></div>
 <h2 id="saat">Saat ve ev sistemi</h2><div id="variation"></div>
@@ -84,7 +84,7 @@
 <p>Burç konumları astronomik bir hesaptır. Kişilik, başarı veya evlilik gibi sonuçlar bu yöntemle güvenilir şekilde öngörülemez. <a href="https://www.nature.com/articles/318419a0">Çift kör çalışma</a> ve <a href="https://link.springer.com/article/10.1186/s41118-020-00103-5">evlilik araştırması</a>.</p>
 <p><a href="https://www.astro.com/swisseph/swephprg.htm">Swiss Ephemeris</a> 2.10.03, tropikal jeosantrik boylamlar, Moshier ve Kiron için efemeris dosyası. <a href="https://github.com/prolaxu/swisseph-wasm">WebAssembly bağlayıcısı</a>. Evler ekliptik boylam aralıklarından bulunur. Placidus tanımsızsa Porphyry gösterilir. ASC, MC, gerçek Ay düğümü, ortalama Ay apojesi ve Vertex kullanılır.</p>
 <p>Kavuşum ve karşıtlık 6°, kare ve üçgen 5°, altmışlık 4° toleranslı. Güneş veya Ay’a 1° eklenir. Ek noktalarda sınır 3°. Güney düğümü kuzeyin karşılığı olarak ayrı seçilebilir. Değerleri yuvarlamadan önce karşılaştırıyoruz.</p>
-<p>Jüpiter’in doğum Jüpiter’i, Venüs, DS ve MC ile, Satürn’ün doğum Satürn’ü, AS ve MC ile, Uranüs’ün AS ve MC ile, Plüton’un MC ile kavuşumları günlük aralıklarda taranır. Hedef geçilirse saat ikiye bölme yöntemiyle daraltılır. İki örnek arasındaki çok kısa geri dönüşler gözden kaçabilir. Gelecekteki yerel saatler bugünkü kurallara bağlıdır.</p>
+<p>Jüpiter’in doğum Jüpiter’i, Venüs, DS, MC, IC ve 9. ev başlangıcı ile, Satürn’ün doğum Satürn’ü, AS ve MC ile, Uranüs’ün AS ve MC ile, Plüton’un MC ile kavuşumları günlük aralıklarda taranır. Hedef geçilirse saat ikiye bölme yöntemiyle daraltılır. İki örnek arasındaki çok kısa geri dönüşler gözden kaçabilir. Gelecekteki yerel saatler bugünkü kurallara bağlıdır.</p>
 <p>Şehirler <a href="https://www.geonames.org/">GeoNames</a> verilerinden seçilip sadeleştirildi. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Saat dilimleri <a href="https://momentjs.com/timezone/">Moment Timezone</a> ve <a href="https://www.iana.org/time-zones">IANA</a>. Eski yıllarda bazı bölgesel saat kayıtları eksik olabilir. Gösterilen konumlar yaklaşık şehir merkezleridir.</p>
 <p>Dünya haritası <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth</a>. 70° güney ile 80° kuzey arasında silindirik gösterim. Meridyen boylamı sağ açıklıktan Greenwich yıldız açısı çıkarılarak bulunur. <a href="https://aa.usno.navy.mil/faq/alt_az">Ufuk hesabında</a> yükseklik sıfır, kırılma ve arazi etkisi yok. Çok yüksek enlemlerde bazı doğuş veya batış hatları oluşmaz.</p>
 </div></dialog></body></html>
