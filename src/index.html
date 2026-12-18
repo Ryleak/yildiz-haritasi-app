@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Yıldız Haritası · Kişisel doğum haritan</title>
+<meta name="description" content="Doğum bilgilerinle kişisel gökyüzü haritanı çiz. Evleri, açıları, yıllık dönüşleri ve şehir hatlarını keşfet. Bilgilerin tarayıcında kalır.">
+<meta property="og:title" content="Yıldız Haritası"><meta property="og:description" content="Doğduğun anda gökyüzü nasıldı? Haritanı ve sana özel unvanını keşfet.">
+<link rel="icon" href="./star.svg"><link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./wheel.css">
+<script defer src="./vendor/moment.js"></script><script defer src="./vendor/tz.js"></script>
+<script type="module" src="./app.js"></script></head>
+<body>
+<header>
+<button id="menu" class="round" hidden aria-label="Bölümler" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+<a class="brand" href="#baslangic"><img src="./star.svg" width="35" height="35" alt="">Yıldız Haritası</a>
+<div class="spacer"></div>
+<button id="edit" hidden>Bilgileri düzenle</button><button id="reset" hidden>Yeni harita</button><button id="info">Nasıl çalışır?</button>
+<button class="round" id="theme" aria-label="Koyu tema" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.4a9 9 0 1 0 10.5 10.6Z"/></svg></button>
+</header>
+<main id="entry">
+<div class="intro">
+<h1>Doğum haritanı çıkar</h1>
+<p>Doğduğun anın gökyüzünü, sana özel unvanını ve önündeki 30 yılın sembolik hikâyesini keşfet.</p>
+<form id="birthForm" autocomplete="off">
+<label>Adın <small>İsteğe bağlı</small><input id="who" placeholder="Nasıl hitap edelim?" maxlength="45"></label>
+<div class="split"><label>Doğum tarihi<input type="date" id="day" min="1900-01-01" required></label><label>Doğum saati<input type="time" id="time" required></label></div>
+<div id="homeField"></div>
+<div id="zoneInfo" class="hint"></div>
+<label id="foldRow" hidden>Bu saat iki kez yaşanmış. Birini seç<select id="fold"></select></label>
+<details id="advanced"><summary>Başka şehir veya koordinat seç</summary>
+<label class="check"><input id="manual" type="checkbox"> Doğum yerini koordinatla gir</label>
+<div hidden id="coords"><div class="split"><label>Enlem<input id="lat" type="number" step="any" min="-69" max="79"></label><label>Boylam<input id="lon" type="number" step="any" min="-180" max="180"></label></div>
+<label>Saat dilimi<select id="zone"></select></label></div>
+<div id="baseField"></div><small>Boş bırakırsan yıllık haritalarda doğum yerini kullanırız.</small>
+<div id="otherField"></div><small>Bu şehir dünya haritasına ve yer değişimi listesine eklenir.</small>
+</details>
+<div id="problem" role="alert"></div>
+<button type="submit" id="submit" class="primary" disabled>Haritamı oluştur <svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+<div class="privacy"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>Doğum bilgilerin bu tarayıcıda kalır.</div>
+<noscript>Hesaplama için JavaScript’i etkinleştir.</noscript>
+</form></div>
+<div id="example"><div id="sampleChart" aria-hidden="true"></div><button id="demo" disabled>Örnek haritayı incele <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button><small>1 Ocak 2000 · 12.00 · İstanbul</small></div>
+</main>
+<div id="output" hidden>
+<button id="veil" aria-label="Menüyü kapat" hidden></button>
+<aside id="rail"><nav id="links" aria-label="Harita bölümleri"></nav><a href="#harita" class="up">Haritaya dön ↑</a></aside>
+<main class="sky-mode" id="harita">
+<article id="text">
+<h1 id="chartTitle" tabindex="-1"></h1>
+<p id="birthInfo"></p>
+<div id="persona"><strong id="character"></strong><p id="sentence"></p>
+<div><button id="whyBtn" aria-expanded="false">Bu unvan nasıl çıktı?</button><button id="copy">Özeti kopyala</button><button id="print">Yazdır</button></div>
+<small id="why" hidden></small><small id="feedback" role="status"></small></div>
+<div id="natal"></div>
+<p>Çemberdeki bir simgeyi veya listeden bir göstergeyi seç. Dış kuşakta burçlar, içte ev numaraları var. Çizgiler açılara, ince uçlar gerçek derecelere gider. AS doğu ufku, DS batı ufku, MC tepe ve IC dip noktasıdır.</p>
+<p>Yazılı yorumlar ilk girdiğin saat ve ana ev sistemiyle hazırlanır. Seçiciler yalnız kendi görsellerini ve yanlarındaki açıklamaları günceller. Astrolojik yorumlar eğlence ve kişisel düşünme amaçlıdır.</p>
+<h2 id="uclu">Güneş, Ay ve yükselen</h2><div id="signature"></div>
+<h2 id="oruntu">Yönetici ve elementler</h2><div id="pattern"></div>
+<h2 id="gezegenler">On gökcismi</h2><div id="allplanets"></div>
+<h2 id="evler">On iki ev</h2><div id="houses"></div>
+<h2 id="acilar">Açılar ve yorumları</h2><div id="angles"></div><div id="aspectNotes"></div>
+<h2 id="dugumler">Düğümler ve özel noktalar</h2><div id="extra"></div>
+<h2 id="iliskiler">İlişkiler, evlilik ve çocuk</h2><div id="love"></div>
+<h2 id="kariyer">Kariyer ve para</h2><div id="work"></div>
+<h2 id="yillar">Güneş dönüşleri</h2><p id="yearIntro"></p><div id="returns"></div><div id="annualNotes"></div>
+<h2 id="gecisler">Gezegen geçişleri</h2><strong id="trCount"></strong><p id="period"></p><div id="transits"></div><div id="timeline"></div>
+<h2 id="dunya">Dünya haritası</h2><p id="citiesInfo"></p><div id="atlas"></div>
+<p>Üst meridyen MC, alt meridyen IC, doğuş ASC ve batış DSC. Bunlar sırasıyla meslek, aidiyet, kendini sunma ve ortaklık temalarıyla yorumlanır. Hesapta en yakın çizginin mutlaka ilk sırada çıkması o şehri sana uygun kılmaz.</p>
+<h2 id="yer">Yer değişimi haritası</h2><p>Aynı evrensel anda başka bir yerden bak. Gezegen boylamları aynı kalırken ufuk, evler, Vertex ve Şans noktası değişebilir. Saat doğum yerinin saatidir.</p><div id="relocate"></div>
+<h2 id="saat">Saat ve ev sistemi</h2><div id="variation"></div>
+<p>Placidus evleri eşit genişlikte değildir. Tam burçta yükselenin burcunun başlangıcı ilk evi açar. Doğum saatindeki 10 dakikalık belirsizlik, meridyen hatlarını yaklaşık 2,5° kaydırabilir.</p>
+<h2 id="yontem">Hesap ve kaynaklar</h2><p id="coordinates"></p><div id="references"></div>
+</article></main></div>
+<footer><span>Sembolik yorumlar eğlence amaçlıdır.</span><a href="https://github.com/Ryleak/yildiz-haritasi-app" rel="noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></footer>
+<dialog id="help"><form method="dialog"><button>Kapat</button></form><h2>Nasıl çalışır?</h2><div id="about">
+<p>Doğduğun yerdeki yerel saati yaz. Tarihsel saat dilimini otomatik uyguluyoruz. Saati bilmiyorsan örnek haritayı inceleyebilirsin. Rastgele bir saat, yükselen ve evler için yanıltıcı sonuç verir.</p>
+<p>Doğum bilgileri bu sayfanın belleğinde işlenir. Kaydetmeyiz, bağlantıya eklemeyiz. Yeni harita düğmesi bilgileri temizler. Sayfanın statik dosyalarını sunan GitHub Pages normal ağ isteğini alır. Kopyalanan özet yalnızca unvan, cümle ve uygulama bağlantısını içerir.</p>
+<p>Burç konumları astronomik bir hesaptır. Kişilik, başarı veya evlilik gibi sonuçlar bu yöntemle güvenilir şekilde öngörülemez. <a href="https://www.nature.com/articles/318419a0">Çift kör çalışma</a> ve <a href="https://link.springer.com/article/10.1186/s41118-020-00103-5">evlilik araştırması</a>.</p>
+<p><a href="https://www.astro.com/swisseph/swephprg.htm">Swiss Ephemeris</a> 2.10.03, tropikal jeosantrik boylamlar, Moshier ve Kiron için efemeris dosyası. <a href="https://github.com/prolaxu/swisseph-wasm">WebAssembly bağlayıcısı</a>. Evler ekliptik boylam aralıklarından bulunur. Placidus tanımsızsa Porphyry gösterilir. ASC, MC, gerçek Ay düğümü, ortalama Ay apojesi ve Vertex kullanılır.</p>
+<p>Kavuşum ve karşıtlık 6°, kare ve üçgen 5°, altmışlık 4° toleranslı. Güneş veya Ay’a 1° eklenir. Ek noktalarda sınır 3°. Güney düğümü kuzeyin karşılığı olarak ayrı seçilebilir. Değerleri yuvarlamadan önce karşılaştırıyoruz.</p>
+<p>Jüpiter’in doğum Jüpiter’i, Venüs, DS ve MC ile, Satürn’ün doğum Satürn’ü, AS ve MC ile, Uranüs’ün AS ve MC ile, Plüton’un MC ile kavuşumları günlük aralıklarda taranır. Hedef geçilirse saat ikiye bölme yöntemiyle daraltılır. İki örnek arasındaki çok kısa geri dönüşler gözden kaçabilir. Gelecekteki yerel saatler bugünkü kurallara bağlıdır.</p>
+<p>Şehirler <a href="https://www.geonames.org/">GeoNames</a> verilerinden seçilip sadeleştirildi. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Saat dilimleri <a href="https://momentjs.com/timezone/">Moment Timezone</a> ve <a href="https://www.iana.org/time-zones">IANA</a>. Eski yıllarda bazı bölgesel saat kayıtları eksik olabilir. Gösterilen konumlar yaklaşık şehir merkezleridir.</p>
+<p>Dünya haritası <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth</a>. 70° güney ile 80° kuzey arasında silindirik gösterim. Meridyen boylamı sağ açıklıktan Greenwich yıldız açısı çıkarılarak bulunur. <a href="https://aa.usno.navy.mil/faq/alt_az">Ufuk hesabında</a> yükseklik sıfır, kırılma ve arazi etkisi yok. Çok yüksek enlemlerde bazı doğuş veya batış hatları oluşmaz.</p>
+</div></dialog></body></html>

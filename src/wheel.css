@@ -1,0 +1,87 @@
+.sky-mode #text{max-width:100%;min-width:0;container-type:inline-size}
+.sky-mode #text>p,.sky-mode #text>ul,.sky-mode #text>blockquote{max-width:76ch}
+.sky-mode #text>h1{margin-bottom:.55rem}
+.sky-mode #text>h1+p{color:var(--muted);font-size:.9rem}
+.sky-mode #text>h2{margin-top:2.6rem}
+#bigThree{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:8px 0;margin:12px 0}
+#bigThree button{display:grid;justify-content:start;justify-items:start;line-height:1.34;text-align:left;padding:5px 10px;gap:4px}
+#bigThree button span{color:var(--muted);font-size:.8rem}
+#bigThree b{font-weight:650;letter-spacing:-.025em;font-size:1.04rem}
+@container (max-width:460px){#bigThree button{padding:4px 2px}#bigThree b{font-size:.8rem}#bigThree span{font-size:.74rem}}
+.sky-mode .skylinks{display:flex;flex-wrap:wrap;gap:5px 17px;margin:6px 0 14px}
+.skylinks a{font-size:.87rem;font-weight:570}
+.skytools,.skygrid,.values,.closemap,.georow,.angle,.transit{display:grid;align-items:center;gap:12px}
+.skytools{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 8px}
+#atlas .skytools{grid-template-columns:1fr 1.4fr .8fr}
+.sky-mode label{font-size:.8rem;color:var(--muted);font-weight:560;display:grid;gap:4px;min-width:0}
+.sky-mode select{font:inherit;font-size:.91rem;font-weight:590;color:var(--ink);background:var(--paper);width:100%;min-width:0;min-height:43px;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px}
+.sky-mode select:focus-visible{outline:3px solid #458ddd;outline-offset:1px}
+.skygrid{grid-template-columns:minmax(0,1.65fr) minmax(205px,1fr);gap:18px;padding:9px 0}
+.wheel{display:block;width:100%;max-width:555px;margin:auto;--sea:#167b77;--mut:#a3adb8;--dot:#22344c}
+.dark .wheel{--sea:#79d9d0;--mut:#7e8fa5;--dot:#d7e7ff}
+.wheel text{fill:var(--ink);font-size:14px;font-weight:550;text-anchor:middle;dominant-baseline:central}
+.wheel .zband{fill:var(--wash);stroke:var(--line)}
+.wheel .paper{fill:var(--paper);stroke:var(--line)}
+.wheel .sign{font-size:14.8px}
+.wheel .house{fill:var(--muted);font-size:13px}
+.wheel .chosen,.wheel .axname{fill:var(--red);font-weight:780}
+.wheel .spoke{stroke:var(--line);stroke-width:1.1}
+.wheel .axis{stroke:var(--red);stroke-width:1.6}
+.wheel .tick,.wheel .leader{stroke:var(--mut);stroke-width:.9}
+.wheel .exact{fill:var(--dot)}
+.wheel .glyph{cursor:pointer}
+.wheel .glyph circle{fill:var(--paper);stroke:var(--line)}
+.wheel .glyph text{font-family:"Segoe UI Symbol","Apple Symbols","DejaVu Sans",sans-serif;font-size:22px;pointer-events:none;fill:var(--dot)}
+.wheel .glyph.selected circle,.wheel .glyph:hover circle{fill:var(--red);stroke:var(--red)}
+.wheel .glyph.selected text,.wheel .glyph:hover text{fill:var(--paper)}
+.wheel .aspect{stroke-width:1.25;opacity:.28}
+.wheel .aspect.hard{stroke:var(--red)}
+.wheel .aspect.soft{stroke:var(--sea)}
+.wheel .aspect.lit{opacity:1;stroke-width:2}
+.wheelkey{color:var(--muted);font-size:.78rem;margin:6px 0 12px}
+.wheelkey span:first-child{color:var(--red)}
+.wheelkey span+span{color:var(--good)}
+.readingbox{align-self:center;min-width:0}
+.explain,.note,.sky-mode details,#carto,.transit,.angle{font-size:.88rem;line-height:1.55}
+.explain>small{display:block;margin:15px 0 3px}
+.explain>strong{font-size:1.22rem;line-height:1.3;letter-spacing:-.025em;display:block;margin-bottom:9px}
+.miniangles{margin-top:12px}
+.miniangles button{border-top:1px solid var(--line);justify-content:space-between;width:100%;padding:5px 0;font-size:.8rem;text-align:left;color:var(--red);border-radius:0}
+.note{border-inline-start:3px solid var(--red);background:var(--wash);padding:14px 16px}
+.sky-mode details{margin:11px 0 20px;border-bottom:1px solid var(--line);padding:6px 0}
+.sky-mode summary{font-weight:590;cursor:pointer;color:var(--red);padding:6px 0}
+.values{grid-template-columns:1fr 1fr;gap:6px 14px;font-size:.83rem;margin:12px 0 20px}
+.values>div{padding:6px 0;border-top:1px solid var(--line)}
+.values b{display:block}
+.sky-mode :is(.angle,.transit,.georow){border-bottom:1px solid var(--line);padding:11px 0;border-radius:0}
+.angle{grid-template-columns:2fr 1.5fr .7fr 1fr}
+.transit{grid-template-columns:1.3fr 1fr 1fr}
+#trRows,#angleRows{max-height:390px;overflow:auto;scrollbar-width:thin;margin-bottom:18px}
+.geo{margin:14px 0;color:#fff;background:#142336;border-radius:10px;overflow:hidden}
+#carto svg{display:block;width:100%}
+#carto .geo svg{stroke-width:1}
+#carto .closemap svg{stroke-width:.26;border-radius:8px}
+.geokey{display:flex;flex-wrap:wrap;gap:5px 17px;justify-content:center;font-size:.8rem;padding:10px}
+.geo0{stroke:#ffac85;color:#ffac85}.geo1{stroke:#84e4ff;color:#84e4ff}.geo2{stroke:#f7dc6e;color:#f7dc6e}.geo3{stroke:#8ceed0;color:#8ceed0}
+.closemap{grid-template-columns:32% 1fr;gap:18px}
+.closemap b{font-size:1.08rem}
+.georow{width:100%;text-align:left;font-size:.86rem;grid-template-columns:1.3fr 1fr 1fr}
+.georow span{text-align:right}
+button.georow b{color:var(--red)}
+#carto>small{display:block;margin:10px 0 22px}
+@container (max-width:625px){
+ .skygrid{grid-template-columns:1fr;gap:10px}
+ .skytools{grid-template-columns:1.45fr 1fr;gap:7px}
+ .sky-mode select{font-size:.83rem;padding:7px 3px}
+ .readingbox{padding:14px;background:var(--wash);border-radius:10px}
+ .explain>small{margin-top:9px}
+ .wheel .sign{font-size:16px}
+ .angle,.transit{grid-template-columns:1fr 1fr;gap:4px}
+ .transit small{grid-column:1/-1}
+ #atlas .skytools{grid-template-columns:1.5fr 1fr}
+ #atlas label:nth-child(2){grid-area:2/1/3/3}
+ .closemap{grid-template-columns:1fr;gap:10px}
+ .closemap svg{max-width:330px;margin:auto}
+ .georow{grid-template-columns:1.2fr 1fr 1fr;gap:5px;font-size:.79rem}
+ .values{font-size:.78rem}
+}

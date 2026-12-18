@@ -1,0 +1,83 @@
+// Julian dates in UT. The caller owns the time zone conversion.
+export const wrap=x=>((x%360)+360)%360;
+const diff=(a,b)=>wrap(a-b+180)-180;
+const deg=x=>Math.floor(wrap(x)/30);
+const planets=[0,1,2,3,4,5,6,7,8,9,11,15,12]; // true node, Chiron, mean apogee
+const flags=4|256; // Moshier + speed
+export function aspects(x,v){
+ const rows=[];
+ for(let a=0;a<10;a++) for(let b=a+1;b<x.length;b++){
+  if(b===11)continue;
+  const d=Math.abs(diff(x[a],x[b]));
+  for(const [ang,orb] of [[0,6],[60,4],[90,5],[120,5],[180,6]]){
+   const err=Math.abs(d-ang);
+   if(err>(b>=10?3:orb+(a<2?1:0))) continue;
+   const next=Math.abs(diff(x[a]+v[a]*.00001,x[b]+v[b]*.00001));
+   rows.push([a,b,ang,err,v[b]==null?0:Math.abs(next-ang)<err?1:-1]);
+  }
+ }
+ return rows.sort((a,b)=>a[3]-b[3]);
+}
+export function chart(s,t,site){
+ const {city,lat,lon}=site;
+ const {cusps,ascmc:a}=s.houses(t,lat,lon,'P');
+ const fallback=!!s.getLastError();
+ const c=Array.from(cusps.slice(1)),raw=planets.map(p=>s.calc_ut(t,p,flags));
+ const x=raw.map(r=>r[0]),v=raw.map(r=>r[3]);
+ x.splice(11,0,wrap(x[10]+180));v.splice(11,0,v[10]);
+ const alt=s.azalt(t,0,[lon,lat,0],0,15,Array.from(raw[0].slice(0,3))).trueAltitude;
+ x.push(wrap(a[0]+(alt>=0?1:-1)*(x[1]-x[0])),a[3],a[0],a[1]);
+ v.push(null,null,null,null);
+ const h=x.map(l=>1+c.findIndex((z,i)=>wrap(l-z)<wrap(c[(i+1)%12]-z)));
+ const w=x.map(l=>1+(12+deg(l)-deg(a[0]))%12);
+ if(h.includes(0)||!x.every(Number.isFinite))throw Error('house range');
+ const eq=x.slice(0,10).map((_,p)=>Array.from(s.calc_ut(t,p,4|2048).slice(0,2)));
+ return {city,t,x,c,v,h,w,alt,eq,fallback,gst:s.sidtime(t)*15,aspects:aspects(x,v)};
+}
+export function calculate(s,{jd,home,base,locations,birthYear,start}){
+ const natal=[-10,0,10].map(m=>chart(s,jd+m/1440,home));
+ const b=natal[1];
+ b.light=s.pheno_ut(jd,1,4)[1];
+ const solar=Array.from({length:31},(_,i)=>{
+  const year=start+i,age=year-birthYear;
+  // One full revolution per tropical year, including New Year and leap day birthdays.
+  const t=age===0?jd:s.solcross_ut(b.x[0],jd+age*365.2422-3,4);
+  if(Math.abs(diff(s.calc_ut(t,0,4)[0],b.x[0]))>.00002)throw Error('solar crossing');
+  const a=chart(s,t,base);
+  a.progress=b.x.slice(0,10).map((_,p)=>s.calc_ut(jd+age,p,4)[0]);
+  a.age=age;a.year=year;
+  return a;
+ });
+ const rel=locations.map(site=>chart(s,jd,site));
+ const places=Object.fromEntries(locations.map(r=>[r.city,[r.lat,r.lon]]));
+ return {natal,solar,rel,places};
+}
+// Only report actual crossings, ignore the discontinuity at 180 degrees.
+export function scan(s,b,start){
+ const list=[],begin=Math.max(b.t,s.julday(start,1,1,0)),end=s.julday(start+31,1,1,0);
+ for(const [p,targets] of [[6,[6,16,17]],[5,[5,3,18,17]],[7,[16,17]],[9,[17]]]){
+  const pos=t=>s.calc_ut(t,p,4)[0];
+  let t=begin,u=pos(t);
+  while(t<end){
+   const to=Math.min(end,t+1),w=pos(to);
+   for(const k of targets){
+    const x=k===18?b.c[6]:b.x[k],a=diff(u,x),z=diff(w,x);
+    if(Math.abs(a)>1||a*z>0||a===0)continue;
+    let lo=t,hi=to;
+    for(let i=0;i<22;i++){
+     const m=(lo+hi)/2;
+     if(a*diff(pos(m),x)<=0)hi=m;else lo=m;
+    }
+    list.push([(lo+hi)/2,p,k,z<a]);
+   }
+   t=to;u=w;
+  }
+ }
+ return list.sort((a,b)=>a[0]-b[0]);
+}
+export function localTimes(moment,day,hour,zone){
+ const db=moment.tz.zone(zone),wall=moment.utc(day+' '+hour,'YYYY-MM-DD HH:mm',true);
+ if(!db||!wall.isValid())return [];
+ return [...new Set(db.offsets)].map(off=>wall.valueOf()+Math.round(off*60000))
+ .filter(time=>moment.tz(time,zone).format('YYYY-MM-DD HH:mm')===day+' '+hour).sort((a,b)=>a-b);
+}
