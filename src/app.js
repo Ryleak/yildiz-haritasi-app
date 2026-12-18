@@ -105,7 +105,7 @@ $('references').innerHTML=$('about').innerHTML;
 const template=$('text').innerHTML;
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 function navigate(){
- const groups={0:'Haritam',7:'Hayatım',9:'Zaman ve yer',13:'Hesaplama'};
+ const groups={0:'Haritam',8:'Hayatım',10:'Zaman ve yer',14:'Hesaplama'};
  const links=[['harita','Doğum haritası'],...[...document.querySelectorAll('article h2')].map(el=>[el.id,el.textContent])];
  $('links').innerHTML=links.map(([id,t],i)=>(groups[i]?'<strong>'+groups[i]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
  $('links').onclick=closeMenu;

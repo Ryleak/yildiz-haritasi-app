@@ -53,13 +53,14 @@
 <article id="text">
 <h1 id="chartTitle" tabindex="-1"></h1>
 <p id="birthInfo"></p>
-<div id="persona"><strong id="character"></strong><p id="sentence"></p>
+<div id="persona"><strong id="character"></strong><p id="sentence"></p><small id="basis"></small>
 <div><button id="whyBtn" aria-expanded="false">Bu unvan nasıl çıktı?</button><button id="copy">Özeti kopyala</button><button id="print">Yazdır</button></div>
 <small id="why" hidden></small><small id="feedback" role="status"></small></div>
-<nav class="skylinks" aria-label="Kısa yollar"><a href="#acilar">Açılar</a><a href="#iliskiler">İlişkiler</a><a href="#gecisler">Yaş dönemleri</a><a href="#yillar">Güneş dönüşü</a><a href="#dunya">Dünya haritası</a></nav>
+<nav class="skylinks" aria-label="Kısa yollar"><a href="#baglar">Ana temalar</a><a href="#evler">Evler</a><a href="#acilar">Açılar</a><a href="#iliskiler">İlişkiler</a><a href="#gecisler">Yaş dönemleri</a><a href="#yillar">Güneş dönüşü</a><a href="#dunya">Dünya haritası</a></nav>
 <div id="natal"></div>
 <p>Çemberdeki bir simgeyi veya listeden bir göstergeyi seç. Dış kuşakta burçlar, içte ev numaraları var. Çizgiler açılara, ince uçlar gerçek derecelere gider. AS doğu ufku, DS batı ufku, MC tepe ve IC dip noktasıdır.</p>
 <p>Yazılı yorumlar ilk girdiğin saat ve ana ev sistemiyle hazırlanır. Seçiciler yalnız kendi görsellerini ve yanlarındaki açıklamaları günceller. Astrolojik yorumlar eğlence ve kişisel düşünme amaçlıdır.</p>
+<h2 id="baglar">Haritanın ana temaları</h2><div id="connections"></div>
 <h2 id="uclu">Güneş, Ay ve yükselen</h2><div id="signature"></div>
 <h2 id="oruntu">Yönetici ve elementler</h2><div id="pattern"></div><div id="figureNotes"></div>
 <h2 id="gezegenler">Merkür’den Plüton’a</h2><div id="allplanets"></div>
@@ -75,7 +76,7 @@
 <h2 id="yer">Yer değişimi haritası</h2><p>Aynı evrensel anda başka bir yerden bak. Gezegen boylamları aynı kalırken ufuk, evler, Vertex ve Şans noktası değişebilir. Saat doğum yerinin saatidir.</p><div id="relocate"></div>
 <h2 id="saat">Saat ve ev sistemi</h2><div id="variation"></div>
 <p>Placidus evleri eşit genişlikte değildir. Tam burçta yükselenin burcunun başlangıcı ilk evi açar. Doğum saatindeki 10 dakikalık belirsizlik, meridyen hatlarını yaklaşık 2,5° kaydırabilir.</p>
-<h2 id="yontem">Hesap ve kaynaklar</h2><p id="coordinates"></p><div id="references"></div>
+<h2 id="yontem">Hesap ve kaynaklar</h2><p id="coordinates"></p><details id="methods"><summary>Yorumların okuma yöntemi</summary><p>İlk yorumda yükselenin yöneticisi, Güneş veya Ay ile bağlantı ve tam açıdan uzaklık birlikte değerlendirilir. Birbirinin evinde bulunan yöneticiler, doğum saati hassasiyeti ve Ay’ın yöneticisi ayrıca incelenir. Bunlar sembolik bir okuma için geliştirilmiş seçim kurallarıdır.</p></details><div id="references"></div>
 </article></main></div>
 <footer><span>Sembolik yorumlar eğlence amaçlıdır.</span><a href="https://github.com/Ryleak/yildiz-haritasi-app" rel="noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></footer>
 <dialog id="help"><form method="dialog"><button>Kapat</button></form><h2>Nasıl çalışır?</h2><div id="about">

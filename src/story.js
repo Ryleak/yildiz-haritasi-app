@@ -1,3 +1,4 @@
+import {houseLink} from './synthesis.js';
 import {planetTexts} from './interpret.js';
 const sign=x=>Math.floor(x/30);
 const rulers=[4,3,2,1,0,2,3,4,5,6,6,5];
@@ -107,7 +108,7 @@ export function house(b,i,{name,degree}){
  `İnsanların sende ilk fark ettiği özellik ${how[i][s]}.`,
  `Para konusunda seni harekete geçiren en güçlü istek ${how[i][s]}.`,
  `Yeni bir konuyu kavramanın sana en doğal gelen yolu ${how[i][s]}.`,
- `Bir yere yerleşirken senin için önemli olan, ${how[i][s]}.`,
+ `Bir yere yerleşirken senin için önemli olan ${how[i][s]}.`,
  `Seni birine yaklaştıran şey ${how[i][s]} olabilir.`,
  `İşinin en tatmin edici yanı çoğu zaman ${how[i][s]}.`,
  `Birlikte hayat kuracağın kişide aradığın özellikler arasında ${how[i][s]} öne çıkıyor.`,
@@ -118,7 +119,7 @@ export function house(b,i,{name,degree}){
  `Günün gürültüsü geride kaldığında ${how[i][s]} sana iyi gelebilir.`
  ];
  const members=name.slice(0,14).filter((n,k)=>b.h[k]===i+1);
- return `<p><b>${i+1}. ev · ${degree(b.c[i])}</b><br>${opening[i]} ${voices[i][j%4]}<br><small>Yönetici · ${name[r]} (${j+1}. ev)${members.length?' &nbsp; | &nbsp; Yerleşimler · '+members.join(', '):''}</small></p>`;
+ return `<p><b>${i+1}. ev · ${degree(b.c[i])}</b><br>${opening[i]} ${b.h[rulers[sign(b.c[j])]]===i+1&&i!==j?voices[i][j%4]:houseLink(i,j)}<br><small>Yönetici · ${name[r]} (${j+1}. ev)${members.length?' &nbsp; | &nbsp; Yerleşimler · '+members.join(', '):''}</small></p>`;
 }
 export function reading(ch,i,hs,{name,zodiac,degree,area}){
  const h=ch[hs][i]-1,s=sign(ch.x[i]);
