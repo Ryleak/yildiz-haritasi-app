@@ -3,11 +3,12 @@ import {localTimes} from './engine.js';
 const $=id=>document.getElementById(id);
 const json=async key=>{const response=await fetch('./'+key+'.json');if(!response.ok)throw Error(key);return response.json()};
 const fold=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-const alias={londra:'london',paris:'paris',viyana:'wien',munih:'munchen',atina:'athens',barselona:'barcelona',varsova:'warszawa',zurih:'zurich',roma:'rome',bruksel:'brussels',moskova:'moscow',newyork:'new york',selanik:'thessaloniki',kahire:'cairo',lefkosa:'nicosia',bakü:'baku',singapur:'singapore'};
+const alias={londra:'london',paris:'paris',viyana:'vienna',munih:'munich',munchen:'munich',wien:'vienna',lizbon:'lisbon',prag:'prague',tiflis:'tbilisi',kiev:'kyiv',kocaeli:'izmit',hatay:'antakya',sakarya:'adapazari',urfa:'sanliurfa',maras:'kahramanmaras',antep:'gaziantep',icel:'mersin',atina:'athens',barselona:'barcelona',varsova:'warsaw',warszawa:'warsaw',zurih:'zurich',roma:'rome',bruksel:'brussels',moskova:'moscow',newyork:'new york',selanik:'thessaloniki',kahire:'cairo',lefkosa:'nicosia',baku:'baku',singapur:'singapore'};
 const countries=new Intl.DisplayNames(['tr'],{type:'region'});
 const label=r=>[r[0],r[5]&&r[5]!==r[0]?r[5]:'',countries.of(r[1])].filter(Boolean).join(' · ');
 const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const rowSite=r=>({city:esc(r[0]),lat:r[2],lon:r[3],zone:r[4]});
+const localNames={London:'Londra',Athens:'Atina',Munich:'Münih',Vienna:'Viyana',Zurich:'Zürih',Warsaw:'Varşova',Barcelona:'Barselona',Singapore:'Singapur',Lisbon:'Lizbon','New York City':'New York','Frankfurt am Main':'Frankfurt',Rome:'Roma',Brussels:'Brüksel',Moscow:'Moskova',Tbilisi:'Tiflis',Baku:'Bakü',Nicosia:'Lefkoşa',Prague:'Prag'};
+const rowSite=r=>({city:esc(Object.hasOwn(localNames,r[0])&&r[1]!=='US'?localNames[r[0]]:r[0]),lat:r[2],lon:r[3],zone:r[4]});
 let rows=[],presets,coast,job,rendered=false,lastHash='harita';
 const fields={};
 function addField(id,title,hint){
@@ -26,7 +27,7 @@ function addField(id,title,hint){
  function show(){
   if(field.site&&input.value)return;
   const t=fold(input.value),q=Object.hasOwn(alias,t)?alias[t]:t;
-  results=(q?rows.filter(r=>r.key.startsWith(q)).sort((a,b)=>(b.key===q)-(a.key===q)||(b[1]==='TR')-(a[1]==='TR')):rows.filter(r=>r[1]==='TR')).slice(0,12);
+  results=(q?rows.filter(r=>r.key.startsWith(q)||r.province.startsWith(q)).sort((a,b)=>(b.key===q)-(a.key===q)||(b[1]==='TR')-(a[1]==='TR')):rows.filter(r=>r[1]==='TR')).slice(0,12);
   list.replaceChildren();active=0;
   for(const [i,r] of results.entries()){
    const el=document.createElement('div');el.id=id+'Opt'+i;el.setAttribute('role','option');
@@ -102,9 +103,11 @@ $('theme').onclick=()=>{const dark=document.documentElement.classList.toggle('da
 document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 $('references').innerHTML=$('about').innerHTML;
 const template=$('text').innerHTML;
+window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 function navigate(){
+ const groups={0:'Haritam',7:'Hayatım',9:'Zaman ve yer',13:'Hesaplama'};
  const links=[['harita','Doğum haritası'],...[...document.querySelectorAll('article h2')].map(el=>[el.id,el.textContent])];
- $('links').innerHTML=links.map(([id,t],i)=>(['Haritam','','','','','','','Hayatım','','Zaman ve yer','','','','Hesaplama',''][i]?'<strong>'+['Haritam','','','','','','','Hayatım','','Zaman ve yer','','','','Hesaplama',''][i]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
+ $('links').innerHTML=links.map(([id,t],i)=>(groups[i]?'<strong>'+groups[i]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
  $('links').onclick=closeMenu;
  function track(){
   if($('output').hidden)return;
@@ -160,6 +163,7 @@ function start(profile,preview=false){
  };
  const locations=[];
  for(const r of [profile.home,profile.base,profile.other,...Object.entries(presets).map(([city,[lat,lon]])=>({city,lat,lon}))].filter(Boolean)){
+  if(locations.some(v=>Math.hypot(v.lat-r.lat,v.lon-r.lon)<.04&&v.zone!==undefined&&!r.zone))continue;
   const same=locations.find(v=>v.city===r.city);
   if(same&&Math.hypot(same.lat-r.lat,same.lon-r.lon)<.08)continue;
   locations.push({...r,city:same?r.city+' ('+r.lat+', '+r.lon+')':r.city});
@@ -188,7 +192,7 @@ $('birthForm').onsubmit=e=>{
 async function init(){
  [rows,presets,coast]=await Promise.all(['cities','places','coast'].map(json));
  rows=rows.filter(r=>r[2]>=-69&&r[2]<=79&&moment.tz.zone(r[4]));
- for(const r of rows)r.key=fold(r[0]);
+ for(const r of rows){r.key=fold(r[0]);r.province=fold(r[5])}
  day.max=moment().add(1,'day').format('YYYY-MM-DD');
  $('zone').replaceChildren(...moment.tz.names().map(n=>new Option(n,n,false,n==='Europe/Istanbul')));
  const ist=rows.find(r=>r[0]==='İstanbul'&&r[1]==='TR'),home=rowSite(ist);

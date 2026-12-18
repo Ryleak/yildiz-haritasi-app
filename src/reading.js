@@ -105,6 +105,28 @@ export function readChart({natal,solar,rel},profile,ctx){
  $('pattern').innerHTML=paragraph('Harita yöneticisi · '+name[master],`Yükselen ${zodiac[asc]}. Geleneksel yöneticisi ${name[master]}, ${zodiac[signs[master]]} burcunda, ${b.h[master]}. evde. İlk yaklaşımını ${area[b.h[master]-1]} üzerinden düşün. ${experiments[b.h[master]-1]}`)
  +paragraph('Elementler ve nitelikler',`Ateş ${el[0]} · Toprak ${el[1]} · Hava ${el[2]} · Su ${el[3]}<br>Öncü ${mod[0]} · Sabit ${mod[1]} · Değişken ${mod[2]}<br>On ana gökcismini birer kez saydık. Ateşi harekete geçme, toprağı somutlaştırma, havayı düşünce paylaşımı, suyu duygusal bağ olarak oku. Öncü başlatır, sabit sürdürür, değişken uyarlar. Sıfır, bir becerinin eksik olduğunu göstermez.`)
  +'<details><summary>Geleneksel yönetici zincirleri</summary>'+signs.slice(0,10).map((_,i)=>'<div>'+chain(i)+'</div>').join('')+'</details>';
+ const domicile=['Güneş','Ay','Merkür','Venüs','Mars','Jüpiter','Satürn'];
+ const exalts=[0,1,5,11,9,3,6];
+ const dignity=domicile.map((n,i)=>{
+  const z=signs[i],opp=(z+6)%12;
+  const type=ruler[z]===i?'kendi burcunda':exalts[i]===z?'yücelimde':ruler[opp]===i?'karşıt burçta':exalts[i]===opp?'düşüşte':'';
+  return type?`${n} (${zodiac[z]}) ${type}`:'';
+ }).filter(Boolean);
+ const strongest=(a,labels)=>a.map((n,i)=>n===Math.max(...a)?labels[i]:'').filter(Boolean).join(' ve ');
+ const axis=[3,6,9,0].map(i=>{
+  const close=b.x.slice(0,16).map((x,j)=>[j,Math.abs(wrap(x-b.c[i]+180)-180)]).filter(([,d])=>d<=4);
+  return close.map(([j,d])=>`${name[j]} ile ${['AS','','','IC','','','DS','','','MC'][i]} arasında ${dm(d)} var. ${key[j]} temasını ${area[i]} alanında gözlemle.`).join(' ');
+ }).filter(Boolean);
+ const tie=signs.slice(0,10).map((z,i)=>ruler[z]===i?name[i]:'').filter(Boolean);
+ const owners=b.c.map(c=>ruler[sign(c)]),cross=[];
+ for(let i=0;i<12;i++){
+  const j=b.h[owners[i]]-1;
+  if(j>i&&b.h[owners[j]]===i+1)cross.push(`${i+1}. evin yöneticisi ${name[owners[i]]} ${j+1}. evde, ${j+1}. evin yöneticisi ${name[owners[j]]} ise ${i+1}. evde. ${area[i][0].toLocaleUpperCase('tr')+area[i].slice(1)} ile ${area[j]} arasında iki yönlü bir bağlantı kurabilirsin.`);
+ }
+ $('figureNotes').innerHTML=paragraph('Dengenin ağırlık merkezi',`En sık görülen element grubu · ${strongest(el,['ateş','toprak','hava','su'])}. En sık görülen nitelik · ${strongest(mod,['öncü','sabit','değişken'])}. ${['Yeni bir şey deneme isteği arttığında sürdüreceğin kısmı da planla.','Somut bir sonuç ararken deneme payı bırak.','Bir fikri farklı bakış açılarıyla zenginleştirdikten sonra ilk adımı seç.','Kendi duygun ile başkasından aldığın duyguyu ayırt etmeye çalış.'][el.indexOf(Math.max(...el))]}`)
+ +(dignity.length?paragraph('Geleneksel konumlar',dignity.join(' · ')+'. Bu terimler eski bir sınıflandırmadan gelir. Bir yeteneğin varlığını veya eksikliğini ölçmez. '+(tie.length?'Yönetici zincirlerinde kendi burcuna dönenler · '+tie.join(', ')+'.':'')):'')
+ +(cross.length?paragraph('Evler birbirini nasıl etkiliyor?',cross.join('<br>')):'')
+ +(axis.length?paragraph('Doğum saatine duyarlı yakınlıklar',axis.join('<br>')+' Bu taramada dört ana eksene 4° içinde kalanları gösteriyoruz. On dakikalık değişim bile sıralamayı oynatabilir.'):'');
  const clusters=zodiac.map((z,i)=>[z,name.slice(0,10).filter((_,j)=>signs[j]===i)]).filter(([,v])=>v.length>=3);
  $('pattern').innerHTML+=clusters.map(([z,g])=>paragraph(z+' kümesi',g.join(', ')+'. Aynı burçtaki bu göstergeleri tek bir kavuşum saymadan derecelerini karşılaştır.')).join('');
  $('allplanets').innerHTML=name.slice(0,10).map((_,i)=>paragraph(describe(i),reading(b,i,'h',ctx))).join('');
@@ -113,6 +135,20 @@ export function readChart({natal,solar,rel},profile,ctx){
   return paragraph(`${i+1}. ev · ${area[i]} · ${degree(l)}`,`${members.length?'Bu evde '+members.join(', ')+' var.':'Bu evde listelenen bir gökcismi veya nokta yok. Bu alanın hayatında eksik olduğu anlamına gelmez.'} Yönetici ${name[r]}, ${b.h[r]}. evde. ${area[i][0].toLocaleUpperCase('tr')+area[i].slice(1)} konusunu ${area[b.h[r]-1]} ile birlikte düşün. ${experiments[i]}`);
  }).join('');
  $('aspectNotes').innerHTML=(top?paragraph('Ana gökcisimleri arasında en dar açı',name[top[0]]+' ve '+name[top[1]]+' · '+dm(top[3])+' sapma. Sapma, tam açıdan uzaklıktır. Yaklaşma ve ayrılma, doğum anındaki hızlardan hesaplanır.'):'')+b.aspects.map(([a,m,k,e])=>paragraph(`${name[a]} – ${name[m]} · ${kinds[k]} · ${dm(e)}`,`${key[a]} ile ${key[m].toLocaleLowerCase('tr')} yan yana. ${angleAdvice[k]} ${pairNotes[a+'-'+m]||experiments[b.h[a]-1]}`)).join('');
+ const triples=[];
+ const find=(a,m)=>b.aspects.find(([i,j])=>i===a&&j===m)?.[2];
+ for(let a=0;a<8;a++)for(let m=a+1;m<9;m++)for(let k=m+1;k<10;k++){
+  const edges=[find(a,m),find(a,k),find(m,k)].sort((i,j)=>i-j).join('/');
+  const description={
+   '120/120/120':'Büyük üçgen · Birbirini rahatça besleyen üç konudan hangisini alışkanlık yüzünden ihmal ediyor olabilirsin?',
+   '90/90/180':'T-kare · İki ayrı beklentinin baskısı hangi üçüncü alanda açığa çıkıyor?',
+   '60/60/120':'Küçük yetenek üçgeni · Kolay gelen bir beceriyi düzenli kullandığında neye dönüşüyor?',
+   '0/60/60':'Kavuşum ve iki altmışlık · Birlikte işleyen iki temayı üçüncüsü üzerinden uygulamayı dene.',
+   '0/0/0':'Üçlü kavuşum · Birbirine yakın bu göstergelerin ihtiyaçlarını ayrı ayrı yaz.'
+  }[edges];
+  if(description)triples.push(paragraph([name[a],name[m],name[k]].join(' · '),description+' Bu üç alanı birlikte düşün · '+[key[a],key[m],key[k]].join(', ')+'.'));
+ }
+ $('shapeNotes').innerHTML=triples.join('');
  $('extra').innerHTML=[10,11,12,13,14,15].map(i=>paragraph(describe(i),reading(b,i,'h',ctx))).join('')+
  paragraph('Şans noktası nasıl bulundu?',`Güneş merkezinin geometrik yüksekliği ${num(b.alt)}°. ${b.alt>=0?'Gündüz için yükselen + Ay − Güneş':'Gece için yükselen + Güneş − Ay'} kullandık. Bu hesap kazanç öngörüsü vermez.`);
  const focus=(h,advice)=>{
@@ -120,6 +156,22 @@ export function readChart({natal,solar,rel},profile,ctx){
   return paragraph(`${h}. ev · ${degree(b.c[h-1])}`,`${name[r]} yönetiminde, ${area[b.h[r]-1]} temasıyla bağlantılı. Bu alanda ${actions[sign(b.c[h-1])]} fikrini dene. ${advice}`)};
  $('love').innerHTML=paragraph('Yakınlık ve kişisel alan',`Venüs ${zodiac[signs[3]]}, Mars ${zodiac[signs[4]]}. İlgini göstermek için ${actions[signs[3]]}, isteğini dile getirirken ${actions[signs[4]]} sana çekici gelebilir. Bir ilişkide ${needs[moon]} ihtiyacının nasıl karşılandığını düşün.`)+focus(5,'Flörtte, oyun oynarken veya bir çocukla zaman geçirirken ne kadar sonuç odaklısın? Çocuk isteğini ve bakım yükünü açıkça konuş.')+focus(7,'Hayatını paylaşacağın biriyle başka şehre taşınma, aile ziyaretleri ve yalnız zaman hakkında ayrı ayrı konuş.')+focus(8,'Birlikte para harcarken kimin ne kadar katkıda bulunacağı ve kişisel harcamaların sınırı nedir?')+focus(4,'Evinizde bir pazar sabahını ayrı ayrı tarif edin. Hangi ayrıntılar ikiniz için de vazgeçilmez?')+'<p>Geçişlerde “Ortaklık” ve “Değerler ve yakınlık” satırlarına bakabilirsin. Onları tanışma ve paylaşma üzerine düşünme zamanı olarak kullan. Evlilik tarihi, doğurganlık ve çocuk sayısı haritadan belirlenemez.</p>';
  $('work').innerHTML=paragraph('Meslek ve görünürlük · '+degree(b.x[17]),`MC için ${actions[signs[17]]}, günlük emek için ${actions[sign(b.c[5])]} öne çıkıyor. Bir çalışma haftasında ikisine de yer var mı?`)+focus(2,'Daha yüksek gelir ile kendine kalan süreyi aynı tabloda karşılaştır.')+focus(6,'Bir gün boyunca hangi işlerden sonra enerjinin arttığını kaydet.')+focus(10,'Üç rol dene. Kendi başına üret, birine öğret, sonra küçük bir ekibi koordine et. Hangisini tekrarlamak istedin?')+focus(11,'Sana geri bildirim veren insanlara sen hangi konuda destek olabilirsin?');
+ const career=[
+ ['Proje başlatma','Paydaşların onaylayabileceği küçük bir pilotun ilk haftasını tasarla.'],
+ ['Kaynak planlama ve ürün kalitesi','Aynı işi iki bütçeyle planla. Kaliteyi hangi noktada korumak zorlaştı?'],
+ ['Dil, yayın ve eğitim','Tek konuyu başlangıç ve uzman seviyesinde iki kişiye anlat.'],
+ ['İnsan odaklı hizmet ve ekip desteği','Yeni gelen birinin ilk gününü kolaylaştıracak bir rehber hazırla.'],
+ ['Yaratıcı liderlik','Bir fikri ekibin karşısında savun. Sonunda başka birini de anlatıma davet et.'],
+ ['Analiz ve süreç geliştirme','Sık tekrarlanan bir hatanın kaynağını gözlemle ve bir kontrol öner.'],
+ ['Tasarım ve uzlaşma','İki farklı isteği aynı taslakta birleştir. Herkesten kabul ölçütünü al.'],
+ ['Araştırma ve risk incelemesi','Birbiriyle çelişen iki verinin kaynağına in. Ne zaman yeterli kanıtın olacağını önce belirle.'],
+ ['Uluslararası işler ve öğretim','Bir projeyi başka ülkeden birine anlat. Nerede ortak örnekler buldun?'],
+ ['Operasyon ve uzun vadeli planlama','Bir hedefin bağımlılıklarını ve zaman maliyetini üç aşamada göster.'],
+ ['Teknoloji ve ekipler arası sistemler','Bir ekibin başka bir ekibe bilgi aktarırken nerede vakit kaybettiğini bul.'],
+ ['Görsel anlatı ve sosyal fayda','Birinin ihtiyacını dinle, onun izniyle bir taslak hazırla ve doğru anlayıp anlamadığını sor.']
+ ];
+ const jobs=[...new Set([signs[17],sign(b.c[5]),signs[master]])];
+ $('jobNotes').innerHTML=paragraph('Sana nasıl bir iş günü uyar?','MC, 6. evin başlangıcı ve yükselen yöneticisinin burcuna göre denemeler seçtik. Her birini bir saat dene. Enerjini, ilgini ve aldığın geri bildirimi karşılaştır. Bunlar işe uygunluk değerlendirmesi değildir.')+jobs.map(z=>paragraph(career[z][0]+' · '+zodiac[z],career[z][1])).join('');
  $('variation').innerHTML=natal.map(c=>paragraph(date(c.date),`Yükselen ${degree(c.x[16])} · MC ${degree(c.x[17])}. ${name.slice(0,14).filter((n,i)=>c.h[i]!==b.h[i]).join(', ')||'Hiçbir gösterge'} ev değiştirmedi.`.replace(/(.*\. )(.+)( ev değiştirmedi\.)$/,(_,a,v,f)=>a+v+(v==='Hiçbir gösterge'?f:' ev değiştirdi.')))).join('')
  +paragraph('Tam burca geçince',name.slice(0,14).map((n,i)=>b.h[i]!==b.w[i]?n+' '+b.h[i]+' → '+b.w[i]:'').filter(Boolean).join(' · ')||'İlk 14 göstergenin evleri aynı kaldı.')
  +paragraph('Ev başlangıcına denk gelmeyen burçlar',zodiac.filter((_,i)=>!b.c.some(l=>sign(l)===i)).join(', ')||'Her burçta bir ev başlıyor.');

@@ -102,7 +102,7 @@ export function skyGuide(sky,profile,preview=false){
 
  chartUI('returns',solar,[profile.base.city+' · Güneş dönüşü',...solar.map(c=>c.year+' · '+c.age+' yaş')],0,0,(ch,i,hs)=>
   `<b>${years[i][0]} · ${years[i][1]}</b><br>${years[i][2]}<br><br><b>Dönüşün sorusu</b> · ${chapters[ch[hs][0]-1]}<br>Güneş ${ch[hs][0]}. evde, Ay ${ch[hs][1]}. evde. Ay’ın alanı ${area[ch[hs][1]-1]}.<br><b>İkincil ilerletim</b> · Doğumdan ${ch.age} gün sonraki Güneş ${degree(ch.progress[0])}, Ay ${degree(ch.progress[1])}.`);
- const pairs={'6-6':'Sorumluluk','6-16':'Kişisel sınırlar','6-17':'Yetki ve görev','5-5':'Eğitim','5-3':'Değerler ve yakınlık','5-17':'Görünürlük','5-18':'Ortaklık','7-16':'Yeni yön','9-17':'Güç ve meslek'};
+ const pairs={'6-6':'Sorumluluk','6-16':'Kişisel sınırlar','6-17':'Yetki ve görev','5-5':'Eğitim','5-3':'Değerler ve yakınlık','5-17':'Görünürlük','5-18':'Ortaklık','7-16':'Yeni yön','7-17':'Meslekte yenilik','9-17':'Güç ve meslek'};
  $('transits').innerHTML=`<div class="skytools"><label>Geçiş konusu<select id="trFilter"><option value="">Tüm geçişler</option>${Object.entries(pairs).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label></div><div id="trRows"></div>`;
  function renderTransit(){
   const f=$('trFilter').value;if(!events.length){$('trRows').textContent='Geçişler hesaplanıyor…';return}
@@ -123,6 +123,16 @@ export function skyGuide(sky,profile,preview=false){
  function nearest(ch,lat,lon){
   return ch.eq.flatMap((_,i)=>at(ch,i,lat).map((x,k)=>({i,k,x,d:Math.abs(signed(lon-x))}))).filter(v=>Number.isFinite(v.x)).sort((a,b)=>a.d-b.d);
  }
+ const nearBy=cities.map(city=>{
+  const [lat,lon]=places[city];
+  const {i,k,d}=nearest(birth,lat,lon)[0];return {city,i,k,d};
+ });
+ $('compare').innerHTML='<details><summary>Her şehrin en yakın hattını karşılaştır</summary><p>Doğum saatine göre sıralanır. Bir satıra dokunarak ana haritada incele.</p>'+nearBy.sort((a,b)=>a.d-b.d).map(({city,i,k,d})=>`<button class="georow" data-city="${cities.indexOf(city)}"><b>${city}</b> ${name[i]} ${axes[k]} <span>${num(d)}° fark</span></button>`).join('')+'</details>';
+ $('compare').onclick=e=>{
+  const row=e.target.closest('[data-city]');if(!row)return;
+  $('skyBody').value='auto';$('mapHour').value=1;$('skyCity').value=row.dataset.city;
+  $('atlas').onchange();$('atlas').scrollIntoView();$('skyCity').focus({preventScroll:true});
+ };
  const tests=[
  'İş dışındaki kimliğini hangi çevrede gösterebilirsin?', 'Seni evinde hissettirecek üç şey orada ne kadar erişilebilir?', 'Haftada kaç kez yerel dilde gerçekten konuşacaksın?', 'Ortak ilgi duyduğun bir etkinliğin saatini ve maliyetini araştır.', 'Yeni tempoda spor ve dinlenme için kaç akşamın kalır?', 'Hangi ekipte biri sana mentorluk edebilir?', 'İlk altı ayda hangi sorumlulukları tek başına üstleneceksin?', 'Deneme süresinde yön değiştirebilmen için ne gerekli?', 'Orada çalışan birinden hayalindeki sıradan günü doğrulamasını iste.', 'Sana verilen yetkiyle hesap vereceğin sonuçlar dengeli mi?'];
  $('atlas').innerHTML=`<div class="skytools"><label>Şehir<select id="skyCity">${options(cities,1)}</select></label><label>Gökyüzü hatları<select id="skyBody"><option value="auto">En yakın hattı izle</option>${options(name.slice(0,10),-1)}</select></label><label>Doğum saati<select id="mapHour">${options(hours,1)}</select></label></div><div id="carto"></div><div id="cityReading"></div>`;
@@ -158,7 +168,7 @@ export function skyGuide(sky,profile,preview=false){
   placePick.value=$('skyCity').value;
   placePick.dispatchEvent(new Event('change',{bubbles:true}));renderMap();
  };
- $('atlas').onclick=e=>{const row=e.target.closest('[data-line]');if(row){$('skyBody').value=row.dataset.line;renderMap();$('skyBody').focus({preventScroll:true})}};
+ $('atlas').onclick=e=>{const row=e.target.closest('[data-line]');if(row){$('skyBody').value=row.dataset.line;renderMap();$('skyBody').focus({preventScroll:true});$('atlas').scrollIntoView()}};
  placePick.onchange=()=>{$('skyCity').value=placePick.value;renderMap()};
  renderMap();
  $('natal').insertAdjacentHTML('beforebegin','<div id="bigThree">'+[0,1,16].map(i=>'<button data-key="'+i+'"><span>'+name[i]+'</span><b>'+degree(birth.x[i])+'</b></button>').join('')+'</div>');

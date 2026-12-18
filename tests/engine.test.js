@@ -6,12 +6,12 @@ import {localTimes,chart,calculate,scan,wrap} from '../src/engine.js';
 import {readFileSync} from 'node:fs';
 const s=new Swiss();
 await s.initSwissEph();
-const ist={lat:41.01384,lon:28.94966,city:'İstanbul'};
+const ist={lat:41.01,lon:28.98,city:'İstanbul'};
 const jd=s.julday(2000,1,1,10);
 const near=(a,b,d=.0001)=>assert.ok(Math.abs(a-b)<d,[a,b].join(' vs '));
 test('Doğrulanmış örnek, J2000 gününde İstanbul',()=>{
  const ch=chart(s,jd,ist);
- near(ch.x[0],280.28397);near(ch.x[1],222.32149);near(ch.x[16],16.15227);
+ near(ch.x[0],280.28397);near(ch.x[1],222.32149);near(ch.x[16],16.20251);
  assert.deepEqual(ch.h.slice(0,10),[10,7,9,8,11,1,1,11,11,8]);
  assert.equal(ch.v.length,18);
  near(wrap(ch.x[10]-ch.x[11]),180);

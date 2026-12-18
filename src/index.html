@@ -5,6 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Yıldız Haritası · Kişisel doğum haritan</title>
 <meta name="description" content="Doğum bilgilerinle kişisel gökyüzü haritanı çiz. Evleri, açıları, yıllık dönüşleri ve şehir hatlarını keşfet. Bilgilerin tarayıcında kalır.">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:url" content="https://ryleak.github.io/yildiz-haritasi-app/">
+<meta property="og:image" content="https://ryleak.github.io/yildiz-haritasi-app/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Yıldız Haritası ve örnek bir doğum çemberi">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Yıldız Haritası"><meta property="og:description" content="Doğduğun anda gökyüzü nasıldı? Haritanı ve sana özel unvanını keşfet.">
 <link rel="icon" href="./star.svg"><link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./wheel.css">
 <script defer src="./vendor/moment.js"></script><script defer src="./vendor/tz.js"></script>
@@ -51,20 +56,21 @@
 <div id="persona"><strong id="character"></strong><p id="sentence"></p>
 <div><button id="whyBtn" aria-expanded="false">Bu unvan nasıl çıktı?</button><button id="copy">Özeti kopyala</button><button id="print">Yazdır</button></div>
 <small id="why" hidden></small><small id="feedback" role="status"></small></div>
+<nav class="skylinks" aria-label="Kısa yollar"><a href="#acilar">Açılar</a><a href="#iliskiler">İlişkiler</a><a href="#yillar">Güneş dönüşü</a><a href="#gecisler">Geçişler</a><a href="#dunya">Dünya haritası</a></nav>
 <div id="natal"></div>
 <p>Çemberdeki bir simgeyi veya listeden bir göstergeyi seç. Dış kuşakta burçlar, içte ev numaraları var. Çizgiler açılara, ince uçlar gerçek derecelere gider. AS doğu ufku, DS batı ufku, MC tepe ve IC dip noktasıdır.</p>
 <p>Yazılı yorumlar ilk girdiğin saat ve ana ev sistemiyle hazırlanır. Seçiciler yalnız kendi görsellerini ve yanlarındaki açıklamaları günceller. Astrolojik yorumlar eğlence ve kişisel düşünme amaçlıdır.</p>
 <h2 id="uclu">Güneş, Ay ve yükselen</h2><div id="signature"></div>
-<h2 id="oruntu">Yönetici ve elementler</h2><div id="pattern"></div>
+<h2 id="oruntu">Yönetici ve elementler</h2><div id="pattern"></div><div id="figureNotes"></div>
 <h2 id="gezegenler">On gökcismi</h2><div id="allplanets"></div>
 <h2 id="evler">On iki ev</h2><div id="houses"></div>
-<h2 id="acilar">Açılar ve yorumları</h2><div id="angles"></div><div id="aspectNotes"></div>
+<h2 id="acilar">Açılar ve yorumları</h2><div id="angles"></div><div id="aspectNotes"></div><div id="shapeNotes"></div>
 <h2 id="dugumler">Düğümler ve özel noktalar</h2><div id="extra"></div>
 <h2 id="iliskiler">İlişkiler, evlilik ve çocuk</h2><div id="love"></div>
-<h2 id="kariyer">Kariyer ve para</h2><div id="work"></div>
+<h2 id="kariyer">Kariyer ve para</h2><div id="work"></div><div id="jobNotes"></div>
 <h2 id="yillar">Güneş dönüşleri</h2><p id="yearIntro"></p><div id="returns"></div><div id="annualNotes"></div>
 <h2 id="gecisler">Gezegen geçişleri</h2><strong id="trCount"></strong><p id="period"></p><div id="transits"></div><div id="timeline"></div>
-<h2 id="dunya">Dünya haritası</h2><p id="citiesInfo"></p><div id="atlas"></div>
+<h2 id="dunya">Dünya haritası</h2><p id="citiesInfo"></p><div id="atlas"></div><div id="compare"></div>
 <p>Üst meridyen MC, alt meridyen IC, doğuş ASC ve batış DSC. Bunlar sırasıyla meslek, aidiyet, kendini sunma ve ortaklık temalarıyla yorumlanır. Hesapta en yakın çizginin mutlaka ilk sırada çıkması o şehri sana uygun kılmaz.</p>
 <h2 id="yer">Yer değişimi haritası</h2><p>Aynı evrensel anda başka bir yerden bak. Gezegen boylamları aynı kalırken ufuk, evler, Vertex ve Şans noktası değişebilir. Saat doğum yerinin saatidir.</p><div id="relocate"></div>
 <h2 id="saat">Saat ve ev sistemi</h2><div id="variation"></div>
