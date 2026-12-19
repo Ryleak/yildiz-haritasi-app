@@ -125,17 +125,17 @@ test('Harita yöneticisi için bağ yok denmesi yalnız açısı olmadığında 
   assert.equal(render(data,false,'T').includes('belirgin bir bağ kurmuyor'),!linked);
  }
 });
-test('Türkçe on iki ev dolu ve birbirinden farklı okunur',async()=>{
+test('İki dilde on iki ev dolu ve birbirinden farklı okunur',async()=>{
  const {houseReading}=await import('../src/houses.js');
- for(let n=0;n<60;n++){
-  const b=sample(time+n*53.9).natal[1],{groups,paths}=structure(b),c=terms(false);
+ for(const en of [false,true])for(let n=0;n<60;n++){
+  const b=sample(time+n*53.9).natal[1],{groups,paths}=structure(b),c=terms(en);
   const all=paths.map((_,i)=>houseReading(b,i,paths,groups[i],c));
   for(const [i,text] of all.entries()){
    assert.doesNotMatch(text,/undefined|NaN|[0-9]°/);
    assert.ok(text.length>450);
-   for(const p of groups[i])assert.ok(text.includes(c.name[p]+' bu evde.'));
+   for(const p of groups[i])assert.ok(text.includes(c.name[p]+(en?' is in this house.':' bu evde.')));
   }
-  const sentences=all.flatMap(x=>x.split('</p>').filter(p=>p.includes('neye bağlanıyor')));
+  const sentences=all.flatMap(x=>x.split('</p>').filter(p=>p.includes(en?'tied to in your life':'neye bağlanıyor')));
   assert.equal(new Set(sentences).size,12);
  }
 });
