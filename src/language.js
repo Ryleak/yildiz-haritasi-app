@@ -17,7 +17,7 @@ const labels=Object.fromEntries([
 const originals=new WeakMap();
 export function translate(root){
  document.documentElement.lang=en?'en':'tr';
- document.title=T('Yıldız Haritası · Konumlar ve kaynaklar','Natal chart · Positions and references');
+ document.title=T('Yıldız Haritası · Kişisel doğum haritan','Natal Chart · Your personal birth chart');
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  for(let n=walker.nextNode();n;n=walker.nextNode()){
   if(n.parentElement.closest('option,.list,script,style'))continue;

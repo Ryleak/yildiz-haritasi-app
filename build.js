@@ -1,7 +1,7 @@
 import {cpSync,copyFileSync,mkdirSync,rmSync} from 'node:fs';
 mkdirSync('dist/vendor',{recursive:true});
 // Drop obsolete generated story bundles when upgrading an existing local build.
-for(const name of ['aspect-stories','combined','contexts','house-stories','interpret','periods','points','reading','scenes','sign-stories','story','synthesis']){
+for(const name of ['aspect-stories','combined','contexts','house-stories','interpret','pair-notes','reading','scenes','sign-stories','story','synthesis']){
  rmSync('dist/'+name+'.js',{force:true});
 }
 cpSync('src','dist',{recursive:true});

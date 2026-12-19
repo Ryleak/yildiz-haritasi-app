@@ -116,6 +116,7 @@ function mode(value){
  document.body.classList.toggle('facts',facts);
  $('bookMode').setAttribute('aria-pressed',!facts);
  $('dataMode').setAttribute('aria-pressed',facts);
+ for(const el of document.querySelectorAll('#text details.tech'))el.open=facts;
  $('scope').textContent=facts?T('Ölçüler, geometrik ilişkiler ve yöntem karşılaştırmaları gösteriliyor.','Showing measurements, geometry and comparisons between methods.'):T('Sembolik yorumlar bilimsel öngörü değildir.','Symbolic readings are not scientific predictions.');
 }
 controls();
@@ -159,11 +160,12 @@ function draw(sky,profile){
  $('chartTitle').textContent=profile.who?profile.who+T(' · Doğum haritası',' · Natal chart'):T('Doğum haritan','Natal chart');
  $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+profile.home.city+T(' · Tropikal zodyak',' · Tropical zodiac');
  const fill=skyGuide({...sky,events:[]},profile);
+ if(facts)mode(true);
  $('print').onclick=()=>window.print();
  $('whyBtn').onclick=()=>{$('why').hidden=!$('why').hidden;$('whyBtn').setAttribute('aria-expanded',!$('why').hidden)};
  $('copy').onclick=async()=>{
-  const summary=$('character').textContent+' — '+$('sentence').textContent+' '+location.origin+route();
-  try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Ölçüm özeti ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}
+  const summary=(facts?$('sentence').textContent:$('overview').querySelector('h3').textContent+' — '+$('overview').querySelector('p').textContent)+' '+location.origin+route();
+  try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Özet ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}
   catch{$('feedback').textContent=summary}
  };
  rendered=true;document.body.classList.add('report');

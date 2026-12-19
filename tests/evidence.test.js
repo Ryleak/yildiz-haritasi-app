@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import Swiss from 'swisseph-wasm';
 import {chart} from '../src/engine.js';
-import {terms,structure,aspectReport,theme} from '../src/evidence.js';
+import {ruler,sign,terms,structure,aspectReport,theme} from '../src/evidence.js';
 import {readChart,placement} from '../src/analysis.js';
 const swe=new Swiss();
 await swe.initSwissEph();
@@ -97,5 +97,71 @@ test('İki dilde 120 yerleşim açıklaması ve giriş metni',async()=>{
   confidential(tr+en);
   assert.ok(tr.includes('class="')||tr.includes('<h3>'));
   assert.doesNotMatch(tr+en,/undefined|NaN|\[object|you will|kortta/);
+ }
+});
+
+test('Şehir ve yaş yorumları kişiye göre değişir, iki dilde de eksiksizdir',async()=>{
+ const {cityReading,personal,periodRows,grouped}=await import('../src/periods.js');
+ for(const en of [false,true]){
+  const c=terms(en),city=new Set(),people=new Set(),ages=new Set();
+  for(let i=0;i<10;i++)for(let k=0;k<4;k++)city.add(cityReading(i,k,1,c));
+  assert.equal(city.size,40);
+  const events=[['2031-01-11 10.00',5,19],['2028-11-09 10.00',5,18],['2030-10-30 10.00',5,3],['2029-05-01 10.00',6,6],['2031-12-24 10.00',5,17],['2037-07-01 10.00',5,20],['2042-02-26 10.00',5,3],['2042-04-07 10.00',5,3]];
+  for(let n=0;n<40;n++){
+   const jd=time+n*97.3,b=chart(swe,jd,home),moved=chart(swe,jd,{city:'B',lat:51.5,lon:-0.1});
+   const text=personal(b,moved,2,c),rows=periodRows(events,b,d=>+d.slice(0,4)-2000,c);
+   people.add(text);ages.add(rows.windows);
+   assert.doesNotMatch(text+rows.windows+rows.timeline,/undefined|NaN|\[object|°/);
+   assert.equal((rows.windows.match(/<p>/g)||[]).length,5);
+  }
+  assert.ok(people.size>10&&ages.size>10);
+ }
+ assert.equal(grouped(['2042-02-26','2042-04-07','2054-01-22'],(a,b)=>(Date.parse(b)-Date.parse(a))/864e5).length,2);
+});
+test('Harita yöneticisi için bağ yok denmesi yalnız açısı olmadığında olur',()=>{
+ for(let i=0;i<80;i++){
+  const data=sample(time+i*41.3),b=data.natal[1],m=ruler[sign(b.x[16])];
+  const linked=structure(b).main.some(([a,p])=>a===m||p===m);
+  assert.equal(render(data,false,'T').includes('belirgin bir bağ kurmuyor'),!linked);
+ }
+});
+test('Türkçe on iki ev dolu ve birbirinden farklı okunur',async()=>{
+ const {houseReading}=await import('../src/houses.js');
+ for(let n=0;n<60;n++){
+  const b=sample(time+n*53.9).natal[1],{groups,paths}=structure(b),c=terms(false);
+  const all=paths.map((_,i)=>houseReading(b,i,paths,groups[i],c));
+  for(const [i,text] of all.entries()){
+   assert.doesNotMatch(text,/undefined|NaN|[0-9]°/);
+   assert.ok(text.length>450);
+   for(const p of groups[i])assert.ok(text.includes(c.name[p]+' bu evde.'));
+  }
+  const sentences=all.flatMap(x=>x.split('</p>').filter(p=>p.includes('neye bağlanıyor')));
+  assert.equal(new Set(sentences).size,12);
+ }
+});
+test('Noktalar, Ay evresi ve yıllık yorum iki dilde eksiksizdir',async()=>{
+ const {pointReading,moonPhase,balance,returnReading}=await import('../src/points.js');
+ for(const en of [false,true]){
+  const c=terms(en);
+  for(let p=10;p<18;p++)for(let s=0;s<12;s++)for(let h=1;h<=12;h++)assert.ok(pointReading(p,s,h,c).length>50);
+  assert.equal(new Set(Array.from({length:8},(_,i)=>moonPhase(i*45,c).name)).size,8);
+  for(let i=0;i<60;i++){
+   const b=sample(time+i*31.7).natal[1];
+   assert.doesNotMatch(balance(b.x.slice(0,10),en)+returnReading(b,'h',c),/undefined|NaN/);
+  }
+ }
+});
+test('Dereceler okuma görünümünde yalnız açılır ayrıntıda yer alır',()=>{
+ const {natal}=sample();
+ for(const en of [false,true]){
+  const dom={};
+  globalThis.document={getElementById(id){return dom[id]??={innerHTML:''}}};
+  try{readChart({natal},{home,base:home,who:'T',utc:'',start:2026,offset:''},terms(en))}finally{delete globalThis.document}
+  for(const [id,el] of Object.entries(dom)){
+   if(['coordinates','sentence','basis','why'].includes(id))continue;
+   let html=el.textContent||el.innerHTML;
+   for(let last='';last!==html;){last=html;html=html.replace(/<details class="tech">(?:(?!<details)[\s\S])*?<\/details>/g,'')}
+   assert.doesNotMatch(html,/[0-9]°/,id);
+  }
  }
 });

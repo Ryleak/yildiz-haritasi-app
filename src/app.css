@@ -115,3 +115,18 @@ body:not(.facts) #persona strong{font-size:1rem;letter-spacing:0}
 
 #houses details.symbol{margin:-18px 0 24px;font-size:.9rem}
 #houses details.symbol summary{color:var(--muted)}
+
+#text .tech{font-size:.82rem;border:0;color:var(--muted);max-width:74ch;margin:2px 0 16px}
+#text .tech>summary{color:var(--muted);font-weight:450;font-size:.82rem;width:fit-content}
+.cap{display:block}.cap::first-letter{text-transform:uppercase}
+.portrait,#houses section{margin:0 0 22px;max-width:74ch}
+.portrait h3,#houses h3,#cityReading h3{font-size:1.1rem;line-height:1.35;letter-spacing:-.018em;margin:12px 0 2px}
+.portrait p,#houses section p{margin:9px 0;border:0;padding:0}
+.aspect-note{border-bottom:1px solid var(--line);margin:18px 0;padding-bottom:4px;max-width:74ch}
+#aspectNotes .aspect-note p,#pointNotes .aspect-note p{border:0;padding:0;margin:0 0 4px}
+.citypick{justify-content:stretch;justify-items:start;font-weight:450}
+.citypick b{font-size:1.08rem;font-weight:650}
+.citypick .symbol{color:var(--ink);font-size:.96rem}
+#timeline strong{color:var(--red);font-weight:600}
+body:not(.facts) :is(#character,#sentence,#basis,#whyBtn,#why){display:none!important}
+@media print{.tech:not([open]){display:none}}

@@ -1,7 +1,12 @@
+import {thread} from './thread.js';
+import {aspectReading} from './aspect-readings.js';
+import {signReading} from './sign-readings.js';
+import {houseReading} from './houses.js';
 import {topics,connection} from './connections.js';
 import {overview} from './overview.js';
 import {placementNote} from './placements.js';
-import {owner,sign,structure,aspectReport,theme} from './evidence.js';
+import {pointReading,moonPhase,balance,shapeReading,returnReading} from './points.js';
+import {owner,sign,structure,aspectReport,theme,tech} from './evidence.js';
 const $=id=>document.getElementById(id);
 const paragraph=(head,text)=>`<p><b>${head}</b><br>${text}</p>`;
 const notes=text=>`<span class="symbol">${text}</span>`;
@@ -34,24 +39,23 @@ export function placement(b,p,hs,c){
    'Ekliptiğin doğu ufkuyla kesişimidir.|The ecliptic intersects the eastern horizon here.',
    'Ekliptiğin yerel üst meridyenle kesişimidir.|The intersection of the ecliptic with the upper meridian.'
   ][p-10];
-  return pick(detail,en);
+  return `<p>${notes(pointReading(p,s,h,c))}</p>${tech(degree(b.x[p])+' · '+house(h)+'<br>'+pick(detail,en),t)}`;
  }
  const ruler=owner(b.x[p]);
  const base=h-1;
  const text=placementNote(p,h,en);
- const sunSigns=['başlangıç ve girişim|initiative and beginnings','süreklilik ve koruma|continuity and preservation','karşılıklı bilgi alışverişi|exchange of ideas','koruma ve aidiyet|care and belonging','yaratıcı ifade|creative expression','ayrıştırma ve düzen|discernment and order','uyum ve karşılıklılık|balance and reciprocity','yoğunluk ve dönüşüm|intensity and transformation','anlam arayışı ve geniş bakış|the search for meaning and breadth of perspective','yapı ve sorumluluk|structure and responsibility','bağımsızlık ve topluluk|independence and community','imgelem ve duyarlılık|imagination and sensitivity'];
- const signText=p>=7?t('Yavaş hareketi nedeniyle burç konumu kuşak düzeyinde ortaktır.','The sign placement is shared across a generation.'):t('Burç teması','Sign theme')+' · '+pick(sunSigns[s],en)+'.';
+ const signText=signReading(p,s,en)||'';
  const left=hs==='h'?b.c[base]:s*30;
  const right=hs==='h'?b.c[h%12]:(s+1)*30;
  const distance=x=>c.dm((x+360)%360);
  const nearer=(b.x[p]-left+360)%360<=(right-b.x[p]+360)%360;
  const d=nearer?distance(b.x[p]-left):distance(right-b.x[p]);
- return `${notes(text+' '+signText)}<br><small>${t('En yakın ev sınırı','Nearest cusp')} · ${house(nearer?h:h%12+1)} · ${d}<br>${t('Geleneksel burç yöneticisi','Traditional sign ruler')} · ${name[ruler]} · ${degree(b.x[ruler])} · ${house(b[hs][ruler])}</small>`;
+ return `<p>${notes(text+(signText?' '+signText:''))}</p>${tech(`${degree(b.x[p])}${b.v[p]<0?' ℞':''}<br>${t('En yakın ev sınırı','Nearest cusp')} · ${house(nearer?h:h%12+1)} · ${d}<br>${t('Geleneksel burç yöneticisi','Traditional sign ruler')} · ${name[ruler]} · ${degree(b.x[ruler])} · ${house(b[hs][ruler])}`,t)}`;
 }
 export function annual(ch,c,hs='h'){
- const {t,degree,house,name}=c;
- return [ch.year,`ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}`,
-  [0,1,5,6].map(i=>name[i]+' · '+house(ch[hs][i])).join(' / ')+'<br>'+t('İkincil ilerletim','Secondary progression')+' · '+name[0]+' '+degree(ch.progress[0])+' · '+name[1]+' '+degree(ch.progress[1])];
+ const {t,degree,house,name,areas}=c,area=areas[ch[hs][0]-1];
+ return [ch.year,area[0].toLocaleUpperCase(c.en?'en':'tr')+area.slice(1),
+  '<p>'+notes(returnReading(ch,hs,c))+'</p>'+tech(`ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}<br>`+[0,1,5,6].map(i=>name[i]+' · '+house(ch[hs][i])).join(' / ')+'<br>'+t('İkincil ilerletim','Secondary progression')+' · '+name[0]+' '+degree(ch.progress[0])+' · '+name[1]+' '+degree(ch.progress[1]),t)];
 }
 export function readChart({natal},profile,c){
  const {t,en,name,zodiac,kinds,dm,degree,num,areas,house}=c;
@@ -71,26 +75,25 @@ export function readChart({natal},profile,c){
  $('basis').textContent=t('En fazla yerleşim','Highest count')+' · '+strongest.join(' / ');
  $('why').textContent=t('Açılar, hedef açıdan mutlak uzaklığa göre sıralanır. Bu bir önem veya kişilik puanı değildir.','Aspects are sorted by absolute deviation from the target angle. The ranking carries no personality score.');
  const shifts=natal.flatMap(ch=>[16,17].flatMap(p=>sign(ch.x[p])===sign(b.x[p])?[]:[ch.date.slice(11)+' · '+(p===16?'ASC':'MC')+' · '+zodiac[sign(b.x[p])]+' → '+zodiac[sign(ch.x[p])]+' · '+name[owner(b.x[p])]+' → '+name[owner(ch.x[p])]]));
+ const others=unique.length?t(`On dakikalık bir fark ${unique.join(', ')} için yaşam alanını değiştiriyor. Doğum saatinden tam emin değilsen bu başlıkların ev yorumlarını esnek oku.`,`A ten-minute difference moves ${unique.join(', ')} to another area of life. If the birth time is uncertain, read those house notes loosely.`):t('Doğum saatin on dakika oynasa bile gezegenlerin yaşam alanları aynı kalıyor. Yorumun bu yönden sağlam.','Even if the birth time shifts by ten minutes, the planets keep their areas of life. The reading is steady in this respect.');
  const layers=[
-  [t('Doğum saatine duyarlılık','Sensitivity to birth time'),unique.length?t('On dakika erken ya da geç hesaplandığında ev değiştirenler','Changes of house within the two ten-minute comparisons')+' · '+unique.join(', '):t('Her iki kontrol saatinde de on gökcisminin evleri aynı kalır.','All ten bodies retain their houses at both comparison times.'),natal.map(ch=>ch.date.slice(11)+' · ASC '+degree(ch.x[16])+' · MC '+degree(ch.x[17])).join('<br>')],
-  [t('Ev sistemi değişince','Changing the house system'),diff.length?diff.join(' · '):t('On gökcisminin evi değişmiyor.','All ten placements keep their house.'),diff.length?t('Okun solunda ana sistem, sağında tam burç evleri var. Boylamlar ve açılar aynı kalır.','The arrow goes from the primary system to whole signs. Longitudes and aspects remain unchanged.'):t('Ev sınırları farklı olsa da on gökcismi aynı ev aralıklarında kalıyor.','The ten bodies keep their house assignments under both systems.')]
+  [t('Doğum saatin ne kadar belirleyici?','How much does the birth time matter?'),others,natal.map(ch=>ch.date.slice(11)+' · ASC '+degree(ch.x[16])+' · MC '+degree(ch.x[17])).join('<br>')+'<br>'+t('Tam burç evlerine geçince','Under whole sign houses')+' · '+(diff.join(' · ')||t('değişiklik yok','no change'))]
  ];
- if(shifts.length)layers.push([t('Saat değişince eksen burcu da değişiyor','A chart angle changes sign'),shifts.join('<br>'),t('Bu saatlerde ekseni yöneten gezegen değiştiği için ona dayalı yorum da saate duyarlıdır.','The change of sign also changes the ruler used to interpret this angle.')]);
- $('connections').innerHTML=layers.map(([title,body,why])=>`<section><h3>${title}</h3><p>${body}</p><details><summary>${t('Hesap ayrıntısı','Calculation details')}</summary>${why}</details></section>`).join('');
+ if(shifts.length)layers.push([t('Saat değişince eksen burcu da değişiyor','A chart angle changes sign'),t('Birkaç dakikalık fark yükselenini ya da mesleki yönünü başka bir burca taşıyabiliyor. Nüfus kaydındaki saati kontrol etmek sende gerçekten fark yaratır.','A few minutes can move your Ascendant or professional angle into another sign. Checking the recorded birth time makes a real difference for you.'),shifts.join('<br>')]);
+ $('connections').innerHTML=layers.map(([title,body,why])=>`<section><h3>${title}</h3><p>${body}</p>${tech(why,t)}</section>`).join('');
  const connected=main.filter(row=>row.slice(0,2).includes(master));
  const linked=connected.slice(0,2);
- const linkText=linked.map(r=>aspectName(r)+'<br>'+notes(theme(r[0],r[1],en))).join('<br>');
- $('second').innerHTML=`<h3>${t('Yükselen ve yöneticisi','Ascendant and its ruler')}</h3><p>${degree(b.x[16])} → ${item(master)}</p>${linkText}`;
- if(master===2&&linked.some(([a,p,k])=>a===2&&p===4&&k===60)&&linked.some(([a,p,k])=>a===2&&p===9&&k===0)){
-  $('second').innerHTML+=`<p class="symbol">${t('Mars bağlantısı bir düşünceyi uygulamaya götürürken, Plüton kavuşumu dikkati ilk açıklamanın ardındaki nedenlere çevirir. İki açı birlikte okunduğunda, bir yöntemi denemek ile neden işe yaradığını araştırmak aynı sürecin iki aşaması olarak belirir.','While the link to Mars concerns putting an idea into practice, the conjunction with Pluto turns attention to the reasons behind an initial explanation. Read together, the aspects describe two stages of inquiry, testing a method and investigating why it works.')}</p>`;
- }
- const portrait=i=>paragraph(item(i),placement(b,i,'h',c));
- $('signature').innerHTML=[0,1,16].map(portrait).join('')+paragraph(t('Ay evresi','Lunar phase'),t('Ay ile Güneş’in yönlü boylam farkı','Directed Moon–Sun longitude difference')+' '+num((b.x[1]-b.x[0]+360)%360)+'° · '+t('aydınlık oranı','illuminated fraction')+' '+num(b.light*100)+'%');
- $('allplanets').innerHTML=[2,3,4,5,6,7,8,9].map(portrait).join('');
+ const linkText=linked.map(r=>aspectName(r)).join('<br>');
+ $('second').innerHTML=`<h3>${t('Haritanı yöneten gezegen','The planet that rules your chart')} · ${name[master]}</h3>${thread(b,linked,main,c)||`<p class="symbol">${t(name[master]+' diğer gezegenlerle belirgin bir bağ kurmuyor. Bu, kendi yolunu başkalarının desteğine az yaslanarak çizdiğini anlatır.',(master<2?'The ':'')+name[master]+' stands apart from the other planets. It suggests a path drawn with little reliance on others.')}</p>`}${tech(degree(b.x[16])+' → '+item(master)+(linkText?'<br>'+linkText:''),t)}`;
+ const portrait=i=>`<section class="portrait"><h3>${name[i]} · ${zodiac[sign(b.x[i])]}</h3><small class="cap">${areas[b.h[i]-1]} · ${house(b.h[i])}</small>${placement(b,i,'h',c)}</section>`;
+ const phase=moonPhase(b.x[1]-b.x[0],c);
+ $('signature').innerHTML=[0,1,16].map(portrait).join('')+`<section class="portrait"><h3>${t('Doğduğun günün Ay’ı','The Moon on the day you were born')} · ${phase.name}</h3><p>${notes(phase.text)}</p>${tech(t('Ay ile Güneş’in yönlü boylam farkı','Directed Moon–Sun longitude difference')+' '+num((b.x[1]-b.x[0]+360)%360)+'° · '+t('aydınlık oranı','illuminated fraction')+' '+num(b.light*100)+'%',t)}</section>`;
+ $('allplanets').innerHTML=[2,3,4,5,6].map(portrait).join('')+'<p class="symbol"><small>'+t('Uranüs, Neptün ve Plüton bir burçta yıllarca kalır. Burçları bütün bir kuşakta ortak olduğu için, burada senin haritandaki yaşam alanlarına bakıyoruz.','Uranus, Neptune and Pluto spend years in a sign. A whole generation shares those signs, so these notes focus on the areas of life they touch in your chart.')+'</small></p>'+[7,8,9].map(portrait).join('');
  $('extra').innerHTML=[10,11,12,13,14,15,17].map(portrait).join('');
  const counts=(labels,n)=>labels.map((v,i)=>v+' '+b.x.slice(0,10).filter(x=>sign(x)%n===i).length).join(' · ');
- $('pattern').innerHTML=paragraph(t('On gökcisminin burçlara dağılımı','Signs occupied by the ten bodies'),counts(t(['Ateş','Toprak','Hava','Su'],['Fire','Earth','Air','Water']),4)+'<br>'+counts(t(['Öncü','Sabit','Değişken'],['Cardinal','Fixed','Mutable']),3))+
+ const patternTech=paragraph(t('On gökcisminin burçlara dağılımı','Signs occupied by the ten bodies'),counts(t(['Ateş','Toprak','Hava','Su'],['Fire','Earth','Air','Water']),4)+'<br>'+counts(t(['Öncü','Sabit','Değişken'],['Cardinal','Fixed','Mutable']),3))+
   paragraph(t('Geleneksel yönetici zincirleri','Traditional rulership chains'),t('Her ok, göstergenin bulunduğu burcun yöneticisine gider. İlk tekrar zinciri bitirir.','Each arrow leads to the traditional ruler of the occupied sign. The chain ends at the first repetition.')+'<br>'+chains.map(chain=>chain.map(i=>name[i]).join(' → ')).join('<br>'));
+ $('pattern').innerHTML=`<p>${notes(balance(b.x.slice(0,10),en))}</p>`;
  const path=i=>house(i+1)+' · '+degree(b.c[i])+' → '+name[owner(b.c[i])]+' → '+house(paths[i]+1);
  const exchange=(i,j)=>{
   if(i===4&&j===5)return t('Beşinci ev oyunu ve yaratıcı ifadeyi, altıncı ev bir işi düzenli biçimde sürdürmeyi anlatır. İki ev birbirinin yöneticisini ağırladığında, bir uğraştan alınan keyif ile o uğraşta ustalaşmak için gereken tekrar aynı bağın iki yönü olarak okunur.','The fifth house concerns play and creative expression, the sixth the regular work of developing a skill. With each ruler in the other house, enjoyment of a pursuit and the practice needed to refine it become two sides of one theme.');
@@ -99,12 +102,11 @@ export function readChart({natal},profile,c){
   if(i===1&&j===7)return t('Kişisel imkânlar ve paylaşılan kaynaklar aynı eksenin iki ucunda yer alır. Yöneticilerin karşılıklı yerleşimi, bir paylaşımın kişisel karar alanını nasıl etkilediğine dikkat çeker.','Personal and shared resources occupy opposite ends of the same axis. The exchange highlights how sharing can affect an individual’s freedom to decide.');
   return t(`Bu iki ev birbirinin yöneticisini ağırlıyor. Böylece ${areas[i]} ile ${areas[j]} arasında iki yönlü bir bağlantı kuruluyor.`,`Each house contains the ruler of the other, creating a two-way link between ${areas[i]} and ${areas[j]}.`);
  };
- $('figureNotes').innerHTML=loops.map(([i,j])=>paragraph(t('Karşılıklı ev bağlantısı','Reciprocal house link')+' · '+(i+1)+' ↔ '+(j+1),path(i)+'<br>'+path(j)+'<br>'+notes(exchange(i,j)))).join('');
- $('houses').innerHTML=groups.map((g,i)=>{
+ $('figureNotes').innerHTML=loops.map(([i,j])=>paragraph(t('Birbirini besleyen iki alan','Two areas that feed each other'),notes(exchange(i,j)))+tech(path(i)+'<br>'+path(j),t)).join('');
+ $('houses').innerHTML=(en?'':'<p class="symbol">Her ev hayatının bir bölümünü anlatır. İçinde gezegen olmayan bir ev boş ya da sorunlu değildir. O konu sende daha sakin yürür ve bağlandığı alandan beslenir.</p>')+groups.map((g,i)=>{
   const h=i+1, cusp=b.c[i],width=(b.c[h%12]-cusp+360)%360;
-  return paragraph(house(h)+' · '+degree(cusp)+' · '+t('genişlik','span')+' '+dm(width),
-   notes(connection(i,paths[i],c))+'<br>'+path(i)+
-   (g.length?'<br><small>'+g.map(p=>name[p]+' '+degree(b.x[p])).join(' / ')+'</small>':''))+`<details class="symbol"><summary>${house(h)} · ${t('Genel anlam','General meaning')}</summary>${pick(houseThemes[i],en)}</details>`;
+  const guests=g.length?t('Bu alanda yer alan gezegenlerin','Planets in this area')+' · '+g.map(p=>name[p]).join(', '):'';
+  return `<section><h3 class="cap">${areas[i]}</h3><small>${house(h)}</small>${en?`<p>${notes(connection(i,paths[i],c,paths.slice(0,i).filter((v,k)=>v===paths[i]&&v!==k).length))}${guests?'<br><small>'+guests+'</small>':''}</p>`:`<div class="symbol">${houseReading(b,i,paths,g,c)}</div>`}`+tech(house(h)+' · '+degree(cusp)+' · '+t('genişlik','span')+' '+dm(width)+'<br>'+path(i)+(g.length?'<br>'+g.map(p=>name[p]+' '+degree(b.x[p])).join(' / '):'')+'<br>'+pick(houseThemes[i],en),t)+'</section>';
  }).join('');
  const shapes=[];
  for(let a=0;a<8;a++)for(let m=a+1;m<9;m++)for(let p=m+1;p<10;p++){
@@ -112,7 +114,7 @@ export function readChart({natal},profile,c){
   if(edges.some(r=>!r))continue;
   const pattern=edges.map(r=>r[2]).sort((x,y)=>x-y).join('/');
   const label={'0/0/0':t('Üçlü kavuşum','Triple conjunction'),'90/90/180':t('T-kare','T-square'),'60/60/120':t('İki altmışlık ve bir üçgen','Two sextiles and a trine'),'120/120/120':t('Büyük üçgen','Grand trine'),'0/60/60':t('Kavuşum ve iki altmışlık','Conjunction and two sextiles')}[pattern];
-  if(label)shapes.push(paragraph(label,edges.map(aspectName).join('<br>')));
+  if(label)shapes.push(paragraph(label+' · '+[a,m,p].map(i=>name[i]).join(', '),notes(shapeReading(pattern,en)))+tech(edges.map(aspectName).join('<br>'),t));
  }
  $('shapeNotes').innerHTML=shapes.join('');
  $('aspectNotes').innerHTML=main.map(row=>aspectReport(b,row,c,true)).join('');
@@ -122,15 +124,15 @@ export function readChart({natal},profile,c){
   sum:groups[i].length+groups[j].length,
   text:[i,j].map(q=>house(q+1)+' · '+groups[q].length).join(' / ')
  })).sort((a,b)=>b.sum-a.sum);
- $('pattern').innerHTML+=paragraph(t('Karşılıklı evlerin dağılımı','Distribution by opposite houses'),byHouse.map(r=>r.text+' · '+t('toplam ','total ')+r.sum).join('<br>'));
- const own=b.x.slice(0,7).flatMap((x,i)=>owner(x)===i?[name[i]+' · '+degree(x)]:[]);
- if(own.length)$('figureNotes').innerHTML+=paragraph(t('Kendi burcundaki geleneksel yöneticiler','Traditional rulers in their own signs'),own.join(' / '));
+ $('pattern').innerHTML+=tech(patternTech+paragraph(t('Karşılıklı evlerin dağılımı','Distribution by opposite houses'),byHouse.map(r=>r.text+' · '+t('toplam ','total ')+r.sum).join('<br>')),t);
+ const own=b.x.slice(0,7).flatMap((x,i)=>owner(x)===i?[name[i]]:[]);
+ if(own.length)$('figureNotes').innerHTML+=paragraph(t('Kendi evinde olan gezegenlerin','Planets at home in your chart')+' · '+own.join(', '),notes(t('Bir gezegen kendi burcundayken en rahat hâliyle çalışır. Bu başlıklarda başkasından öğrenmeden önce kendi yöntemine güvenebilirsin.','A planet in its own sign works at its most natural. In these matters, your own method is a good place to start.')));
  const themes=ids=>ids.map(i=>path(i)).join('<br>');
  const reading=topics(b,paths,c);
- $('love').innerHTML=paragraph(t('Birliktelik ve karşılıklılık','Partnership and reciprocity'),notes(reading.love)+'<br>'+themes([4,6,7])+'<br>'+item(3)+'<br>'+main.filter(r=>r.slice(0,2).includes(3)).map(aspectName).join('<br>'));
- $('work').innerHTML=paragraph(t('Çalışma hayatı ve mesleki rol','Work and professional identity'),notes(reading.work)+'<br>'+themes([1,5,9,10]));
- $('jobNotes').innerHTML=paragraph(t('Öğrenim ile meslek arasındaki bağ','Education and professional roles'),notes(reading.study)+'<br>'+themes([8,9]));
- $('variation').innerHTML=natal.map((ch,i)=>paragraph(ch.date+' · ASC '+degree(ch.x[16])+' · MC '+degree(ch.x[17]),change[i].join(' · ')||t('Ana hesaba göre değişen ev yok.','No house change relative to the primary chart.'))).join('');
+ $('love').innerHTML=paragraph(t('Birliktelik ve karşılıklılık','Partnership and reciprocity'),notes(reading.love+' '+t('Sevgiyi gösterme biçimin için Venüs’e bakılır.','Venus shows how affection is expressed.')+' '+signReading(3,sign(b.x[3]),en)))+tech(themes([4,6,7])+'<br>'+item(3)+'<br>'+main.filter(r=>r.slice(0,2).includes(3)).map(aspectName).join('<br>'),t);
+ $('work').innerHTML=paragraph(t('Çalışma hayatı ve mesleki rol','Work and professional identity'),notes(reading.work+' '+pointReading(17,sign(b.x[17]),b.h[17],c)))+tech(themes([1,5,9,10]),t);
+ $('jobNotes').innerHTML=paragraph(t('Öğrenim ile meslek arasındaki bağ','Education and professional roles'),notes(reading.study))+tech(themes([8,9]),t);
+ $('variation').innerHTML=tech(natal.map((ch,i)=>paragraph(ch.date+' · ASC '+degree(ch.x[16])+' · MC '+degree(ch.x[17]),change[i].join(' · ')||t('Ana hesaba göre değişen ev yok.','No house change relative to the primary chart.'))).join(''),t);
  const crossPairs=[[4,5],[9,10],[6,9],[8,9]];
  for(const [i,j] of crossPairs){
   const x=owner(b.c[i]),y=owner(b.c[j]);
@@ -138,10 +140,11 @@ export function readChart({natal},profile,c){
   const edge=main.find(r=>r[0]===Math.min(x,y)&&r[1]===Math.max(x,y));
   if(!edge)continue;
   const dest=i===6?'love':i===8?'jobNotes':i===4?'figureNotes':'work';
-  $(dest).innerHTML+=paragraph(house(i+1)+' ↔ '+house(j+1)+' · '+t('yöneticiler arasındaki açı','aspect between rulers'),aspectName(edge)+'<br>'+notes(theme(...edge.slice(0,2),en)));
+  const [p,q,k]=edge;
+  $(dest).innerHTML+=`<p><b class="cap">${theme(p,q,en)}</b><span class="symbol">${aspectReading(p,q,k,en)||''}</span></p>`+tech(house(i+1)+' ↔ '+house(j+1)+' · '+t('yöneticiler arasındaki açı','aspect between rulers')+'<br>'+aspectName(edge),t);
  }
  $('coordinates').textContent=profile.home.lat+'°, '+profile.home.lon+'° · '+profile.home.zone+' · UTC'+profile.offset+' · '+profile.utc+' UTC · '+(b.fallback?'Porphyry':'Placidus');
- $('yearIntro').textContent=profile.base.city+' · '+t('Güneş’in doğum boylamına yeniden geldiği an hesaplanır. İlerletimde her yaş için doğum anından bir gün ileri gidilir.','A return is the instant the Sun reaches its natal longitude. Secondary progressions use one day after birth per year of age.');
- $('period').textContent=profile.start+'–'+(profile.start+30)+' · '+profile.base.zone+' · '+t('Seçili boylam kavuşumları. Tekrarlanan tarihler aynı hedefe birden fazla geçişi gösterir.','Selected conjunctions in longitude. Repeat dates mark multiple crossings of one target.');
- $('citiesInfo').textContent=t('Aynı enlemdeki coğrafi boylam farkı gösterilir. Şehir kalitesi ve olay olasılıkları ölçülmez.','The comparison uses geographic longitude differences at the same latitude. It does not measure quality of life or predict events.');
+ $('yearIntro').textContent=profile.base.city+' · '+t('Her doğum gününde Güneş doğduğun andaki yerine döner. O anın haritası, önündeki yılın ana konusunu anlatır.','Each birthday the Sun returns to where it stood when you were born. The chart of that moment describes the main subject of the year ahead.');
+ $('period').textContent=profile.start+'–'+(profile.start+30)+' · '+t('Hangi yaşta hangi konunun öne çıktığını gösterir. Yan yana birkaç tarih varsa aynı konu o dönemde birden fazla kez gündeme gelir. Tarihler kesin olay değil, temanın en belirgin olduğu günlerdir.','This shows which subject comes forward at which age. Several dates side by side mean the subject returns more than once in that period. The dates mark when a theme is strongest and do not fix events.');
+ $('citiesInfo').textContent=t('Haritan dünyanın her yerinde aynı çalışmaz. Kimi şehirde işin, kimi şehirde aşk ya da yuva teması öne çıkar. Bir konu seç, sana en yakın duran şehirleri gör.','Your chart does not work the same way everywhere. In one city work comes forward, in another love or home. Choose a subject to see the cities that stand closest to you.');
 }
