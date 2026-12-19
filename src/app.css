@@ -112,3 +112,6 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 body:not(.facts) #persona{margin:16px 0;border:0;border-top:1px solid var(--line);padding:10px 0;font-size:.91rem}
 body:not(.facts) #persona strong{font-size:1rem;letter-spacing:0}
 @media print{.facts .symbol{display:none!important}}
+
+#houses details.symbol{margin:-18px 0 24px;font-size:.9rem}
+#houses details.symbol summary{color:var(--muted)}

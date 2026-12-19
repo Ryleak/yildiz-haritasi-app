@@ -42,7 +42,7 @@ export function overview(b,main,c){
   `Your rising sign is ${z}. Its traditional ruler, ${english(name[m])}, falls in the ${ordinal[h-1]} house.`);
  const trPlace=turkish[h-1]+' evde',enPlace='in the '+ordinal[h-1]+' house';
  const placement=placementNote(m,h,en);
- const placed=placement.includes(t(trPlace,enPlace));
+ const placed=placement.toLocaleLowerCase(en?'en':'tr').includes(t(trPlace,enPlace));
  const intro=placed?t(`Yükselenin ${z}, haritanın geleneksel yöneticisi ise ${name[m]}. `,`With ${z} rising, ${english(name[m])} rules the chart. `)+placement:
   opening+' '+placement.replace(new RegExp('^'+name[m]+' burada '),'Bu yerleşim ').replace('The Moon here','This placement').replace('Mercury here','This placement').replace('Mars here','This placement').replace('Jupiter here','This placement').replace('Venus here','This placement').replace('Saturn here','This placement');
 

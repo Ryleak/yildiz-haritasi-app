@@ -1,3 +1,4 @@
+import {topics,connection} from './connections.js';
 import {overview} from './overview.js';
 import {placementNote} from './placements.js';
 import {owner,sign,structure,aspectReport,theme} from './evidence.js';
@@ -5,7 +6,7 @@ const $=id=>document.getElementById(id);
 const paragraph=(head,text)=>`<p><b>${head}</b><br>${text}</p>`;
 const notes=text=>`<span class="symbol">${text}</span>`;
 const houseThemes=[
-'Başlangıç noktası yükselendir. Buradaki inceleme, kişinin kendini dış dünyaya nasıl sunduğu temasıyla sınırlıdır.|The Ascendant marks the starting point. This house concerns the theme of presenting oneself to the outside world.',
+'Yükselen, birinci evin başlangıcını gösterir. Bu ev ilk izlenim ve kişinin dış dünyaya yaklaşımıyla ilişkilidir.|The Ascendant marks the starting point. This house concerns the theme of presenting oneself to the outside world.',
 'Kişinin elindeki kaynaklar ve bunlara biçilen değer ele alınır. Sekizinci evde kaynakların paylaşımı öne çıkar.|This house concerns personal resources and how they are valued. The eighth shifts the emphasis to sharing resources.',
 'Bilginin edinilmesi, aktarılması ve yakın çevreyle alışveriş burada birlikte incelenir.|This house connects acquiring information, communicating it and exchanging ideas with the immediate environment.',
 'Yerleşim, köken ve özel hayat aynı başlıkta toplanır. Karşı uçta kamusal rolü simgeleyen onuncu ev bulunur.|Home, roots and private life share this house. Its opposite is the tenth house of public roles.',
@@ -69,10 +70,12 @@ export function readChart({natal},profile,c){
  $('sentence').textContent=(near?t('On gökcismi arasındaki en dar açı','Closest aspect among ten bodies'):t('Yükselen yöneticisi','Ascendant ruler'))+' · '+asp;
  $('basis').textContent=t('En fazla yerleşim','Highest count')+' · '+strongest.join(' / ');
  $('why').textContent=t('Açılar, hedef açıdan mutlak uzaklığa göre sıralanır. Bu bir önem veya kişilik puanı değildir.','Aspects are sorted by absolute deviation from the target angle. The ranking carries no personality score.');
+ const shifts=natal.flatMap(ch=>[16,17].flatMap(p=>sign(ch.x[p])===sign(b.x[p])?[]:[ch.date.slice(11)+' · '+(p===16?'ASC':'MC')+' · '+zodiac[sign(b.x[p])]+' → '+zodiac[sign(ch.x[p])]+' · '+name[owner(b.x[p])]+' → '+name[owner(ch.x[p])]]));
  const layers=[
   [t('Doğum saatine duyarlılık','Sensitivity to birth time'),unique.length?t('On dakika erken ya da geç hesaplandığında ev değiştirenler','Changes of house within the two ten-minute comparisons')+' · '+unique.join(', '):t('Her iki kontrol saatinde de on gökcisminin evleri aynı kalır.','All ten bodies retain their houses at both comparison times.'),natal.map(ch=>ch.date.slice(11)+' · ASC '+degree(ch.x[16])+' · MC '+degree(ch.x[17])).join('<br>')],
-  [t('Ev sistemi değişince','Changing the house system'),diff.length?diff.join(' · '):t('On gökcisminin evi değişmiyor.','All ten placements keep their house.'),t('Okun solunda ana sistem, sağında tam burç evleri var. Boylamlar ve açılar aynı kalır.','The arrow goes from the primary system to whole signs. Longitudes and aspects remain unchanged.')]
+  [t('Ev sistemi değişince','Changing the house system'),diff.length?diff.join(' · '):t('On gökcisminin evi değişmiyor.','All ten placements keep their house.'),diff.length?t('Okun solunda ana sistem, sağında tam burç evleri var. Boylamlar ve açılar aynı kalır.','The arrow goes from the primary system to whole signs. Longitudes and aspects remain unchanged.'):t('Ev sınırları farklı olsa da on gökcismi aynı ev aralıklarında kalıyor.','The ten bodies keep their house assignments under both systems.')]
  ];
+ if(shifts.length)layers.push([t('Saat değişince eksen burcu da değişiyor','A chart angle changes sign'),shifts.join('<br>'),t('Bu saatlerde ekseni yöneten gezegen değiştiği için ona dayalı yorum da saate duyarlıdır.','The change of sign also changes the ruler used to interpret this angle.')]);
  $('connections').innerHTML=layers.map(([title,body,why])=>`<section><h3>${title}</h3><p>${body}</p><details><summary>${t('Hesap ayrıntısı','Calculation details')}</summary>${why}</details></section>`).join('');
  const connected=main.filter(row=>row.slice(0,2).includes(master));
  const linked=connected.slice(0,2);
@@ -100,8 +103,8 @@ export function readChart({natal},profile,c){
  $('houses').innerHTML=groups.map((g,i)=>{
   const h=i+1, cusp=b.c[i],width=(b.c[h%12]-cusp+360)%360;
   return paragraph(house(h)+' · '+degree(cusp)+' · '+t('genişlik','span')+' '+dm(width),
-   notes(pick(houseThemes[i],en))+'<br>'+path(i)+'<br>'+notes(i===paths[i]?t('Bu evin yöneticisi aynı evde.','The ruler occupies its own house.'):areas[i]+' → '+areas[paths[i]])+
-   '<br><small>'+t('On gökcisminden bu evde bulunanlar','Occupants among the ten bodies')+' · '+(g.map(p=>name[p]+' '+degree(b.x[p])).join(' / ')||t('yok','none'))+'</small>');
+   notes(connection(i,paths[i],c))+'<br>'+path(i)+
+   (g.length?'<br><small>'+g.map(p=>name[p]+' '+degree(b.x[p])).join(' / ')+'</small>':''))+`<details class="symbol"><summary>${house(h)} · ${t('Genel anlam','General meaning')}</summary>${pick(houseThemes[i],en)}</details>`;
  }).join('');
  const shapes=[];
  for(let a=0;a<8;a++)for(let m=a+1;m<9;m++)for(let p=m+1;p<10;p++){
@@ -123,10 +126,10 @@ export function readChart({natal},profile,c){
  const own=b.x.slice(0,7).flatMap((x,i)=>owner(x)===i?[name[i]+' · '+degree(x)]:[]);
  if(own.length)$('figureNotes').innerHTML+=paragraph(t('Kendi burcundaki geleneksel yöneticiler','Traditional rulers in their own signs'),own.join(' / '));
  const themes=ids=>ids.map(i=>path(i)).join('<br>');
- $('love').innerHTML=paragraph(t('Yaratıcılık, ortaklık ve ortak kaynaklar','Creativity, partnerships and shared resources'),themes([4,6,7])+'<br>'+notes(t('Beşinci evin konuları, yedinci evdeki ortaklık ve sekizinci evdeki paylaşım konularından ayrı tutulur. Aynı göstergenin birden fazla evle bağlantısı bağımsız kanıt sayılmaz.','The fifth house is considered separately from partnerships in the seventh and sharing in the eighth. Multiple roles of one planet do not count as independent evidence.'))+'<br>'+item(3)+'<br>'+main.filter(r=>r.slice(0,2).includes(3)).map(aspectName).join('<br>'));
- $('work').innerHTML=paragraph(t('Kaynaklar, çalışma ve kamusal rol','Resources, daily work and public roles'),themes([1,5,9,10])+'<br>'+notes(t('İkinci ev kaynakları, altıncı ev yapılan işi, onuncu ev toplumdaki konumu ve on birinci ev ortak amaçları ele alır.','The second house concerns resources, the sixth daily work, the tenth public roles and the eleventh shared aims.')));
- const shared=owner(b.c[8])===owner(b.c[9]);
- $('jobNotes').innerHTML=paragraph(t('Öğrenim ile meslek arasındaki bağ','Education and professional roles'),themes([8,9])+'<br>'+notes(shared?t('İki evin yöneticisi aynı olduğundan öğrenim ve meslek başlıkları aynı evde bir araya gelir.','The two houses have the same ruler. Study and professional roles therefore converge in a single house.'):paths[8]===paths[9]?t('İki farklı yönetici aynı evde yer alıyor.','Two different rulers occupy the same house.'):t('İki evin yöneticileri farklı evlerde yer alıyor.','The two rulers occupy different houses.')));
+ const reading=topics(b,paths,c);
+ $('love').innerHTML=paragraph(t('Birliktelik ve karşılıklılık','Partnership and reciprocity'),notes(reading.love)+'<br>'+themes([4,6,7])+'<br>'+item(3)+'<br>'+main.filter(r=>r.slice(0,2).includes(3)).map(aspectName).join('<br>'));
+ $('work').innerHTML=paragraph(t('Çalışma hayatı ve mesleki rol','Work and professional identity'),notes(reading.work)+'<br>'+themes([1,5,9,10]));
+ $('jobNotes').innerHTML=paragraph(t('Öğrenim ile meslek arasındaki bağ','Education and professional roles'),notes(reading.study)+'<br>'+themes([8,9]));
  $('variation').innerHTML=natal.map((ch,i)=>paragraph(ch.date+' · ASC '+degree(ch.x[16])+' · MC '+degree(ch.x[17]),change[i].join(' · ')||t('Ana hesaba göre değişen ev yok.','No house change relative to the primary chart.'))).join('');
  const crossPairs=[[4,5],[9,10],[6,9],[8,9]];
  for(const [i,j] of crossPairs){
