@@ -83,6 +83,7 @@ $('manual').onchange=()=>{
 function message(s){$('problem').textContent=s}
 function busy(v){$('submit').disabled=v;$('submit').firstChild.textContent=v?T('Hesaplanıyor… ','Calculating… '):T('Haritamı oluştur ','Calculate chart ');$('demo').disabled=v}
 function reset(){
+ facts=false;
  job?.terminate();job=null;latest=null;$('birthForm').reset();for(const field of Object.values(fields))field.site=null;
  $('manual').onchange();$('advanced').open=false;message('');busy(false);
  for(const l of document.querySelectorAll('.list')){l.replaceChildren();l.hidden=true}
@@ -102,7 +103,7 @@ document.querySelector('.brand').onclick=e=>{e.preventDefault();if(rendered)entr
 $('info').onclick=()=>$('help').showModal();
 $('theme').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('theme').setAttribute('aria-pressed',dark);$('theme').setAttribute('aria-label',dark?T('Açık tema','Light theme'):T('Koyu tema','Dark theme'))};
 document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
-let latest=null,sample=null,facts=true;
+let latest=null,sample=null,facts=false;
 const template=$('text').innerHTML;
 function controls(){
  $('language').textContent=T('EN','TR');
@@ -115,7 +116,7 @@ function mode(value){
  document.body.classList.toggle('facts',facts);
  $('bookMode').setAttribute('aria-pressed',!facts);
  $('dataMode').setAttribute('aria-pressed',facts);
- $('scope').textContent=facts?T('Ölçüler, geometrik ilişkiler ve yöntem karşılaştırmaları gösteriliyor.','Showing measurements, geometry and comparisons between methods.'):T('Harita yorumu semboliktir. Kişilik, sağlık veya gelecek hakkında bilimsel sonuç vermez.','Chart reading are symbolic. They do not establish personality, health or future events.');
+ $('scope').textContent=facts?T('Ölçüler, geometrik ilişkiler ve yöntem karşılaştırmaları gösteriliyor.','Showing measurements, geometry and comparisons between methods.'):T('Sembolik yorumlar bilimsel öngörü değildir.','Symbolic readings are not scientific predictions.');
 }
 controls();
 $('language').onclick=()=>{

@@ -104,3 +104,11 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 #houses p:last-child,#aspectNotes p:last-child{border:0}
 @media(max-width:380px){header{font-size:.76rem}header button{padding:4px}.brand img{display:none}.brand{font-size:.93rem}}
 @media print{#readingModes{display:none}}
+
+#overview{max-width:73ch;margin:1.5rem 0}
+#overview h3{font-size:clamp(1.35rem,3vw,1.75rem);letter-spacing:-.035em;line-height:1.24;margin:0 0 .65rem}
+#overview p{line-height:1.7;margin:.7em 0}
+#overview small{display:block;color:var(--muted)}
+body:not(.facts) #persona{margin:16px 0;border:0;border-top:1px solid var(--line);padding:10px 0;font-size:.91rem}
+body:not(.facts) #persona strong{font-size:1rem;letter-spacing:0}
+@media print{.facts .symbol{display:none!important}}

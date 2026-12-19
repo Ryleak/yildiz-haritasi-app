@@ -77,3 +77,25 @@ test('Gezegen ve eksen temasları ayrı hesaplanır',()=>{
   assert.doesNotMatch(report,/undefined|NaN|data-book/);
  }
 });
+
+test('İki dilde 120 yerleşim açıklaması ve giriş metni',async()=>{
+ const {placementNote}=await import('../src/placements.js');
+ const {overview}=await import('../src/overview.js');
+ for(const en of [true,false]){
+  const notes=new Set();
+  for(let h=1;h<=12;h++)for(let p=0;p<10;p++){
+   const note=placementNote(p,h,en);
+   assert.ok(note.length>50);
+   notes.add(note);
+  }
+  assert.equal(notes.size,120);
+ }
+ for(let i=0;i<120;i++){
+  const b=sample(time+23.71*i).natal[1];
+  const {main}=structure(b);
+  const [tr,en]=[false,true].map(lang=>overview(b,main,terms(lang)));
+  confidential(tr+en);
+  assert.ok(tr.includes('class="')||tr.includes('<h3>'));
+  assert.doesNotMatch(tr+en,/undefined|NaN|\[object|you will|kortta/);
+ }
+});

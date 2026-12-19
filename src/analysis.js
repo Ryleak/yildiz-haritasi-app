@@ -1,19 +1,9 @@
-import {terms,owner,sign,structure,aspectReport,theme} from './evidence.js';
+import {overview} from './overview.js';
+import {placementNote} from './placements.js';
+import {owner,sign,structure,aspectReport,theme} from './evidence.js';
 const $=id=>document.getElementById(id);
 const paragraph=(head,text)=>`<p><b>${head}</b><br>${text}</p>`;
 const notes=text=>`<span class="symbol">${text}</span>`;
-const meanings=[
-'Kişisel irade ve kendini ifade etme|Identity and self-expression',
-'Duygusal güven ve alışkanlıklar|Emotional security and habits',
-'Düşünce, öğrenme ve iletişim|Thought, learning and communication',
-'Yakınlık, değerler ve uyum|Affection, values and harmony',
-'Girişim, mücadele ve eylem|Initiative, competition and action',
-'Genişleme, anlam arayışı ve öğrenim|Growth, meaning and study',
-'Sınırlar, süre ve sorumluluk|Limits, time and responsibility',
-'Bağımsızlık ve değişim|Independence and change',
-'İdeal, imgelem ve belirsizlik|Ideals, imagination and uncertainty',
-'Güç ve dönüşüm|Power and transformation'
-];
 const houseThemes=[
 'Başlangıç noktası yükselendir. Buradaki inceleme, kişinin kendini dış dünyaya nasıl sunduğu temasıyla sınırlıdır.|The Ascendant marks the starting point. This house concerns the theme of presenting oneself to the outside world.',
 'Kişinin elindeki kaynaklar ve bunlara biçilen değer ele alınır. Sekizinci evde kaynakların paylaşımı öne çıkar.|This house concerns personal resources and how they are valued. The eighth shifts the emphasis to sharing resources.',
@@ -28,17 +18,6 @@ const houseThemes=[
 'Grup üyeliği, arkadaşlıklar ve ortak amaçlar bu alanda buluşur. Beşinci evin bireysel üretimiyle aynı eksendedir.|Group membership, friendship and shared aims occupy the opposite end of the axis from individual creativity.',
 'Görünür faaliyetin dışında kalan süreçler ve geri çekilme bu evle ilişkilendirilir. Bu sembollerden psikolojik tanı çıkarılamaz.|This house concerns withdrawal and processes outside public view. These symbols cannot support a psychological diagnosis.'
 ];
-const special={
- '1-2':'Ay’ın güven teması, ikinci evde kişisel kaynakların sürekliliği üzerinden ele alınır. Bu eşleşme birikim miktarını göstermez.|The Moon’s security theme is framed in terms of continuity of personal resources. No amount of savings can be inferred.',
- '2-6':'Merkür’ün bilgiyi sınıflandırma işlevi, altıncı evin iş düzeniyle birlikte okunur. Buradaki ortak konu bilginin uygulamada nasıl düzenlendiğidir.|Mercury brings the organisation of information into the sixth house of daily work. The shared theme is how information is structured in practice.',
- '3-7':'Venüs ile yedinci evde yakınlık ve karşılıklı alışveriş temaları örtüşür. Bu örtüşme ilişkinin niteliğini ya da süresini ölçmez.|Venus and the seventh house overlap in the themes of affection and reciprocity. That overlap measures neither relationship quality nor duration.',
- '4-5':'Mars’ın eylem ilkesi, beşinci evde oyunun rekabet yönünü belirginleştirir. Buradan belirli bir spor dalı çıkarılamaz.|Mars brings the competitive aspect of play into the fifth-house reading. The placement does not identify a particular activity.',
- '5-10':'Jüpiter’in genişleme teması onuncu evde kamusal görevlerin kapsamıyla ilişkilendirilir. Bu, kariyer sonucuna ilişkin bir olasılık hesabı değildir.|Jupiter’s expansion theme concerns the scope of public responsibilities here. It carries no probability of a career outcome.',
- '6-11':'Satürn’ün sınır ve sorumluluk temaları on birinci evde grup içindeki yükümlülükler ve üyelik koşulları üzerinden okunur.|In the eleventh house, Saturn’s themes of boundaries and responsibility concern commitments and conditions of group membership.',
- '7-9':'Uranüs’ün bağımsızlık teması, dokuzuncu evde yerleşik görüşleri sorgulama ve düşünce özgürlüğü başlıklarını öne çıkarır.|Uranus in the ninth house brings intellectual independence and the questioning of established ideas into the reading.',
- '8-9':'Dokuzuncu evin öğrenim ve inanç konuları, Neptün’ün ideal oluşturma ve belirsizlik temalarıyla kesişir. Bir öğretinin ideali ile dayanakları arasındaki ayrım burada önem kazanır.|The ninth house links study and belief with Neptune’s themes of idealisation and uncertainty. This reading distinguishes the appeal of an ideal from its supporting evidence.',
- '9-6':'Altıncı evde Plüton, işin arka planında etkili olan güç ilişkileri ile yöntemlerin dönüşümü açısından ele alınır.|Pluto in the sixth house is interpreted through power relations behind work processes and changes in working methods.'
-};
 const pick=(s,en)=>s.split('|')[+en];
 export function placement(b,p,hs,c){
  const {en,t,name,areas,house,degree}=c;
@@ -57,8 +36,8 @@ export function placement(b,p,hs,c){
   return pick(detail,en);
  }
  const ruler=owner(b.x[p]);
- const base=h-1,desc=special[p+'-'+h];
- const text=desc?pick(desc,en):pick(meanings[p],en)+' · '+areas[base]+'.';
+ const base=h-1;
+ const text=placementNote(p,h,en);
  const sunSigns=['başlangıç ve girişim|initiative and beginnings','süreklilik ve koruma|continuity and preservation','karşılıklı bilgi alışverişi|exchange of ideas','koruma ve aidiyet|care and belonging','yaratıcı ifade|creative expression','ayrıştırma ve düzen|discernment and order','uyum ve karşılıklılık|balance and reciprocity','yoğunluk ve dönüşüm|intensity and transformation','anlam arayışı ve geniş bakış|the search for meaning and breadth of perspective','yapı ve sorumluluk|structure and responsibility','bağımsızlık ve topluluk|independence and community','imgelem ve duyarlılık|imagination and sensitivity'];
  const signText=p>=7?t('Yavaş hareketi nedeniyle burç konumu kuşak düzeyinde ortaktır.','The sign placement is shared across a generation.'):t('Burç teması','Sign theme')+' · '+pick(sunSigns[s],en)+'.';
  const left=hs==='h'?b.c[base]:s*30;
@@ -76,6 +55,7 @@ export function annual(ch,c,hs='h'){
 export function readChart({natal},profile,c){
  const {t,en,name,zodiac,kinds,dm,degree,num,areas,house}=c;
  const b=natal[1],{groups,loops,main,chains,paths}=structure(b);
+ $('overview').innerHTML=overview(b,main,c);
  const master=owner(b.x[16]), near=main[0];
  const item=i=>`${name[i]} · ${degree(b.x[i])}${b.v[i]<0?' ℞':''} · ${house(b.h[i])}`;
  const aspectName=([a,p,k,e])=>name[a]+' – '+name[p]+' · '+kinds[k]+' '+k+'° · '+t('sapma','orb')+' '+dm(e);
@@ -99,7 +79,7 @@ export function readChart({natal},profile,c){
  const linkText=linked.map(r=>aspectName(r)+'<br>'+notes(theme(r[0],r[1],en))).join('<br>');
  $('second').innerHTML=`<h3>${t('Yükselen ve yöneticisi','Ascendant and its ruler')}</h3><p>${degree(b.x[16])} → ${item(master)}</p>${linkText}`;
  if(master===2&&linked.some(([a,p,k])=>a===2&&p===4&&k===60)&&linked.some(([a,p,k])=>a===2&&p===9&&k===0)){
-  $('second').innerHTML+=`<p class="symbol">${t('İki açının ortak göstergesi Merkür. Mars ile altmışlık, bir düşüncenin uygulamaya aktarılmasını gündeme getirir. Plüton ile kavuşumda ise dikkatin bir konu üzerinde yoğunlaşması öne çıkar. İlki düşünceyle eylem arasındaki bağı, ikincisi incelemenin derinliğini tarif eder. Bu ayrım zihinsel hız veya yetenek ölçümü değildir.','Mercury connects the two aspects. The sextile to Mars concerns putting an idea into practice. The conjunction with Pluto centres on sustained attention to a subject. The first concerns the link between thought and action, the second the depth of inquiry. Neither measures cognitive speed or ability.')}</p>`;
+  $('second').innerHTML+=`<p class="symbol">${t('Mars bağlantısı bir düşünceyi uygulamaya götürürken, Plüton kavuşumu dikkati ilk açıklamanın ardındaki nedenlere çevirir. İki açı birlikte okunduğunda, bir yöntemi denemek ile neden işe yaradığını araştırmak aynı sürecin iki aşaması olarak belirir.','While the link to Mars concerns putting an idea into practice, the conjunction with Pluto turns attention to the reasons behind an initial explanation. Read together, the aspects describe two stages of inquiry, testing a method and investigating why it works.')}</p>`;
  }
  const portrait=i=>paragraph(item(i),placement(b,i,'h',c));
  $('signature').innerHTML=[0,1,16].map(portrait).join('')+paragraph(t('Ay evresi','Lunar phase'),t('Ay ile Güneş’in yönlü boylam farkı','Directed Moon–Sun longitude difference')+' '+num((b.x[1]-b.x[0]+360)%360)+'° · '+t('aydınlık oranı','illuminated fraction')+' '+num(b.light*100)+'%');
@@ -109,7 +89,14 @@ export function readChart({natal},profile,c){
  $('pattern').innerHTML=paragraph(t('On gökcisminin burçlara dağılımı','Signs occupied by the ten bodies'),counts(t(['Ateş','Toprak','Hava','Su'],['Fire','Earth','Air','Water']),4)+'<br>'+counts(t(['Öncü','Sabit','Değişken'],['Cardinal','Fixed','Mutable']),3))+
   paragraph(t('Geleneksel yönetici zincirleri','Traditional rulership chains'),t('Her ok, göstergenin bulunduğu burcun yöneticisine gider. İlk tekrar zinciri bitirir.','Each arrow leads to the traditional ruler of the occupied sign. The chain ends at the first repetition.')+'<br>'+chains.map(chain=>chain.map(i=>name[i]).join(' → ')).join('<br>'));
  const path=i=>house(i+1)+' · '+degree(b.c[i])+' → '+name[owner(b.c[i])]+' → '+house(paths[i]+1);
- $('figureNotes').innerHTML=loops.map(([i,j])=>paragraph(t('Karşılıklı ev bağlantısı','Reciprocal house link')+' · '+(i+1)+' ↔ '+(j+1),path(i)+'<br>'+path(j)+'<br>'+notes(areas[i]+' ↔ '+areas[j]))).join('');
+ const exchange=(i,j)=>{
+  if(i===4&&j===5)return t('Beşinci ev oyunu ve yaratıcı ifadeyi, altıncı ev bir işi düzenli biçimde sürdürmeyi anlatır. İki ev birbirinin yöneticisini ağırladığında, bir uğraştan alınan keyif ile o uğraşta ustalaşmak için gereken tekrar aynı bağın iki yönü olarak okunur.','The fifth house concerns play and creative expression, the sixth the regular work of developing a skill. With each ruler in the other house, enjoyment of a pursuit and the practice needed to refine it become two sides of one theme.');
+  if(i===9&&j===10)return t('Onuncu evdeki mesleki rol ile on birinci evdeki ortak amaçlar arasında çift yönlü bir bağ var. Bir topluluk içinde üstlenilen görev, mesleki konuma anlam katarken o konum da grubun ortak çalışmalarındaki sorumluluğu biçimlendirir.','The tenth house of professional roles and the eleventh house of shared aims form a two-way connection. Work within a group gives context to a public role, while that role shapes the responsibilities taken on within the group.');
+  if(i===0&&j===6)return t('Birinci ev kişinin kendi yönünü, yedinci ev bir başkasıyla kurulan ortaklığı anlatır. İki yönetici karşılıklı yerleştiğinde, kişisel seçimlerin ilişkiye ve ortak kararların kişisel alana nasıl yansıdığı öne çıkar.','The first house represents individual direction and the seventh a partnership. The exchange brings out how individual choices affect a partnership and how joint decisions affect personal autonomy.');
+  if(i===1&&j===7)return t('Kişisel imkânlar ve paylaşılan kaynaklar aynı eksenin iki ucunda yer alır. Yöneticilerin karşılıklı yerleşimi, bir paylaşımın kişisel karar alanını nasıl etkilediğine dikkat çeker.','Personal and shared resources occupy opposite ends of the same axis. The exchange highlights how sharing can affect an individual’s freedom to decide.');
+  return t(`Bu iki ev birbirinin yöneticisini ağırlıyor. Böylece ${areas[i]} ile ${areas[j]} arasında iki yönlü bir bağlantı kuruluyor.`,`Each house contains the ruler of the other, creating a two-way link between ${areas[i]} and ${areas[j]}.`);
+ };
+ $('figureNotes').innerHTML=loops.map(([i,j])=>paragraph(t('Karşılıklı ev bağlantısı','Reciprocal house link')+' · '+(i+1)+' ↔ '+(j+1),path(i)+'<br>'+path(j)+'<br>'+notes(exchange(i,j)))).join('');
  $('houses').innerHTML=groups.map((g,i)=>{
   const h=i+1, cusp=b.c[i],width=(b.c[h%12]-cusp+360)%360;
   return paragraph(house(h)+' · '+degree(cusp)+' · '+t('genişlik','span')+' '+dm(width),
