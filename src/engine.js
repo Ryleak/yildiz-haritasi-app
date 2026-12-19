@@ -75,6 +75,8 @@ export function scan(s,b,start){
  }
  return list.sort((a,b)=>a[0]-b[0]);
 }
+// Calendar of 31 years. A birth more than a century ago shows adult life instead of today.
+export const firstYear=(birthYear,now)=>now-birthYear>100?birthYear+27:Math.max(birthYear,now);
 export function localTimes(moment,day,hour,zone){
  const db=moment.tz.zone(zone),wall=moment.utc(day+' '+hour,'YYYY-MM-DD HH:mm',true);
  if(!db||!wall.isValid())return [];

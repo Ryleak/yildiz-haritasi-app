@@ -6,7 +6,7 @@ import {en} from './language.js';
 const $=id=>document.getElementById(id);
 export function skyGuide(sky,profile,preview=false){
  const {natal,rel,solar,places,events}=sky, birth=natal[1];
- const display=city=>en?({Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'})[city]||city:city;
+ const display=city=>en?({Selanik:'Thessaloniki',Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'})[city]||city:city;
  const context=terms(en);
  const {name,zodiac,kinds,t,house,degree,dm,num,areas}=context;
  const icon=['☉','☽','☿','♀','♂','♃','♄','♅','♆','♇','☊','☋','⚷','⚸','⊗','Vx','AS','MC'];

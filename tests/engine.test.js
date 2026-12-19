@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import Swiss from 'swisseph-wasm';
 import moment from 'moment-timezone';
-import {localTimes,chart,calculate,scan,wrap} from '../src/engine.js';
+import {firstYear,localTimes,chart,calculate,scan,wrap} from '../src/engine.js';
 import {readFileSync} from 'node:fs';
 const s=new Swiss();
 await s.initSwissEph();
@@ -22,6 +22,13 @@ test('Saat çakışması, atlanan saat, yarım saatlik dilim, kış saati',()=>{
  assert.equal(localTimes(moment,'2000-01-01','12:00','Europe/Istanbul')[0],Date.UTC(2000,0,1,10));
  assert.equal(localTimes(moment,'2000-01-01','12:00','Asia/Kolkata')[0],Date.UTC(2000,0,1,6,30));
  assert.equal(localTimes(moment,'2023-02-29','12:00','Europe/Istanbul').length,0);
+});
+test('Örnek harita, Selanik 1881 yerel ortalama saati ve yetişkinlik yılları',()=>{
+ const [ms]=localTimes(moment,'1881-01-04','11:33','Europe/Athens');
+ assert.equal(new Date(ms).toISOString(),'1881-01-04T09:58:08.000Z');
+ const ch=chart(s,ms/86400000+2440587.5,{lat:40.64072,lon:22.93493,city:'Selanik'});
+ assert.equal(Math.floor(ch.x[0]/30),9);assert.equal(Math.floor(ch.x[1]/30),11);assert.equal(Math.floor(ch.x[16]/30),0);
+ assert.equal(firstYear(1881,2026),1908);assert.equal(firstYear(1990,2026),2026);assert.equal(firstYear(1926,2026),2026);
 });
 test('On iki burç, yüksek enlem ve iki yarımküre',()=>{
  const signs=new Set;

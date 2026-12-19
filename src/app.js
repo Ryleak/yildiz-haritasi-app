@@ -1,6 +1,6 @@
 import {en,T,base as route,swap,translate,about,library} from './language.js';
 import {skyGuide} from './guide.js';
-import {localTimes} from './engine.js';
+import {localTimes,firstYear} from './engine.js';
 const $=id=>document.getElementById(id);
 const json=async key=>{const response=await fetch('./'+key+'.json');if(!response.ok)throw Error(key);return response.json()};
 const fold=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -8,7 +8,9 @@ const alias={londra:'london',paris:'paris',viyana:'vienna',munih:'munich',munche
 const countries=['tr','en'].map(l=>new Intl.DisplayNames([l],{type:'region'}));
 const label=r=>[r[0],r[5]&&r[5]!==r[0]?r[5]:'',countries[+en].of(r[1])].filter(Boolean).join(' · ');
 const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const localNames={London:'Londra',Athens:'Atina',Munich:'Münih',Vienna:'Viyana',Zurich:'Zürih',Warsaw:'Varşova',Barcelona:'Barselona',Singapore:'Singapur',Lisbon:'Lizbon','New York City':'New York','Frankfurt am Main':'Frankfurt',Rome:'Roma',Brussels:'Brüksel',Moscow:'Moskova',Tbilisi:'Tiflis',Baku:'Bakü',Nicosia:'Lefkoşa',Prague:'Prag'};
+// The exact birth record is unknown. The page states that the date and time are assumed.
+const example={who:'Mustafa Kemal Atatürk',day:'1881-01-04',time:'11:33',city:'Thessaloníki',country:'GR'};
+const localNames={Thessaloníki:'Selanik',London:'Londra',Athens:'Atina',Munich:'Münih',Vienna:'Viyana',Zurich:'Zürih',Warsaw:'Varşova',Barcelona:'Barselona',Singapore:'Singapur',Lisbon:'Lizbon','New York City':'New York','Frankfurt am Main':'Frankfurt',Rome:'Roma',Brussels:'Brüksel',Moscow:'Moskova',Tbilisi:'Tiflis',Baku:'Bakü',Nicosia:'Lefkoşa',Prague:'Prag'};
 const rowSite=r=>({city:esc(!en&&Object.hasOwn(localNames,r[0])&&r[1]!=='US'?localNames[r[0]]:r[0]),lat:r[2],lon:r[3],zone:r[4]});
 let rows=[],presets,coast,job,rendered=false,lastHash='harita';
 const fields={};
@@ -158,7 +160,7 @@ function draw(sky,profile){
  $('references').innerHTML=library();
  $('dataMode').onclick=()=>mode(true);$('bookMode').onclick=()=>mode(false);mode(facts);
  $('chartTitle').textContent=profile.who?profile.who+T(' · Doğum haritası',' · Natal chart'):T('Doğum haritan','Natal chart');
- $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+profile.home.city+T(' · Tropikal zodyak',' · Tropical zodiac');
+ $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+profile.home.city+T(' · Tropikal zodyak',' · Tropical zodiac')+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
  const fill=skyGuide({...sky,events:[]},profile);
  if(facts)mode(true);
  $('print').onclick=()=>window.print();
@@ -173,7 +175,8 @@ function draw(sky,profile){
  for(const key of ['menu','edit','reset'])$(key).hidden=false;
  history.replaceState(null,'',route());window.scrollTo(0,0);navigate();$('chartTitle').focus({preventScroll:true});return fill;
 }
-const toLocal=(t,z)=>moment.tz(Math.round((t-2440587.5)*1440)*60000,z).format('YYYY-MM-DD HH.mm');
+// Round in local time. Old local mean times have offsets with seconds.
+const toLocal=(t,z)=>moment.tz(Math.round((t-2440587.5)*86400)*1000,z).add(30,'s').format('YYYY-MM-DD HH.mm');
 function start(profile,preview=false){
  job?.terminate();
  const w=job=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
@@ -224,7 +227,7 @@ $('birthForm').onsubmit=e=>{
   const birthYear=Number(day.value.slice(0,4));
   const offset=moment.tz(ms,home.zone).format('Z'),utc=moment.utc(ms).format('DD.MM.YYYY HH.mm');
   busy(true);
-  start({ms,home,base,other,birthYear,offset,utc,who:$('who').value.trim(),start:Math.max(birthYear,new Date().getFullYear())});
+  start({ms,home,base,other,birthYear,offset,utc,who:$('who').value.trim(),start:firstYear(birthYear,new Date().getFullYear()),assumed:$('who').value.trim()===example.who&&day.value===example.day&&time.value===example.time});
  }catch(err){busy(false);message(err.message)}
 };
 async function init(){
@@ -233,10 +236,10 @@ async function init(){
  for(const r of rows){r.key=fold(r[0]);r.province=fold(r[5])}
  day.max=moment().add(1,'day').format('YYYY-MM-DD');
  $('zone').replaceChildren(...moment.tz.names().map(n=>new Option(n,n,false,n==='Europe/Istanbul')));
- const ist=rows.find(r=>r[0]==='İstanbul'&&r[1]==='TR'),home=rowSite(ist);
+ const row=rows.find(r=>r[0]===example.city&&r[1]===example.country),home=rowSite(row),birthYear=Number(example.day.slice(0,4));
  $('demo').onclick=()=>{
-  reset();day.value='2000-01-01';time.value='12:00';fields.home.select(ist);$('who').value=T('Örnek','Sample');$('birthForm').requestSubmit();
+  reset();day.value=example.day;time.value=example.time;fields.home.select(row);$('who').value=example.who;$('birthForm').requestSubmit();
  };
- start({ms:Date.UTC(2000,0,1,10),home,base:home,birthYear:2000,start:2000},true);
+ start({ms:localTimes(moment,example.day,example.time,home.zone)[0],home,base:home,birthYear,start:birthYear},true);
 }
 init().catch(e=>{console.error(e);message(T('Şehir veya saat verisi yüklenemedi. Sayfayı yenile.','Location or time data unavailable. Reload the page.'))});

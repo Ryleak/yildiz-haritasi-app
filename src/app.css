@@ -28,7 +28,7 @@ summary{cursor:pointer;font-weight:570;color:var(--red);padding:5px 0}#advanced 
 button.primary{background:#bc272d;color:white;min-height:51px;width:100%;font-weight:630}
 button.primary:hover{background:#a41f24}
 .privacy{justify-content:center;gap:7px;color:var(--muted);font-size:.81rem;margin-top:15px}.privacy svg{width:16px;height:16px}
-#example{text-align:center}#example small{display:block;margin:3px 0}#demo{color:var(--red);margin-top:9px}#demo svg{width:16px;height:16px}
+#example{text-align:center}#example small{display:block;margin:3px 0}#example strong{display:block;margin-top:8px}#demo{color:var(--red);margin-top:9px}#demo svg{width:16px;height:16px}
 #sampleChart{aspect-ratio:1;max-width:550px;margin:auto;pointer-events:none}
 footer{min-height:70px;gap:22px;padding:17px 5%;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;flex-wrap:wrap}footer span{margin-right:auto}footer a{color:inherit}
 dialog{width:min(605px,94vw);max-height:80svh;border:none;border-radius:14px;color:var(--ink);background:var(--paper);padding:24px 30px;line-height:1.65}
