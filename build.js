@@ -1,5 +1,9 @@
-import {cpSync,copyFileSync,mkdirSync} from 'node:fs';
+import {cpSync,copyFileSync,mkdirSync,rmSync} from 'node:fs';
 mkdirSync('dist/vendor',{recursive:true});
+// Drop obsolete generated story bundles when upgrading an existing local build.
+for(const name of ['aspect-stories','combined','contexts','house-stories','interpret','periods','points','reading','scenes','sign-stories','story','synthesis']){
+ rmSync('dist/'+name+'.js',{force:true});
+}
 cpSync('src','dist',{recursive:true});
 const vendor=(from,to)=>cpSync('node_modules/'+from,'dist/vendor/'+to,{recursive:true});
 for(const f of ['src','wasm','LICENSE']) vendor('swisseph-wasm/'+f,f);

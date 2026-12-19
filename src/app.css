@@ -90,3 +90,17 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 #houses details{margin:-14px 0 22px;max-width:72ch}
 #pointNotes{max-width:72ch}
 #aspectNotes [hidden]{display:none}
+
+.facts .symbol{display:none!important}
+#language{color:var(--red);font-size:.86rem;font-weight:700}
+#readingModes{display:flex;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#readingModes button{border-bottom:2px solid transparent;font-size:.9rem;padding:8px 3px;color:var(--muted)}
+#readingModes button[aria-pressed=true]{border-color:var(--red);color:var(--ink);font-weight:650}
+#scope{color:var(--muted);font-size:.89rem}
+#references p{scroll-margin-top:100px}
+#references,#houses,#aspectNotes,#second{max-width:74ch}
+#second{scroll-margin-top:90px}
+#houses p,#aspectNotes p{border-bottom:1px solid var(--line);padding-bottom:16px}
+#houses p:last-child,#aspectNotes p:last-child{border:0}
+@media(max-width:380px){header{font-size:.76rem}header button{padding:4px}.brand img{display:none}.brand{font-size:.93rem}}
+@media print{#readingModes{display:none}}

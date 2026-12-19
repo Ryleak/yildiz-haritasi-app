@@ -4,13 +4,13 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Yıldız Haritası · Kişisel doğum haritan</title>
-<meta name="description" content="Doğum bilgilerinle kişisel gökyüzü haritanı çiz. Evleri, açıları, yıllık dönüşleri ve şehir hatlarını keşfet. Bilgilerin tarayıcında kalır.">
+<meta name="description" content="Doğum haritası, açılar, yıllık dönüşler ve şehir hatları. Türkçe ve İngilizce açıklamalar. Bilgilerin tarayıcında kalır.">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:url" content="https://ryleak.github.io/yildiz-haritasi-app/">
 <meta property="og:image" content="https://ryleak.github.io/yildiz-haritasi-app/preview.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Yıldız Haritası ve örnek bir doğum çemberi">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:title" content="Yıldız Haritası"><meta property="og:description" content="Doğduğun anda gökyüzü nasıldı? Haritanı ve sana özel unvanını keşfet.">
+<meta property="og:title" content="Yıldız Haritası"><meta property="og:description" content="Doğduğun anda gökyüzü nasıldı? Konumları ve açıları incele.">
 <link rel="icon" href="./star.svg"><link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./wheel.css">
 <script defer src="./vendor/moment.js"></script><script defer src="./vendor/tz.js"></script>
 <script type="module" src="./app.js"></script></head>
@@ -18,14 +18,14 @@
 <header id="baslangic">
 <button id="menu" class="round" hidden aria-label="Bölümler" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 <a class="brand" href="#baslangic"><img src="./star.svg" width="35" height="35" alt="">Yıldız Haritası</a>
-<div class="spacer"></div>
+<div class="spacer"></div><button id="language" type="button">EN</button>
 <button id="edit" hidden>Bilgileri düzenle</button><button id="reset" hidden>Yeni harita</button><button id="info">Nasıl çalışır?</button>
 <button class="round" id="theme" aria-label="Koyu tema" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.4a9 9 0 1 0 10.5 10.6Z"/></svg></button>
 </header>
 <main id="entry">
 <div class="intro">
 <h1>Doğum haritanı çıkar</h1>
-<p>Doğduğun anın gökyüzünü, sana özel unvanını ve önündeki 30 yılın sembolik hikâyesini keşfet.</p>
+<p>Konumları, açıları ve zaman içindeki değişimleri hesapla. Haritanın ana temalarını ve aralarındaki bağlantıları keşfet.</p>
 <form id="birthForm" autocomplete="off">
 <label>Adın <small>İsteğe bağlı</small><input id="who" placeholder="Nasıl hitap edelim?" maxlength="45"></label>
 <div class="split"><label>Doğum tarihi<input type="date" id="day" min="1900-01-01" required></label><label>Doğum saati<input type="time" id="time" required></label></div>
@@ -53,39 +53,29 @@
 <article id="text">
 <h1 id="chartTitle" tabindex="-1"></h1>
 <p id="birthInfo"></p>
-<div id="persona"><strong id="character"></strong><p id="sentence"></p><small id="basis"></small>
-<div><button id="whyBtn" aria-expanded="false">Bu unvan nasıl çıktı?</button><button id="copy">Özeti kopyala</button><button id="print">Yazdır</button></div>
+<div id="readingModes"><button id="dataMode">Yalnızca hesaplar</button><button id="bookMode">Sembolik yorum</button></div><p id="scope"></p><div id="persona"><strong id="character"></strong><p id="sentence"></p><small id="basis"></small>
+<div><button id="whyBtn" aria-expanded="false">Yöntem</button><button id="copy">Özeti kopyala</button><button id="print">Yazdır</button></div>
 <small id="why" hidden></small><small id="feedback" role="status"></small></div>
 <nav class="skylinks" aria-label="Kısa yollar"><a href="#baglar">Ana temalar</a><a href="#evler">Evler</a><a href="#acilar">Açılar</a><a href="#iliskiler">İlişkiler</a><a href="#gecisler">Yaş dönemleri</a><a href="#yillar">Güneş dönüşü</a><a href="#dunya">Dünya haritası</a></nav>
 <div id="natal"></div>
-<p>Çemberdeki bir simgeyi veya listeden bir göstergeyi seç. Dış kuşakta burçlar, içte ev numaraları var. Çizgiler açılara, ince uçlar gerçek derecelere gider. AS doğu ufku, DS batı ufku, MC tepe ve IC dip noktasıdır.</p>
-<p>Yazılı yorumlar ilk girdiğin saat ve ana ev sistemiyle hazırlanır. Seçiciler yalnız kendi görsellerini ve yanlarındaki açıklamaları günceller. Astrolojik yorumlar eğlence ve kişisel düşünme amaçlıdır.</p>
-<h2 id="baglar">Haritanın ana temaları</h2><div id="second"></div><div id="connections"></div>
+<p>Göstergeleri çemberden veya listeden seç. AS doğu ufku, DS batı ufku, MC üst meridyen, IC alt meridyendir.</p>
+<p>Çemberdeki kontroller yalnızca o çemberi değiştirir. Rapor, girilen saate ve ana ev sistemine dayanır.</p>
+<h2 id="baglar">Haritanın ana bağlantıları</h2><div id="second"></div><div id="connections"></div>
 <h2 id="uclu">Güneş, Ay ve yükselen</h2><div id="signature"></div>
-<h2 id="oruntu">Yönetici ve elementler</h2><div id="pattern"></div><div id="figureNotes"></div>
+<h2 id="oruntu">Yöneticiler ve dağılım</h2><div id="pattern"></div><div id="figureNotes"></div>
 <h2 id="gezegenler">Merkür’den Plüton’a</h2><div id="allplanets"></div>
 <h2 id="evler">On iki ev</h2><div id="houses"></div>
 <h2 id="acilar">Açılar ve yorumları</h2><div id="angles"></div><div id="aspectNotes"></div><div id="pointNotes"></div><div id="shapeNotes"></div>
 <h2 id="dugumler">Düğümler ve özel noktalar</h2><div id="extra"></div>
-<h2 id="iliskiler">İlişkiler, evlilik ve çocuk</h2><div id="love"></div>
-<h2 id="kariyer">Kariyer ve para</h2><div id="work"></div><div id="jobNotes"></div>
+<h2 id="iliskiler">İlişki göstergeleri</h2><div id="love"></div>
+<h2 id="kariyer">Meslek, kaynaklar ve öğrenim</h2><div id="work"></div><div id="jobNotes"></div>
 <h2 id="yillar">Güneş dönüşleri</h2><p id="yearIntro"></p><div id="returns"></div><div id="annualNotes"></div>
 <h2 id="gecisler">Yaş dönemleri ve geçişler</h2><strong id="trCount"></strong><p id="period"></p><div id="windows"></div><div id="transits"></div><div id="timeline"></div>
 <h2 id="dunya">Dünya haritası</h2><p id="citiesInfo"></p><div id="themes"></div><div id="atlas"></div><div id="compare"></div>
-<p>Üst meridyen MC, alt meridyen IC, doğuş ASC ve batış DSC. Bunlar sırasıyla meslek, aidiyet, kendini sunma ve ortaklık temalarıyla yorumlanır. Hesapta en yakın çizginin mutlaka ilk sırada çıkması o şehri sana uygun kılmaz.</p>
-<h2 id="yer">Yer değişimi haritası</h2><p>Aynı evrensel anda başka bir yerden bak. Gezegen boylamları aynı kalırken ufuk, evler, Vertex ve Şans noktası değişebilir. Saat doğum yerinin saatidir.</p><div id="relocate"></div>
+<h2 id="yer">Yer değişimi haritası</h2><p>Konum değişirken aynı evrensel an korunur. Ufuk, evler, Vertex ve Şans noktası değişebilir. Saat doğum yerinin saatidir.</p><div id="relocate"></div>
 <h2 id="saat">Saat ve ev sistemi</h2><div id="variation"></div>
-<p>Placidus evleri eşit genişlikte değildir. Tam burçta yükselenin burcunun başlangıcı ilk evi açar. Doğum saatindeki 10 dakikalık belirsizlik, meridyen hatlarını yaklaşık 2,5° kaydırabilir.</p>
-<h2 id="yontem">Hesap ve kaynaklar</h2><p id="coordinates"></p><details id="methods"><summary>Yorumların okuma yöntemi</summary><p>İlk yorumda yükselenin yöneticisi, Güneş veya Ay ile bağlantı ve tam açıdan uzaklık birlikte değerlendirilir. Açının türü ve odaktaki gezegenin evi ilk paragrafı belirler. Varsa aynı gezegenin kişisel bir göstergeyle kurduğu ikinci açı ayrıca anlatılır. Ev başlangıcındaki burçtan geleneksel yöneticiye, oradan yöneticinin bulunduğu eve gidilir. Birbirinin evinde bulunan yöneticiler, doğum saati hassasiyeti ve Ay’ın yöneticisi ayrıca incelenir. Dış gezegenlerin kendi aralarındaki açılar kuşak düzeyinde okunur. Yardımcı noktalar ana yorumu belirlemez. Bunlar sembolik bir okuma için geliştirilmiş seçim kurallarıdır.</p></details><div id="references"></div>
+<p>Placidus evleri eşit genişlikte değildir. Tam burç sisteminde yükselen burcun ilk derecesi birinci evi başlatır.</p>
+<h2 id="yontem">Hesap yöntemi</h2><p id="coordinates"></p><div id="references"></div>
 </article></main></div>
-<footer><span>Sembolik yorumlar eğlence amaçlıdır.</span><a href="https://github.com/Ryleak/yildiz-haritasi-app" rel="noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></footer>
-<dialog id="help"><form method="dialog"><button>Kapat</button></form><h2>Nasıl çalışır?</h2><div id="about">
-<p>Doğduğun yerdeki yerel saati yaz. Tarihsel saat dilimini otomatik uyguluyoruz. Saati bilmiyorsan örnek haritayı inceleyebilirsin. Rastgele bir saat, yükselen ve evler için yanıltıcı sonuç verir.</p>
-<p>Doğum bilgileri bu sayfanın belleğinde işlenir. Kaydetmeyiz, bağlantıya eklemeyiz. Yeni harita düğmesi bilgileri temizler. Sayfanın statik dosyalarını sunan GitHub Pages normal ağ isteğini alır. Kopyalanan özet yalnızca unvan, cümle ve uygulama bağlantısını içerir.</p>
-<p>Burç konumları astronomik bir hesaptır. Kişilik, başarı veya evlilik gibi sonuçlar bu yöntemle güvenilir şekilde öngörülemez. <a href="https://www.nature.com/articles/318419a0">Çift kör çalışma</a> ve <a href="https://link.springer.com/article/10.1186/s41118-020-00103-5">evlilik araştırması</a>.</p>
-<p><a href="https://www.astro.com/swisseph/swephprg.htm">Swiss Ephemeris</a> 2.10.03, tropikal jeosantrik boylamlar, Moshier ve Kiron için efemeris dosyası. <a href="https://github.com/prolaxu/swisseph-wasm">WebAssembly bağlayıcısı</a>. Evler ekliptik boylam aralıklarından bulunur. Placidus tanımsızsa Porphyry gösterilir. ASC, MC, gerçek Ay düğümü, ortalama Ay apojesi ve Vertex kullanılır.</p>
-<p>Kavuşum ve karşıtlık 6°, kare ve üçgen 5°, altmışlık 4° toleranslı. Güneş veya Ay’a 1° eklenir. Ek noktalarda sınır 3°. Güney düğümü kuzeyin karşılığı olarak ayrı seçilebilir. Değerleri yuvarlamadan önce karşılaştırıyoruz.</p>
-<p>Jüpiter’in doğum Jüpiter’i, Venüs, DS, MC, IC ve 9. ev başlangıcı ile, Satürn’ün doğum Satürn’ü, AS ve MC ile, Uranüs’ün AS ve MC ile, Plüton’un MC ile kavuşumları günlük aralıklarda taranır. Hedef geçilirse saat ikiye bölme yöntemiyle daraltılır. İki örnek arasındaki çok kısa geri dönüşler gözden kaçabilir. Gelecekteki yerel saatler bugünkü kurallara bağlıdır.</p>
-<p>Şehirler <a href="https://www.geonames.org/">GeoNames</a> verilerinden seçilip sadeleştirildi. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Saat dilimleri <a href="https://momentjs.com/timezone/">Moment Timezone</a> ve <a href="https://www.iana.org/time-zones">IANA</a>. Eski yıllarda bazı bölgesel saat kayıtları eksik olabilir. Gösterilen konumlar yaklaşık şehir merkezleridir.</p>
-<p>Dünya haritası <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Natural Earth</a>. 70° güney ile 80° kuzey arasında silindirik gösterim. Meridyen boylamı sağ açıklıktan Greenwich yıldız açısı çıkarılarak bulunur. <a href="https://aa.usno.navy.mil/faq/alt_az">Ufuk hesabında</a> yükseklik sıfır, kırılma ve arazi etkisi yok. Çok yüksek enlemlerde bazı doğuş veya batış hatları oluşmaz.</p>
-</div></dialog></body></html>
+<footer><span>Sembolik yorumlar bilimsel öngörü değildir.</span><a href="https://github.com/Ryleak/yildiz-haritasi-app" rel="noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></footer>
+<dialog id="help"><form method="dialog"><button>Kapat</button></form><h2>Nasıl çalışır?</h2><div id="about"></div></dialog></body></html>
