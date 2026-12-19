@@ -1,4 +1,4 @@
-import {pairNote} from './pair-notes.js';
+import {aspectReading} from './aspect-readings.js';
 // No biographical input enters these functions.
 export const ruler=[4,3,2,1,0,2,3,4,5,6,6,5];
 export const sign=x=>Math.floor(((x%360)+360)%360/30);
@@ -17,10 +17,10 @@ export function structure(b){
 }
 export function terms(en){
  const t=(tr,eng)=>en?eng:tr;
- const names=t('Güneş|Ay|Merkür|Venüs|Mars|Jüpiter|Satürn|Uranüs|Neptün|Plüton|Kuzey Ay düğümü|Güney Ay düğümü|Kiron|Ortalama Ay apojesi|Şans noktası|Vertex|Yükselen|Tepe noktası|Alçalan|9. ev|Dip noktası','Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto|North Node|South Node|Chiron|Mean lunar apogee|Part of Fortune|Vertex|Ascendant|Midheaven|Descendant|House 9|Lower meridian').split('|');
+ const names=t('Güneş|Ay|Merkür|Venüs|Mars|Jüpiter|Satürn|Uranüs|Neptün|Plüton|Kuzey Ay düğümü|Güney Ay düğümü|Kiron|Lilith|Şans noktası|Vertex|Yükselen|Tepe noktası|Alçalan|9. ev|Dip noktası','Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto|North Node|South Node|Chiron|Lilith|Part of Fortune|Vertex|Ascendant|Midheaven|Descendant|House 9|Lower meridian').split('|');
  const zodiac=t('Koç Boğa İkizler Yengeç Aslan Başak Terazi Akrep Yay Oğlak Kova Balık','Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces').split(' ');
  const kinds=en?{0:'Conjunction',60:'Sextile',90:'Square',120:'Trine',180:'Opposition'}:{0:'Kavuşum',60:'Altmışlık',90:'Kare',120:'Üçgen',180:'Karşıtlık'};
- const areas=t('kimlik ve dışa vurum|kişisel kaynaklar|iletişim ve temel öğrenim|ev ve kökler|yaratıcılık ve oyun|günlük emek ve hizmet|bire bir ilişkiler|paylaşılan kaynaklar|yüksek öğrenim ve dünya görüşü|mesleki rol|gruplar ve ortak amaçlar|geri çekilme ve iç yaşam','identity and presentation|personal resources|communication and early learning|home and roots|creativity and play|daily work and service|one-to-one relationships|shared resources|higher education and worldview|public and professional roles|groups and common aims|withdrawal and private life').split('|');
+ const areas=t('kimlik ve ilk izlenim|para ve öz değer|konuşma ve öğrenme|ev ve aile|aşk, keyif ve yaratıcılık|günlük iş ve düzen|eş ve ortaklık|ortak para ve derin güven|yurt dışı ve yükseköğrenim|meslek ve hedefler|arkadaşlar ve gelecek planları|iç dünya ve yalnızlık','identity and first impressions|money and self-worth|speech and learning|home and family|love, joy and creativity|daily work and routine|marriage and partnership|shared money and deep trust|study and life abroad|career and goals|friends and future plans|inner life and solitude').split('|');
  const house=h=>en?'House '+h:h+'. ev';
  const dm=x=>{const m=Math.round(x*60);return Math.floor(m/60)+'°'+String(m%60).padStart(2,'0')+'′'};
  const degree=x=>{const m=Math.round(((x%360+360)%360)*60)%21600;return zodiac[Math.floor(m/1800)]+' '+dm(m%1800/60)};
@@ -78,26 +78,32 @@ export function theme(a,b,en){
  if(a>b)return theme(b,a,en);
  return pairThemes[a*(19-a)/2+b-a-1].split('|')[Number(en)];
 }
+export const tech=(html,t)=>`<details class="tech"><summary>${t('Hesap ayrıntısı','Calculation details')}</summary>${html}</details>`;
 export function aspectReport(b,row,c,compact=false){
  const {name,kinds,t,dm,house,areas,en}=c;
  const [a,p,k,e]=row;
  const gap=Math.abs(((b.x[a]-b.x[p]+540)%360)-180);
  const near=t('Açısal uzaklık','Angular separation')+' '+dm(gap)+' · '+t('sapma','orb')+' '+dm(e);
  const title=name[a]+' – '+name[p]+' · '+kinds[k]+' '+k+'°';
+ const heading=name[a]+' – '+name[p]+' · '+kinds[k];
  if(p>=10){
-  const detail=p===16||p===17?t('Eksen derecesi doğum saatine ve koordinatlara bağlıdır.','The angle depends on birth time and coordinates.'):t('Yardımcı noktalar için uygulanan tolerans 3° ile sınırlıdır.','The orb for additional points is limited to 3°.');
-  return `<p><b>${title}</b><br>${near}<br><small>${detail}</small></p>`;
+  const detail=p===16||p===17?t('Bu bağlantı doğum saatine çok duyarlıdır.','This contact is very sensitive to birth time.'):t('Yardımcı noktalar için uygulanan tolerans 3° ile sınırlıdır.','The orb for additional points is limited to 3°.');
+  const easy=k===60||k===120,body=(en&&a<2?'the ':'')+name[a],spot=(en?'the ':'')+name[p];
+  const meaning=k===0?t(`${name[a]} bu noktayla birleşiyor. Anlattığı konu, ${areas[b.h[a]-1]} alanında daha belirgin hissedilir.`,`With ${body} on ${spot}, its subject is felt more strongly in the area of ${areas[b.h[a]-1]}.`):
+   easy?t(`${name[a]} bu noktayı destekliyor. ${areas[b.h[a]-1]} ile ${areas[b.h[p]-1]} birbirine kolayca yardım eder.`,`Support flows between ${body} and ${spot}. The areas of ${areas[b.h[a]-1]} and ${areas[b.h[p]-1]} help each other.`):
+   t(`${name[a]} bu noktayı zorluyor. ${areas[b.h[a]-1]} ile ${areas[b.h[p]-1]} arasında denge kurmak çaba ister.`,`There is friction between ${body} and ${spot}. Balancing ${areas[b.h[a]-1]} with ${areas[b.h[p]-1]} takes effort.`);
+  return `<div class="aspect-note"><p><b>${heading}</b><br><span class="symbol">${meaning[0].toLocaleUpperCase(en?'en':'tr')+meaning.slice(1)}</span></p>${tech(near+'<br>'+detail,t)}</div>`;
  }
  const fa=b.h[a],fb=b.h[p];
  const pair=theme(a,p,en);
- const label=({0:t('Birleşen temalar','Combined themes'),60:t('Birbirini destekleyen temalar','Complementary themes'),90:t('Gerilim ekseni','Tension'),120:t('Uyumlu akış','Ease of interaction'),180:t('Karşılıklı kutuplar','Polarity')})[k];
+ const reading=aspectReading(a,p,k,en);
  const logic={
- 0:t('Kavuşumda iki işlev aynı odakta okunur. Birini ötekinden bağımsız değerlendirmek bu bağlantıyı gözden kaçırır.','A conjunction places both functions at a common focus. Reading each separately would miss the overlap.'),
- 60:t('Altmışlık, iki işlevin birbirini hangi koşullarda destekleyebileceği üzerinde durur.','The sextile concerns the conditions under which one function can support the other.'),
- 90:t('Kare, iki talep aynı anda öne çıktığında aralarındaki gerilimi vurgular.','The square draws attention to competing demands when both themes are active.'),
- 120:t('Üçgen, iki işlev arasında görece az sürtüşmeyle kurulan bağı simgeler.','The trine represents a connection with relatively little friction between the two functions.'),
- 180:t('Karşıtlık, bir eksenin iki ucunu birlikte ele alır. Yorumda her iki talebin de yeri vardır.','An opposition reads the two functions as opposite ends of one axis. Both demands enter the interpretation.')
+ 0:t('Kavuşum iki işlevin aynı odakta birleşmesini anlatır.','A conjunction brings two functions together.'),
+ 60:t('Altmışlık, kullanıldıkça gelişen bir imkânı simgeler.','A sextile represents potential developed through use.'),
+ 90:t('Kare, aynı anda karşılanması zor iki talebi öne çıkarır.','A square highlights competing demands.'),
+ 120:t('Üçgen, iki işlev arasındaki doğal uyumu anlatır.','A trine describes a natural ease between two functions.'),
+ 180:t('Karşıtlık, aynı eksenin iki ucuna dikkat çeker.','An opposition draws attention to both ends of one axis.')
  }[k];
- const where=fa===fb?t('İki gösterge aynı alanda toplanıyor','Both placements fall in the same area')+' · '+house(fa)+' ('+areas[fa-1]+').':house(fa)+' ('+areas[fa-1]+') ↔ '+house(fb)+' ('+areas[fb-1]+').';
- return `<p data-pair="${a}-${p}"><b>${title}</b><br><small>${near}</small><span class="symbol"><br>${label} · ${pair}. ${pairNote(a,p,en)} ${compact?'':logic} <br>${where} ${a>=7?t('İki dış gezegenin bu açısı çok sayıda doğum haritasında ortaktır.','This slow-moving pair is shared by many birth charts.'):''}</span></p>`;
+ const where=fa===fb?t(`Bunu en çok şu alanda yaşarsın: ${areas[fa-1]}.`,`This is felt most in the area of ${areas[fa-1]}.`):t(`Bunu en çok iki alan arasında yaşarsın: ${areas[fa-1]} ile ${areas[fb-1]}.`,`This is felt most between ${areas[fa-1]} and ${areas[fb-1]}.`);
+ return `<div class="aspect-note" data-pair="${a}-${p}"><p><b class="cap">${pair}</b><small>${heading}</small><br><span class="symbol">${reading||logic} ${where}${!compact&&reading?' '+logic:''}</span></p>${tech(title+'<br>'+near+'<br>'+house(fa)+' ↔ '+house(fb),t)}</div>`;
 }

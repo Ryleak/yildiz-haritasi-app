@@ -2,7 +2,7 @@
 
 [Uygulamayı aç](https://ryleak.github.io/yildiz-haritasi-app/)
 
-Türkçe, tarayıcıda çalışan kişisel doğum haritası. Ad isteğe bağlıdır. Yerel saat, tarih ve doğum yeriyle bir doğum çemberi, sembolik bir unvan, on iki ev, açılar, şehir hatları, yer değişimi, 31 dönem için Güneş dönüşleri ve seçili transitleri üretir. Astrolojik yorumlar eğlence amaçlıdır. Olay veya kişilik tahmini olarak kullanılamaz.
+Türkçe ve İngilizce, tarayıcıda çalışan kişisel doğum haritası. Ad isteğe bağlıdır. Yerel saat, tarih ve doğum yeriyle bir doğum çemberi, kişisel yorumlar, on iki ev, açılar, şehir hatları, yer değişimi, 31 dönem için Güneş dönüşleri ve yaş dönemlerini üretir. Rapor düz dille yazılmış yorumlarla açılır. Dereceler ve sapmalar “Hesap ayrıntısı” bölümlerinde ve “Yalnızca hesaplar” görünümünde yer alır. Astrolojik yorumlar eğlence amaçlıdır. Olay veya kişilik tahmini olarak kullanılamaz.
 
 ## Çalıştırma
 
