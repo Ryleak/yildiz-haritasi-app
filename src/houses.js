@@ -1,6 +1,7 @@
 import {placementNote} from './placements.js';
 import {sign} from './evidence.js';
-// Turkish house readings. Each one explains the house, the sign on its cusp,
+import * as english from './houses-en.js';
+// House readings, Turkish here and English in houses-en.js. Each one explains the house, the sign on its cusp,
 // the house of its ruler and every planet inside.
 const meaning=[
  'Birinci ev senin vitrinin. İnsanların seni ilk gördüğünde ne düşündüğünü, yeni bir ortama nasıl girdiğini ve bir işe nasıl başladığını anlatır. Kendini tanıtırken takındığın hâl, giyimin ve enerjin de burada okunur.',
@@ -219,12 +220,16 @@ const links=[
   'Dışarıdan bakınca hiçbir şey olmuyormuş gibi görünen günlerde, içinde uzun süredir taşıdığın meseleler yerini bulabilir.'
  ]
 ];
-export const houseLink=(i,j)=>links[i][j];
+const turkish={meaning,approach,topic,tied,practice,links};
+export const houseLink=(i,j,en=false)=>(en?english:turkish).links[i][j];
 export function houseReading(b,i,paths,guests,c){
+ const {t,en,name}=c,v=en?english:turkish;
  const j=paths[i],first=paths.indexOf(j)===i,s=sign(b.c[i]);
- const parts=[meaning[i],'<b>Sen nasıl yaklaşıyorsun?</b> '+approach[s]];
- const bond=i===j?`${topic[i]} sende başka bir alana yaslanmıyor, kendi başına güçlü bir konu. Bu yüzden hayatında sık sık gündeme gelir ve doğrudan verdiğin emekle gelişir.`:`${topic[i]}, sende ${tied[j]} iç içe yürüyor.${first?' '+practice[j]:''}`;
- parts.push('<b>Hayatında neye bağlanıyor?</b> '+bond+' '+links[i][j]);
- for(const g of guests)parts.push(`<b>${c.name[g]} bu evde.</b> ${placementNote(g,i+1,false)}`);
+ const parts=[v.meaning[i],`<b>${t('Sen nasıl yaklaşıyorsun?','How do you approach it?')}</b> ${v.approach[s]}`];
+ const alone=t(`${v.topic[i]} sende başka bir alana yaslanmıyor, kendi başına güçlü bir konu. Bu yüzden hayatında sık sık gündeme gelir ve doğrudan verdiğin emekle gelişir.`,
+  `Your chart lets ${v.topic[i]} stand alone as a strong subject. It comes up often in your life and grows directly from the effort you give it.`);
+ const bond=i===j?alone:t(`${v.topic[i]}, sende ${v.tied[j]} iç içe yürüyor.`,`Your chart ties ${v.topic[i]} to ${v.tied[j]}.`)+(first?' '+v.practice[j]:'');
+ parts.push(`<b>${t('Hayatında neye bağlanıyor?','What is it tied to in your life?')}</b> ${bond} ${v.links[i][j]}`);
+ for(const g of guests)parts.push(`<b>${t(name[g]+' bu evde.',(g<2?'The ':'')+name[g]+' is in this house.')}</b> ${placementNote(g,i+1,en)}`);
  return parts.map(x=>'<p>'+x+'</p>').join('');
 }

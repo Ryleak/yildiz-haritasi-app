@@ -2,7 +2,7 @@ import {thread} from './thread.js';
 import {aspectReading} from './aspect-readings.js';
 import {signReading} from './sign-readings.js';
 import {houseReading} from './houses.js';
-import {topics,connection} from './connections.js';
+import {topics} from './connections.js';
 import {overview} from './overview.js';
 import {placementNote} from './placements.js';
 import {pointReading,moonPhase,balance,shapeReading,returnReading} from './points.js';
@@ -103,10 +103,9 @@ export function readChart({natal},profile,c){
   return t(`Bu iki ev birbirinin yöneticisini ağırlıyor. Böylece ${areas[i]} ile ${areas[j]} arasında iki yönlü bir bağlantı kuruluyor.`,`Each house contains the ruler of the other, creating a two-way link between ${areas[i]} and ${areas[j]}.`);
  };
  $('figureNotes').innerHTML=loops.map(([i,j])=>paragraph(t('Birbirini besleyen iki alan','Two areas that feed each other'),notes(exchange(i,j)))+tech(path(i)+'<br>'+path(j),t)).join('');
- $('houses').innerHTML=(en?'':'<p class="symbol">Her ev hayatının bir bölümünü anlatır. İçinde gezegen olmayan bir ev boş ya da sorunlu değildir. O konu sende daha sakin yürür ve bağlandığı alandan beslenir.</p>')+groups.map((g,i)=>{
+ $('houses').innerHTML='<p class="symbol">'+t('Her ev hayatının bir bölümünü anlatır. İçinde gezegen olmayan bir ev boş ya da sorunlu değildir. O konu sende daha sakin yürür ve bağlandığı alandan beslenir.','Each house describes a part of your life. A house without planets is neither empty nor a problem. That subject runs more quietly and draws on the area it is tied to.')+'</p>'+groups.map((g,i)=>{
   const h=i+1, cusp=b.c[i],width=(b.c[h%12]-cusp+360)%360;
-  const guests=g.length?t('Bu alanda yer alan gezegenlerin','Planets in this area')+' · '+g.map(p=>name[p]).join(', '):'';
-  return `<section><h3 class="cap">${areas[i]}</h3><small>${house(h)}</small>${en?`<p>${notes(connection(i,paths[i],c,paths.slice(0,i).filter((v,k)=>v===paths[i]&&v!==k).length))}${guests?'<br><small>'+guests+'</small>':''}</p>`:`<div class="symbol">${houseReading(b,i,paths,g,c)}</div>`}`+tech(house(h)+' · '+degree(cusp)+' · '+t('genişlik','span')+' '+dm(width)+'<br>'+path(i)+(g.length?'<br>'+g.map(p=>name[p]+' '+degree(b.x[p])).join(' / '):'')+'<br>'+pick(houseThemes[i],en),t)+'</section>';
+  return `<section><h3 class="cap">${areas[i]}</h3><small>${house(h)}</small><div class="symbol">${houseReading(b,i,paths,g,c)}</div>`+tech(house(h)+' · '+degree(cusp)+' · '+t('genişlik','span')+' '+dm(width)+'<br>'+path(i)+(g.length?'<br>'+g.map(p=>name[p]+' '+degree(b.x[p])).join(' / '):'')+'<br>'+pick(houseThemes[i],en),t)+'</section>';
  }).join('');
  const shapes=[];
  for(let a=0;a<8;a++)for(let m=a+1;m<9;m++)for(let p=m+1;p<10;p++){
