@@ -1,5 +1,6 @@
 import {owner,tech} from './evidence.js';
 import {aspectReading} from './aspect-readings.js';
+import {aspectExample} from './aspect-examples.js';
 
 const blends={
  '0-4:60,5:120':['Güneş’in Mars ve Jüpiter’le bağlantılarını birlikte okuyunca, bir yön seçmenin iki ayrı dayanağı beliriyor. Mars ilk adımı atma gücünü, Jüpiter ise bu adımın daha geniş bir amaca hizmet edebileceğine duyulan güveni anlatır.','Two threads support the direction represented by the Sun. Mars supplies the initiative to begin, while Jupiter represents confidence that the first move can serve a wider purpose.'],
@@ -17,7 +18,7 @@ export function thread(b,linked,main,c){
  const {t,en,name,kinds,dm}=c;
  if(linked.length===1){
   const [a,p,k]=linked[0],m=owner(b.x[16]),o=a===m?p:a;
-  return `<p class="symbol">${t(`Haritanda ${name[m]} tek bir güçlü bağ kuruyor, o da ${name[o]} ile. Bu yüzden şu tema sende daha da belirgin.`,`In your chart ${word(m,c)} forms one strong bond, with ${word(o,c)}, which makes this theme stand out.`)} ${aspectReading(a,p,k,en)||''}</p>`;
+  return `<p class="symbol">${t(`Haritanda ${name[m]} tek bir güçlü bağ kuruyor, o da ${name[o]} ile. Bu yüzden şu tema sende daha da belirgin.`,`In your chart ${word(m,c)} forms one strong bond, with ${word(o,c)}, which makes this theme stand out.`)} ${aspectReading(a,p,k,en)||''} ${aspectExample(a,p,k,en)}</p>`;
  }
  const m=owner(b.x[16]);
  const other=row=>row[0]===m?row[1]:row[0];
@@ -41,6 +42,7 @@ export function thread(b,linked,main,c){
   }
   if(detail)text+=' '+detail;
  }
+ text+=' '+linked.map(([a,p,k])=>aspectExample(a,p,k,en)).join(' ');
  let third='';
  if(closing){
   const [a,p,angle,e]=closing;

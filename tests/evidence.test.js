@@ -165,3 +165,17 @@ test('Dereceler okuma görünümünde yalnız açılır ayrıntıda yer alır',(
   }
  }
 });
+test('Kısa yorum kalmaz: ana kartlar ve açılar iki dilde dolu',async()=>{
+ const {signReading}=await import('../src/sign-readings.js'),{pointReading,moonPhase}=await import('../src/points.js'),{aspectExample}=await import('../src/aspect-examples.js');
+ const full=(x,n,where)=>{assert.ok(x&&x.length>=n,where+' · '+x?.length);assert.doesNotMatch(x,/undefined|null/)};
+ for(const en of [false,true]){
+  const c=terms(en),seen=new Set();
+  for(let s=0;s<12;s++){
+   for(let p=0;p<7;p++){const x=signReading(p,s,en);full(x,p<2?300:150,'burç '+p+'/'+s);seen.add(x)}
+   for(let p=10;p<18;p++){const x=pointReading(p,s,s+1,c);full(x,300,'nokta '+p+'/'+s);seen.add(x)}
+  }
+  assert.equal(seen.size,180);
+  for(let a=0;a<360;a+=45)full(moonPhase(a,c).text,300,'evre '+a);
+  for(let a=0;a<9;a++)for(let p=a+1;p<10;p++)for(const k of [0,60,90,120,180])full(aspectExample(a,p,k,en),60,'açı '+a+'-'+p);
+ }
+});
