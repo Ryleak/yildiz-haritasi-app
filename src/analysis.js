@@ -5,6 +5,7 @@ import {houseReading} from './houses.js';
 import {topics} from './connections.js';
 import {overview} from './overview.js';
 import {placementNote} from './placements.js';
+import {yearReading,moveIntro} from './scopes.js';
 import {pointReading,moonPhase,balance,shapeReading,returnReading} from './points.js';
 import {owner,sign,structure,aspectReport,theme,tech} from './evidence.js';
 const $=id=>document.getElementById(id);
@@ -25,7 +26,8 @@ const houseThemes=[
 'Görünür faaliyetin dışında kalan süreçler ve geri çekilme bu evle ilişkilendirilir. Bu sembollerden psikolojik tanı çıkarılamaz.|This house concerns withdrawal and processes outside public view. These symbols cannot support a psychological diagnosis.'
 ];
 const pick=(s,en)=>s.split('|')[+en];
-export function placement(b,p,hs,c){
+// scope: birth for lasting traits, year for a solar return, move for another city.
+export function placement(b,p,hs,c,scope='birth'){
  const {en,t,name,areas,house,degree}=c;
  const h=b[hs][p],s=sign(b.x[p]);
  if(p>=10){
@@ -39,7 +41,7 @@ export function placement(b,p,hs,c){
    'Ekliptiğin doğu ufkuyla kesişimidir.|The ecliptic intersects the eastern horizon here.',
    'Ekliptiğin yerel üst meridyenle kesişimidir.|The intersection of the ecliptic with the upper meridian.'
   ][p-10];
-  return `<p>${notes(pointReading(p,s,h,c))}</p>${tech(degree(b.x[p])+' · '+house(h)+'<br>'+pick(detail,en),t)}`;
+  return `<p>${notes(scope==='year'?yearReading(p,areas[h-1],en):(scope==='move'?moveIntro(p,en)+' ':'')+pointReading(p,s,h,c))}</p>${tech(degree(b.x[p])+' · '+house(h)+'<br>'+pick(detail,en),t)}`;
  }
  const ruler=owner(b.x[p]);
  const base=h-1;
@@ -50,7 +52,8 @@ export function placement(b,p,hs,c){
  const distance=x=>c.dm((x+360)%360);
  const nearer=(b.x[p]-left+360)%360<=(right-b.x[p]+360)%360;
  const d=nearer?distance(b.x[p]-left):distance(right-b.x[p]);
- return `<p>${notes(roleReading(p,en)+(signText?' '+signText:''))}</p><p>${notes('<b>'+t('Hayatında nerede görünür?','Where does it show in your life?')+'</b> '+text)}</p>${tech(`${degree(b.x[p])}${b.v[p]<0?' ℞':''}<br>${t('En yakın ev sınırı','Nearest cusp')} · ${house(nearer?h:h%12+1)} · ${d}<br>${t('Geleneksel burç yöneticisi','Traditional sign ruler')} · ${name[ruler]} · ${degree(b.x[ruler])} · ${house(b[hs][ruler])}`,t)}`;
+ const main=scope==='year'?`<p>${notes(yearReading(p,areas[h-1],en))}</p>`:scope==='move'?`<p>${notes(moveIntro(p,en)+' '+text)}</p>`:`<p>${notes(roleReading(p,en)+(signText?' '+signText:''))}</p><p>${notes('<b>'+t('Hayatında nerede görünür?','Where does it show in your life?')+'</b> '+text)}</p>`;
+ return `${main}${tech(`${degree(b.x[p])}${b.v[p]<0?' ℞':''}<br>${t('En yakın ev sınırı','Nearest cusp')} · ${house(nearer?h:h%12+1)} · ${d}<br>${t('Geleneksel burç yöneticisi','Traditional sign ruler')} · ${name[ruler]} · ${degree(b.x[ruler])} · ${house(b[hs][ruler])}`,t)}`;
 }
 export function annual(ch,c,hs='h'){
  const {t,degree,house,name,areas}=c,area=areas[ch[hs][0]-1];

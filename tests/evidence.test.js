@@ -193,3 +193,18 @@ test('Rapor kendini tekrar etmez ve kişiden kişiye değişir',()=>{
   assert.ok(sum/n<.2,'ortak '+sum/n);
  }
 });
+test('Yıllık ve taşınma haritası doğuştan gelen karakter metnini kullanmaz',async()=>{
+ const {signReading}=await import('../src/sign-readings.js');
+ for(const en of [false,true]){
+  const c=terms(en);
+  for(let i=0;i<24;i++){
+   const b=sample(time+i*97.3).natal[1];
+   for(let p=0;p<18;p++)for(const scope of ['year','move']){
+    const x=placement(b,p,'h',c,scope);
+    assert.doesNotMatch(x,/undefined|\{a\}/);
+    if(p<7)assert.ok(!x.includes(signReading(p,sign(b.x[p]),en)));
+    if(scope==='year')assert.match(x,en?/this year|the year/i:/bu yıl/i);
+   }
+  }
+ }
+});
