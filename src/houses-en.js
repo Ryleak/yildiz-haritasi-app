@@ -13,20 +13,6 @@ export const meaning=[
  'The eleventh house describes the people you choose. Your friends, teams, communities and hopes for the future belong here. It shows the company in which you feel like yourself.',
  'The twelfth house describes the you that nobody sees. The thoughts that come in solitude, your dreams, the feelings you swallow and the kindness you do in silence belong here. It also shows where you withdraw when tired.'
 ];
-export const approach=[
- 'You dislike waiting in this matter. Once an idea takes hold you start at once and think about the outcome on the way. That courage opens doors, while a hasty decision may need repairing later.',
- 'You take your time in this matter. First you check whether something is solid, and once convinced you hold on for a long while. People find you dependable. You may also keep something going out of habit after it has stopped serving you.',
- 'You do not want to be tied to a single path here. You ask, compare and keep your options open. Talking makes your view clearer. Too many choices can make a decision harder.',
- 'You approach this matter with your heart. You give generously when you feel safe and withdraw into your shell when hurt. You remember how people made you feel more than what they said.',
- 'You want to show your very best in this matter. You shine when your effort is noticed. When it is overlooked, you may step back without showing that it hurt.',
- 'Details do not escape you here. You plan, notice what is missing and want to put it right. That care makes your work easier. Expecting everything to be flawless wears you out.',
- 'You do not like deciding alone in this matter. You listen to both sides and look for what is fair. Your courtesy puts people at ease. Take care not to leave your own wishes until last just to avoid hurting anyone.',
- 'You do not want anything half-hearted here. You observe for a long time before trusting, and then you go all in. Often you alone know what is happening inside you.',
- 'You think broadly in this matter. A narrow frame feels tight, while new possibilities excite you. Your optimism brings luck. A look at the details helps you keep your promises.',
- 'You take this matter seriously. You distrust what comes easily and advance through effort. The early years can feel heavy. With time, you become the one who stands firmest here.',
- 'You feel no need to do things here the way everyone else does. You find your own method and dislike interference. People may find you odd at first and right later on.',
- 'Intuition speaks before logic in this matter. You show understanding and give people a second chance. When boundaries are vague, it can be hard to tell whose burden is on your shoulders.'
-];
 export const topic=['the way you present yourself','money and self-worth','the way you speak and learn','home and family','love and creativity','work routine and daily life','marriage and partnership','shared money and trust','study and life abroad','your profession and goals','friendship and future plans','your inner life and time alone'];
 export const tied=['your personal decisions','your income and sense of worth','your conversations and what you learn','your family and home','love, pleasure and what you create','your daily work and routine','your spouse or partner','shared money and deep trust','education, life abroad and your view of the world','your profession and goals','your friends and wider circle','your inner world and time spent alone'];
 export const practice=[

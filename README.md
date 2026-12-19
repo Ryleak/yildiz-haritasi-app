@@ -1,12 +1,56 @@
+<div align="center">
+
+<img src="src/star.svg" width="72" alt="">
+
 # Yıldız Haritası
 
-[Uygulamayı aç](https://ryleak.github.io/yildiz-haritasi-app/)
+**Doğduğun andaki gökyüzünü hesaplayan ve düz dille anlatan doğum haritası**
 
-Türkçe ve İngilizce, tarayıcıda çalışan kişisel doğum haritası. Ad isteğe bağlıdır. Yerel saat, tarih ve doğum yeriyle bir doğum çemberi, kişisel yorumlar, on iki ev, açılar, şehir hatları, yer değişimi, 31 dönem için Güneş dönüşleri ve yaş dönemlerini üretir. Rapor düz dille yazılmış yorumlarla açılır. Dereceler ve sapmalar “Hesap ayrıntısı” bölümlerinde ve “Yalnızca hesaplar” görünümünde yer alır. Astrolojik yorumlar eğlence amaçlıdır. Olay veya kişilik tahmini olarak kullanılamaz.
+[**Uygulamayı aç**](https://ryleak.github.io/yildiz-haritasi-app/) · Türkçe · [English](README.en.md)
 
-## Çalıştırma
+[![Yayın](https://github.com/Ryleak/yildiz-haritasi-app/actions/workflows/pages.yml/badge.svg)](https://github.com/Ryleak/yildiz-haritasi-app/actions/workflows/pages.yml)
+[![Lisans: AGPL v3+](https://img.shields.io/badge/lisans-AGPL%20v3%2B-bc272d)](LICENSE)
 
-Node.js 24+ ile proje klasöründe aşağıdaki komutları çalıştırın.
+<img src="docs/ana-sayfa.png" width="820" alt="Solda doğum bilgileri formu, sağda örnek doğum çemberi">
+
+</div>
+
+Doğum tarihini, saatini ve yerini gir. Uygulama haritanı tarayıcında hesaplar ve astroloji bilmeyenlerin de anlayacağı bir rapor hazırlar. Üyelik gerekmez, doğum bilgilerin hiçbir sunucuya gönderilmez.
+
+> [!NOTE]
+> Gök cisimlerinin konumları astronomik olarak hesaplanır. Yorumlar ise astroloji geleneğine dayanır ve bilimsel öngörü değildir. Sağlık, para ya da hukuk kararı için kullanma.
+
+## Neler var?
+
+| Bölüm | Ne anlatır? |
+|---|---|
+| **Doğum çemberi** | Gezegenler, evler ve açılar. Bir sembole dokununca yorumu açılır. |
+| **Kişisel yorumlar** | Güneş, Ay, Yükselen, gezegenler, on iki ev ve açılar. Günlük hayattan örneklerle yazılır. |
+| **İlişki ve meslek** | Sevgiye, ortaklığa ve işe nasıl yaklaştığın. |
+| **Yaş dönemleri** | Hangi yaşta hangi konunun öne çıktığı. |
+| **Güneş dönüşü** | 31 yıl için yıllık haritalar. |
+| **Dünya haritası** | Hangi şehirde aşkın, işin ya da yuvanın öne çıktığı ve haritanın başka bir şehirde nasıl değiştiği. |
+
+Rapor düz yorumlarla açılır. Dereceleri görmek istersen “Hesap ayrıntısı” bölümlerini ya da “Yalnızca hesaplar” görünümünü kullan. Arayüz ve bütün yorumlar Türkçe ve İngilizcedir.
+
+**Örnek harita:** Mustafa Kemal Atatürk, 4 Ocak 1881, 11.33, Selanik. Kesin doğum kaydı olmadığı için tarih ve saat varsayımdır.
+
+## Gizlilik
+
+- Doğum bilgilerin veritabanına, adres çubuğuna ya da tarayıcı deposuna yazılmaz.
+- Kopyalanan özet adını, doğum yerini ve tarihini içermez. Yazdırdığın rapor bunları içerir.
+- Site GitHub Pages üzerinde durur. GitHub, her sitede olduğu gibi sayfa isteklerini görür.
+
+## Nasıl hesaplanır?
+
+- **Konumlar:** Swiss Ephemeris ile tropikal ve yer merkezli boylamlar.
+- **Evler:** Placidus ve tam burç. Placidus'un tanımsız olduğu enlemlerde Porphyry.
+- **Saat:** Doğum yerinin tarihsel saat dilimi kuralları. Standart saatten önceki tarihlerde dilimin yerel ortalama saati kullanılır. Doğum saatinin etkisini görebilmen için on dakika öncesi ve sonrası da hesaplanır.
+- **Sınırlar:** 1881 ve sonrası, 69° güney ile 79° kuzey enlemleri arası. Eski saat kayıtları belirsiz olabilir. Geçişler günlük taranır, bir günden kısa geri dönüşler kaçabilir.
+
+## Geliştirme
+
+Node.js 24 veya üstü gerekir. Yerel sunucu için örnekte Python kullanılıyor, herhangi bir statik sunucu da olur.
 
 ```sh
 npm ci --ignore-scripts
@@ -15,17 +59,24 @@ npm run build
 python -m http.server 4217 --bind 127.0.0.1 --directory dist
 ```
 
-[Yerel uygulama](http://127.0.0.1:4217/). Web Worker ve WebAssembly için tarayıcıda HTTP veya HTTPS kullanın. GitHub Actions ana dala gönderilen değişiklikleri test eder ve yalnızca dist klasörünü Pages'e yükler.
+Ardından <http://127.0.0.1:4217/> adresini aç. Dosyayı doğrudan açmak çalışmaz, çünkü Web Worker ve WebAssembly HTTP ister.
 
-## Veriler ve hesap
+| Yol | İçerik |
+|---|---|
+| `src/engine.js`, `src/worker.js` | Astronomik hesap |
+| `src/analysis.js`, `src/guide.js` | Raporun ve çemberlerin kurulması |
+| `src/*-readings.js`, `src/points.js`, `src/houses.js`, `src/cusps.js` | Yorum metinleri |
+| `tests/` | Hesap, metin doluluğu ve tekrar testleri |
+| `data.py` | Şehir dizinini güncelleyen betik |
 
-Uygulama kişisel bilgileri veritabanına, URL'ye veya tarayıcı deposuna yazmaz. İndirilen uygulama dosyaları herkeste aynıdır. Paylaşılabilen özet ad, yer ve doğum tarihi içermez. Yazdırılan sonuç bunları içerebilir. GitHub Pages barındırma sırasında standart HTTP isteklerini işler.
+Değişiklikler PR ile gelir ve testten geçer. Ana dala birleşen sürüm otomatik yayımlanır.
 
-- Astronomik hesap için [Swiss Ephemeris](https://www.astro.com/swisseph/swephprg.htm) ve [swisseph-wasm](https://github.com/prolaxu/swisseph-wasm) kullanılır. Tropikal, jeosantrik boylamlar, Placidus ve tam burç evleri. Placidus tanımsızsa Porphyry kullanılır. Doğum saati belirsizliğini görmek için on dakika önce ve sonrası ayrıca hesaplanır.
-- [GeoNames](https://www.geonames.org/) cities15000 ve TR verisinden seçilen yerler ve saat dilimleri [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ile kullanılır. Sadeleştirilmiş kayıtlar, yaklaşık merkezler ve Türkçe karşılıklar içerir. data.py dizini günceller. Dünya kıyıları [Natural Earth](https://www.naturalearthdata.com/) kamu malı verisidir.
-- [Moment Timezone](https://momentjs.com/timezone/) ve [IANA](https://www.iana.org/time-zones) kuralları, Inter yazı tipi ve hesap dosyaları yerel sunulur. Eski dönemlerde yerel saat kayıtları belirsiz olabilir.
-- Doğum tarihleri 1900'den itibaren, enlem aralığı 69° güney ile 79° kuzey. Hatlar şehir enleminde boylam farkına göre sıralanır. Geçişler seçili hedefler için günlük arama ile hesaplanır. Bir günden kısa geri dönüşler kaçabilir. Yıllık dönüşlerin konumu isteğe göre seçilebilir.
+## Veriler ve lisans
 
-## Lisans
+Uygulama kodu [GNU AGPL sürüm 3 veya üstü](LICENSE) ile lisanslıdır. Üçüncü taraf bileşenler kendi lisanslarına tabidir:
 
-Uygulama kodu GNU AGPL sürüm 3 veya üstü. [Lisans metni](LICENSE). Üçüncü taraf veri ve bileşenler kendi lisanslarına tabidir.
+- [Swiss Ephemeris](https://www.astro.com/swisseph/swephprg.htm) ve [swisseph-wasm](https://github.com/prolaxu/swisseph-wasm): astronomik hesap
+- [GeoNames](https://www.geonames.org/): şehirler ve saat dilimleri, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kayıtlar seçilmiş, sadeleştirilmiş ve Türkçe karşılıklarla genişletilmiştir.
+- [Natural Earth](https://www.naturalearthdata.com/): kıyı çizgileri, kamu malı
+- [Moment Timezone](https://momentjs.com/timezone/) ve [IANA](https://www.iana.org/time-zones): saat dilimi kuralları
+- [Inter](https://rsms.me/inter/): yazı tipi

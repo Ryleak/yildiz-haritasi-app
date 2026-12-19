@@ -1,11 +1,12 @@
 import {terms,aspectReport,tech} from './evidence.js';
 import {atlasTopics,cityReading,periodRows,personal,strength,lineLabel} from './periods.js';
 import {annual,placement,readChart} from './analysis.js';
+import {yearMeeting} from './scopes.js';
 import {en} from './language.js';
 const $=id=>document.getElementById(id);
 export function skyGuide(sky,profile,preview=false){
  const {natal,rel,solar,places,events}=sky, birth=natal[1];
- const display=city=>en?({Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'})[city]||city:city;
+ const display=city=>en?({Selanik:'Thessaloniki',Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'})[city]||city:city;
  const context=terms(en);
  const {name,zodiac,kinds,t,house,degree,dm,num,areas}=context;
  const icon=['☉','☽','☿','♀','♂','♃','♄','♅','♆','♇','☊','☋','⚷','⚸','⊗','Vx','AS','MC'];
@@ -58,7 +59,7 @@ export function skyGuide(sky,profile,preview=false){
  const annualTable=$('annualNotes');
  annualTable.innerHTML=`<details><summary>${t('31 yılın tümünü karşılaştır','Compare all 31 years')}</summary>`+years.map(([year,label,comment])=>`<section class="portrait"><h3>${year} · ${label}</h3>${comment}</section>`).join('')+'</details>';
  function chartUI(id,charts,labels,initial,focus,desc){
-  const host=$(id);
+  const host=$(id),scope=id==='returns'?'year':id==='relocate'?'move':'birth';
   host.innerHTML=`<div class="skytools"><label>${labels[0]}<select id="${id}Select">${options(labels.slice(1),initial)}</select></label><label>${t('Ev sistemi','House system')}<select class="sys"><option value="h">Placidus</option><option value="w">${t('Tam burç','Whole sign')}</option></select></label></div>
    <div class="skygrid"><div class="orbit"></div><div class="readingbox">
     <label>${t('Gösterge','Body or point')}<select class="planet">${options(name.slice(0,18),focus)}</select></label>
@@ -73,8 +74,8 @@ export function skyGuide(sky,profile,preview=false){
    sys.options[0].textContent=ch.fallback?'Porphyry':'Placidus';
    const nearest=asp.find(([,p])=>p<10)||asp[0];
    const chart=hs==='w'?{...ch,h:ch.w}:ch;
-   const related=nearest?`<details><summary>${t('En güçlü bağlantısı','Strongest connection')}</summary>${aspectReport(chart,nearest,context)}</details>`:'';
-   const msg=placement(ch,i,hs,context)+related;
+   const related=nearest&&scope!=='move'&&(scope!=='year'||nearest[1]<10)?`<details><summary>${scope==='year'?t('Bu yılın en güçlü bağlantısı','Strongest connection this year'):t('En güçlü bağlantısı','Strongest connection')}</summary>${scope==='year'?`<p class="symbol">${yearMeeting(nearest[0],nearest[1],nearest[2],en)}</p>`:aspectReport(chart,nearest,context)}</details>`:'';
+   const msg=placement(ch,i,hs,context,scope)+related;
    get('.explain').innerHTML=`<small>${display(ch.city)} · ${date(ch.date)}</small><strong>${name[i]} · ${zodiac[Math.floor(l/30)]}</strong><small class="cap">${areas[h-1]} · ${house(h)}</small><div>${msg}</div><div class="miniangles">${asp.map(([a,b,ang,e])=>`<button data-dot="${a===i?b:a}">${name[a===i?b:a]} · ${kinds[ang]}</button>`).join('')||`<small>${t('Bu seçimde gösterilen bir açı yok.','No aspects for this selection.')}</small>`}</div>`;
    get('.note').innerHTML=desc(ch,+pick.value,hs);
    get('.positions').innerHTML=`<div class="values">${ch.x.map((x,j)=>`<div><b>${name[j]}</b> ${title(ch,j,hs)}</div>`).join('')}</div><div class="values">${ch.c.map((x,j)=>`<div><b>${house(j+1)}</b> ${degree(hs==='h'?x:Math.floor(ch.x[16]/30)*30+30*j)}</div>`).join('')}</div>`;

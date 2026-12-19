@@ -1,4 +1,7 @@
 import {aspectReading} from './aspect-readings.js';
+import {roleReading} from './sign-readings.js';
+import {pointMeaning} from './points.js';
+import {aspectExample} from './aspect-examples.js';
 // No biographical input enters these functions.
 export const ruler=[4,3,2,1,0,2,3,4,5,6,6,5];
 export const sign=x=>Math.floor(((x%360)+360)%360/30);
@@ -92,7 +95,7 @@ export function aspectReport(b,row,c,compact=false){
   const meaning=k===0?t(`${name[a]} bu noktayla birleşiyor. Anlattığı konu, ${areas[b.h[a]-1]} alanında daha belirgin hissedilir.`,`With ${body} on ${spot}, its subject is felt more strongly in the area of ${areas[b.h[a]-1]}.`):
    easy?t(`${name[a]} bu noktayı destekliyor. ${areas[b.h[a]-1]} ile ${areas[b.h[p]-1]} birbirine kolayca yardım eder.`,`Support flows between ${body} and ${spot}. The areas of ${areas[b.h[a]-1]} and ${areas[b.h[p]-1]} help each other.`):
    t(`${name[a]} bu noktayı zorluyor. ${areas[b.h[a]-1]} ile ${areas[b.h[p]-1]} arasında denge kurmak çaba ister.`,`There is friction between ${body} and ${spot}. Balancing ${areas[b.h[a]-1]} with ${areas[b.h[p]-1]} takes effort.`);
-  return `<div class="aspect-note"><p><b>${heading}</b><br><span class="symbol">${meaning[0].toLocaleUpperCase(en?'en':'tr')+meaning.slice(1)}</span></p>${tech(near+'<br>'+detail,t)}</div>`;
+  return `<div class="aspect-note"><p><b>${heading}</b><br><span class="symbol">${roleReading(a,en)} ${pointMeaning(p,en)} ${meaning[0].toLocaleUpperCase(en?'en':'tr')+meaning.slice(1)} ${k===0?t('İkisi üst üste geldiği için bu yanını saklaman zordur, insanlar da sende ilk bunu fark eder.','Because the two overlap, this side of you is hard to hide and others notice it early.'):easy?t('Bunu çoğu zaman çaba harcamadan yaparsın, bu yüzden bir yetenek olduğunu gözden kaçırabilirsin.','You mostly do this without effort, so you may overlook that it is a talent.'):t('Aynı gün ikisine birden yetmeye çalıştığında yorulursun. Önce hangisinin acil olduğunu seçmek seni rahatlatır.','Trying to satisfy both on the same day tires you. Choosing which one comes first brings relief.')}</span></p>${tech(near+'<br>'+detail,t)}</div>`;
  }
  const fa=b.h[a],fb=b.h[p];
  const pair=theme(a,p,en);
@@ -105,5 +108,5 @@ export function aspectReport(b,row,c,compact=false){
  180:t('Karşıtlık, aynı eksenin iki ucuna dikkat çeker.','An opposition draws attention to both ends of one axis.')
  }[k];
  const where=fa===fb?t(`Bunu en çok şu alanda yaşarsın: ${areas[fa-1]}.`,`This is felt most in the area of ${areas[fa-1]}.`):t(`Bunu en çok iki alan arasında yaşarsın: ${areas[fa-1]} ile ${areas[fb-1]}.`,`This is felt most between ${areas[fa-1]} and ${areas[fb-1]}.`);
- return `<div class="aspect-note" data-pair="${a}-${p}"><p><b class="cap">${pair}</b><small>${heading}</small><br><span class="symbol">${reading||logic} ${where}${!compact&&reading?' '+logic:''}</span></p>${tech(title+'<br>'+near+'<br>'+house(fa)+' ↔ '+house(fb),t)}</div>`;
+ return `<div class="aspect-note" data-pair="${a}-${p}"><p><b class="cap">${pair}</b><small>${heading}</small><br><span class="symbol">${reading||logic} ${aspectExample(a,p,k,en)} ${where}${!compact&&reading?' '+logic:''}</span></p>${tech(title+'<br>'+near+'<br>'+house(fa)+' ↔ '+house(fb),t)}</div>`;
 }

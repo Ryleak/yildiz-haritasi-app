@@ -1,10 +1,11 @@
 import {thread} from './thread.js';
 import {aspectReading} from './aspect-readings.js';
-import {signReading} from './sign-readings.js';
+import {signReading,roleReading} from './sign-readings.js';
 import {houseReading} from './houses.js';
 import {topics} from './connections.js';
 import {overview} from './overview.js';
 import {placementNote} from './placements.js';
+import {yearReading,moveIntro} from './scopes.js';
 import {pointReading,moonPhase,balance,shapeReading,returnReading} from './points.js';
 import {owner,sign,structure,aspectReport,theme,tech} from './evidence.js';
 const $=id=>document.getElementById(id);
@@ -25,7 +26,8 @@ const houseThemes=[
 'Görünür faaliyetin dışında kalan süreçler ve geri çekilme bu evle ilişkilendirilir. Bu sembollerden psikolojik tanı çıkarılamaz.|This house concerns withdrawal and processes outside public view. These symbols cannot support a psychological diagnosis.'
 ];
 const pick=(s,en)=>s.split('|')[+en];
-export function placement(b,p,hs,c){
+// scope: birth for lasting traits, year for a solar return, move for another city.
+export function placement(b,p,hs,c,scope='birth'){
  const {en,t,name,areas,house,degree}=c;
  const h=b[hs][p],s=sign(b.x[p]);
  if(p>=10){
@@ -39,7 +41,7 @@ export function placement(b,p,hs,c){
    'Ekliptiğin doğu ufkuyla kesişimidir.|The ecliptic intersects the eastern horizon here.',
    'Ekliptiğin yerel üst meridyenle kesişimidir.|The intersection of the ecliptic with the upper meridian.'
   ][p-10];
-  return `<p>${notes(pointReading(p,s,h,c))}</p>${tech(degree(b.x[p])+' · '+house(h)+'<br>'+pick(detail,en),t)}`;
+  return `<p>${notes(scope==='year'?yearReading(p,areas[h-1],en):(scope==='move'?moveIntro(p,en)+' ':'')+pointReading(p,s,h,c))}</p>${tech(degree(b.x[p])+' · '+house(h)+'<br>'+pick(detail,en),t)}`;
  }
  const ruler=owner(b.x[p]);
  const base=h-1;
@@ -50,7 +52,8 @@ export function placement(b,p,hs,c){
  const distance=x=>c.dm((x+360)%360);
  const nearer=(b.x[p]-left+360)%360<=(right-b.x[p]+360)%360;
  const d=nearer?distance(b.x[p]-left):distance(right-b.x[p]);
- return `<p>${notes(text+(signText?' '+signText:''))}</p>${tech(`${degree(b.x[p])}${b.v[p]<0?' ℞':''}<br>${t('En yakın ev sınırı','Nearest cusp')} · ${house(nearer?h:h%12+1)} · ${d}<br>${t('Geleneksel burç yöneticisi','Traditional sign ruler')} · ${name[ruler]} · ${degree(b.x[ruler])} · ${house(b[hs][ruler])}`,t)}`;
+ const main=scope==='year'?`<p>${notes(yearReading(p,areas[h-1],en))}</p>`:scope==='move'?`<p>${notes(moveIntro(p,en)+' '+text)}</p>`:`<p>${notes(roleReading(p,en)+(signText?' '+signText:''))}</p><p>${notes('<b>'+t('Hayatında nerede görünür?','Where does it show in your life?')+'</b> '+text)}</p>`;
+ return `${main}${tech(`${degree(b.x[p])}${b.v[p]<0?' ℞':''}<br>${t('En yakın ev sınırı','Nearest cusp')} · ${house(nearer?h:h%12+1)} · ${d}<br>${t('Geleneksel burç yöneticisi','Traditional sign ruler')} · ${name[ruler]} · ${degree(b.x[ruler])} · ${house(b[hs][ruler])}`,t)}`;
 }
 export function annual(ch,c,hs='h'){
  const {t,degree,house,name,areas}=c,area=areas[ch[hs][0]-1];
@@ -93,27 +96,21 @@ export function readChart({natal},profile,c){
  const counts=(labels,n)=>labels.map((v,i)=>v+' '+b.x.slice(0,10).filter(x=>sign(x)%n===i).length).join(' · ');
  const patternTech=paragraph(t('On gökcisminin burçlara dağılımı','Signs occupied by the ten bodies'),counts(t(['Ateş','Toprak','Hava','Su'],['Fire','Earth','Air','Water']),4)+'<br>'+counts(t(['Öncü','Sabit','Değişken'],['Cardinal','Fixed','Mutable']),3))+
   paragraph(t('Geleneksel yönetici zincirleri','Traditional rulership chains'),t('Her ok, göstergenin bulunduğu burcun yöneticisine gider. İlk tekrar zinciri bitirir.','Each arrow leads to the traditional ruler of the occupied sign. The chain ends at the first repetition.')+'<br>'+chains.map(chain=>chain.map(i=>name[i]).join(' → ')).join('<br>'));
- $('pattern').innerHTML=`<p>${notes(balance(b.x.slice(0,10),en))}</p>`;
+ $('pattern').innerHTML=balance(b.x.slice(0,10),en).map(x=>`<p>${notes(x)}</p>`).join('');
  const path=i=>house(i+1)+' · '+degree(b.c[i])+' → '+name[owner(b.c[i])]+' → '+house(paths[i]+1);
- const exchange=(i,j)=>{
-  if(i===4&&j===5)return t('Beşinci ev oyunu ve yaratıcı ifadeyi, altıncı ev bir işi düzenli biçimde sürdürmeyi anlatır. İki ev birbirinin yöneticisini ağırladığında, bir uğraştan alınan keyif ile o uğraşta ustalaşmak için gereken tekrar aynı bağın iki yönü olarak okunur.','The fifth house concerns play and creative expression, the sixth the regular work of developing a skill. With each ruler in the other house, enjoyment of a pursuit and the practice needed to refine it become two sides of one theme.');
-  if(i===9&&j===10)return t('Onuncu evdeki mesleki rol ile on birinci evdeki ortak amaçlar arasında çift yönlü bir bağ var. Bir topluluk içinde üstlenilen görev, mesleki konuma anlam katarken o konum da grubun ortak çalışmalarındaki sorumluluğu biçimlendirir.','The tenth house of professional roles and the eleventh house of shared aims form a two-way connection. Work within a group gives context to a public role, while that role shapes the responsibilities taken on within the group.');
-  if(i===0&&j===6)return t('Birinci ev kişinin kendi yönünü, yedinci ev bir başkasıyla kurulan ortaklığı anlatır. İki yönetici karşılıklı yerleştiğinde, kişisel seçimlerin ilişkiye ve ortak kararların kişisel alana nasıl yansıdığı öne çıkar.','The first house represents individual direction and the seventh a partnership. The exchange brings out how individual choices affect a partnership and how joint decisions affect personal autonomy.');
-  if(i===1&&j===7)return t('Kişisel imkânlar ve paylaşılan kaynaklar aynı eksenin iki ucunda yer alır. Yöneticilerin karşılıklı yerleşimi, bir paylaşımın kişisel karar alanını nasıl etkilediğine dikkat çeker.','Personal and shared resources occupy opposite ends of the same axis. The exchange highlights how sharing can affect an individual’s freedom to decide.');
-  return t(`Bu iki ev birbirinin yöneticisini ağırlıyor. Böylece ${areas[i]} ile ${areas[j]} arasında iki yönlü bir bağlantı kuruluyor.`,`Each house contains the ruler of the other, creating a two-way link between ${areas[i]} and ${areas[j]}.`);
- };
+ const exchange=(i,j)=>t(`Sende ${areas[i]} ile ${areas[j]} birbirinden ayrı yürümez. Birinde işler yoluna girdiğinde öbürü de rahatlar, birinde sıkıştığında öbürüne de yansır.`,`In your chart, ${areas[i]} and ${areas[j]} never move separately. When one goes well the other eases too, and trouble in one is felt in the other.`)+' '+t('Bir tarafta tıkandığında öbür taraftan başlamak çoğu zaman işe yarar.','When you get stuck on one side, starting from the other often works.');
  $('figureNotes').innerHTML=loops.map(([i,j])=>paragraph(t('Birbirini besleyen iki alan','Two areas that feed each other'),notes(exchange(i,j)))+tech(path(i)+'<br>'+path(j),t)).join('');
- $('houses').innerHTML='<p class="symbol">'+t('Her ev hayatının bir bölümünü anlatır. İçinde gezegen olmayan bir ev boş ya da sorunlu değildir. O konu sende daha sakin yürür ve bağlandığı alandan beslenir.','Each house describes a part of your life. A house without planets is neither empty nor a problem. That subject runs more quietly and draws on the area it is tied to.')+'</p>'+groups.map((g,i)=>{
+ $('houses').innerHTML='<p class="symbol">'+t('Her ev hayatının bir bölümünü anlatır. İçinde gezegen olmayan bir ev boş ya da sorunlu değildir. O konu sende daha sakin yürür ve bağlandığı alandan beslenir. Bir evde gezegenin varsa, onun sende nasıl çalıştığını yukarıda kendi başlığında okuyabilirsin.','Each house describes a part of your life. A house without planets is neither empty nor a problem. That subject runs more quietly and draws on the area it is tied to. If a house holds a planet, you can read how it works for you under its own heading above.')+'</p>'+groups.map((g,i)=>{
   const h=i+1, cusp=b.c[i],width=(b.c[h%12]-cusp+360)%360;
   return `<section><h3 class="cap">${areas[i]}</h3><small>${house(h)}</small><div class="symbol">${houseReading(b,i,paths,g,c)}</div>`+tech(house(h)+' · '+degree(cusp)+' · '+t('genişlik','span')+' '+dm(width)+'<br>'+path(i)+(g.length?'<br>'+g.map(p=>name[p]+' '+degree(b.x[p])).join(' / '):'')+'<br>'+pick(houseThemes[i],en),t)+'</section>';
  }).join('');
- const shapes=[];
+ const shapes=[],seen=new Set();
  for(let a=0;a<8;a++)for(let m=a+1;m<9;m++)for(let p=m+1;p<10;p++){
   const edges=[[a,m],[a,p],[m,p]].map(([x,y])=>main.find(r=>r[0]===x&&r[1]===y));
   if(edges.some(r=>!r))continue;
   const pattern=edges.map(r=>r[2]).sort((x,y)=>x-y).join('/');
   const label={'0/0/0':t('Üçlü kavuşum','Triple conjunction'),'90/90/180':t('T-kare','T-square'),'60/60/120':t('İki altmışlık ve bir üçgen','Two sextiles and a trine'),'120/120/120':t('Büyük üçgen','Grand trine'),'0/60/60':t('Kavuşum ve iki altmışlık','Conjunction and two sextiles')}[pattern];
-  if(label)shapes.push(paragraph(label+' · '+[a,m,p].map(i=>name[i]).join(', '),notes(shapeReading(pattern,en)))+tech(edges.map(aspectName).join('<br>'),t));
+  if(label)shapes.push(paragraph(label+' · '+[a,m,p].map(i=>name[i]).join(', '),notes(shapeReading(pattern,[a,m,p],edges,b,c,!seen.has(pattern))))+tech(edges.map(aspectName).join('<br>'),t)),seen.add(pattern);
  }
  $('shapeNotes').innerHTML=shapes.join('');
  $('aspectNotes').innerHTML=main.map(row=>aspectReport(b,row,c,true)).join('');
@@ -125,11 +122,11 @@ export function readChart({natal},profile,c){
  })).sort((a,b)=>b.sum-a.sum);
  $('pattern').innerHTML+=tech(patternTech+paragraph(t('Karşılıklı evlerin dağılımı','Distribution by opposite houses'),byHouse.map(r=>r.text+' · '+t('toplam ','total ')+r.sum).join('<br>')),t);
  const own=b.x.slice(0,7).flatMap((x,i)=>owner(x)===i?[name[i]]:[]);
- if(own.length)$('figureNotes').innerHTML+=paragraph(t('Kendi evinde olan gezegenlerin','Planets at home in your chart')+' · '+own.join(', '),notes(t('Bir gezegen kendi burcundayken en rahat hâliyle çalışır. Bu başlıklarda başkasından öğrenmeden önce kendi yöntemine güvenebilirsin.','A planet in its own sign works at its most natural. In these matters, your own method is a good place to start.')));
+ if(own.length)$('figureNotes').innerHTML+=paragraph(t('Kendi evinde olan gezegenlerin','Planets at home in your chart')+' · '+own.join(', '),notes(t('Bir gezegen kendi burcundayken en rahat hâliyle çalışır. Bu konularda sana uzun uzun anlatılmasına gerek kalmaz, ne yapacağını içten bilirsin. İnsanların senden yardım istediği yer de çoğu zaman burasıdır. Kolay geldiği için küçümseme, kendi yöntemine güven.','A planet in its own sign works at its most natural. In these matters you need no long instructions and know from within what to do. People often ask for your help here. Do not play it down because it comes easily, and trust your own method.')));
  const themes=ids=>ids.map(i=>path(i)).join('<br>');
  const reading=topics(b,paths,c);
- $('love').innerHTML=paragraph(t('Birliktelik ve karşılıklılık','Partnership and reciprocity'),notes(reading.love+' '+t('Sevgiyi gösterme biçimin için Venüs’e bakılır.','Venus shows how affection is expressed.')+' '+signReading(3,sign(b.x[3]),en)))+tech(themes([4,6,7])+'<br>'+item(3)+'<br>'+main.filter(r=>r.slice(0,2).includes(3)).map(aspectName).join('<br>'),t);
- $('work').innerHTML=paragraph(t('Çalışma hayatı ve mesleki rol','Work and professional identity'),notes(reading.work+' '+pointReading(17,sign(b.x[17]),b.h[17],c)))+tech(themes([1,5,9,10]),t);
+ $('love').innerHTML=paragraph(t('Birliktelik ve karşılıklılık','Partnership and reciprocity'),notes(reading.love))+tech(themes([4,6,7])+'<br>'+item(3)+'<br>'+main.filter(r=>r.slice(0,2).includes(3)).map(aspectName).join('<br>'),t);
+ $('work').innerHTML=paragraph(t('Çalışma hayatı ve mesleki rol','Work and professional identity'),notes(reading.work))+tech(themes([1,5,9,10]),t);
  $('jobNotes').innerHTML=paragraph(t('Öğrenim ile meslek arasındaki bağ','Education and professional roles'),notes(reading.study))+tech(themes([8,9]),t);
  $('variation').innerHTML=tech(natal.map((ch,i)=>paragraph(ch.date+' · ASC '+degree(ch.x[16])+' · MC '+degree(ch.x[17]),change[i].join(' · ')||t('Ana hesaba göre değişen ev yok.','No house change relative to the primary chart.'))).join(''),t);
  const crossPairs=[[4,5],[9,10],[6,9],[8,9]];

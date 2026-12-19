@@ -133,7 +133,7 @@ test('İki dilde on iki ev dolu ve birbirinden farklı okunur',async()=>{
   for(const [i,text] of all.entries()){
    assert.doesNotMatch(text,/undefined|NaN|[0-9]°/);
    assert.ok(text.length>450);
-   for(const p of groups[i])assert.ok(text.includes(c.name[p]+(en?' is in this house.':' bu evde.')));
+   for(const p of groups[i])assert.ok(text.includes(c.name[p]));
   }
   const sentences=all.flatMap(x=>x.split('</p>').filter(p=>p.includes(en?'tied to in your life':'neye bağlanıyor')));
   assert.equal(new Set(sentences).size,12);
@@ -162,6 +162,49 @@ test('Dereceler okuma görünümünde yalnız açılır ayrıntıda yer alır',(
    let html=el.textContent||el.innerHTML;
    for(let last='';last!==html;){last=html;html=html.replace(/<details class="tech">(?:(?!<details)[\s\S])*?<\/details>/g,'')}
    assert.doesNotMatch(html,/[0-9]°/,id);
+  }
+ }
+});
+test('Kısa yorum kalmaz: ana kartlar ve açılar iki dilde dolu',async()=>{
+ const {signReading}=await import('../src/sign-readings.js'),{pointReading,moonPhase}=await import('../src/points.js'),{aspectExample}=await import('../src/aspect-examples.js');
+ const full=(x,n,where)=>{assert.ok(x&&x.length>=n,where+' · '+x?.length);assert.doesNotMatch(x,/undefined|null/)};
+ for(const en of [false,true]){
+  const c=terms(en),seen=new Set();
+  for(let s=0;s<12;s++){
+   for(let p=0;p<7;p++){const x=signReading(p,s,en);full(x,p<2?300:150,'burç '+p+'/'+s);seen.add(x)}
+   for(let p=10;p<18;p++){const x=pointReading(p,s,s+1,c);full(x,300,'nokta '+p+'/'+s);seen.add(x)}
+  }
+  assert.equal(seen.size,180);
+  for(let a=0;a<360;a+=45)full(moonPhase(a,c).text,300,'evre '+a);
+  for(let a=0;a<9;a++)for(let p=a+1;p<10;p++)for(const k of [0,60,90,120,180])full(aspectExample(a,p,k,en),60,'açı '+a+'-'+p);
+ }
+});
+test('Rapor kendini tekrar etmez ve kişiden kişiye değişir',()=>{
+ const sentences=html=>html.replace(/<details class="tech">[\s\S]*?<\/details>/g,' ').replace(/<[^>]+>/g,'\n').split(/\n|(?<=[.?!”])\s+/).map(x=>x.trim()).filter(x=>x.length>45);
+ for(const en of [false,true]){
+  const all=Array.from({length:24},(_,i)=>sentences(render(sample(time-i*811.37),en,'T')));
+  for(const list of all)assert.ok(list.length-new Set(list).size<=list.length*.06,'tekrar '+(list.length-new Set(list).size)+'/'+list.length);
+  const count=new Map();
+  for(const list of all)for(const x of new Set(list))count.set(x,(count.get(x)||0)+1);
+  // Definitions shared by every chart are explanatory. Everything else has to differ.
+  const own=all.map(list=>new Set(list.filter(x=>count.get(x)<20)));
+  let sum=0,n=0;
+  for(let a=0;a<24;a++)for(let b=a+1;b<24;b++){sum+=[...own[a]].filter(x=>own[b].has(x)).length/Math.min(own[a].size,own[b].size);n++}
+  assert.ok(sum/n<.2,'ortak '+sum/n);
+ }
+});
+test('Yıllık ve taşınma haritası doğuştan gelen karakter metnini kullanmaz',async()=>{
+ const {signReading}=await import('../src/sign-readings.js');
+ for(const en of [false,true]){
+  const c=terms(en);
+  for(let i=0;i<24;i++){
+   const b=sample(time+i*97.3).natal[1];
+   for(let p=0;p<18;p++)for(const scope of ['year','move']){
+    const x=placement(b,p,'h',c,scope);
+    assert.doesNotMatch(x,/undefined|\{a\}/);
+    if(p<7)assert.ok(!x.includes(signReading(p,sign(b.x[p]),en)));
+    if(scope==='year')assert.match(x,en?/this year|the year/i:/bu yıl/i);
+   }
   }
  }
 });
