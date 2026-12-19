@@ -1,4 +1,4 @@
-@font-face{font-family:Rota;font-weight:100 900;font-display:swap;src:url('./vendor/latin-ext.woff2')}@font-face{font-family:Rota;font-weight:100 900;font-display:swap;src:url('./vendor/latin.woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
+@font-face{font-family:Rota;font-weight:100 900;font-display:swap;src:url('./vendor/latin-ext.woff2')}@font-face{font-family:Rota;font-weight:100 900;font-display:swap;src:url('./vendor/latin.woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
 :root{--ink:#20242a;--muted:#5d656e;--paper:#fff;--wash:#f5f6f8;--line:#e2e5e9;--red:#bc272d;--rose:#fff0ee;--good:#116957;--nav:#191e26;color-scheme:light;font:16px Rota,Segoe UI,sans-serif;color:var(--ink);background:var(--paper);scroll-padding-top:94px;scrollbar-color:#838b93 transparent;font-variant-numeric:tabular-nums}
 :root.dark{--ink:#eff1f4;--muted:#b1b9c2;--paper:#171b22;--wash:#212731;--line:#383f49;--red:#ff8b88;--rose:#432427;--good:#89dfc9;--nav:#101319;color-scheme:dark}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}a{color:var(--red);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
