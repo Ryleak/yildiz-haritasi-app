@@ -1,4 +1,4 @@
-import {placementNote} from './placements.js';
+import {cuspReading} from './cusps.js';
 import {sign} from './evidence.js';
 import * as english from './houses-en.js';
 // House readings, Turkish here and English in houses-en.js. Each one explains the house, the sign on its cusp,
@@ -18,20 +18,6 @@ const meaning=[
  'On ikinci ev kimsenin görmediği seni anlatır. Yalnız kaldığında aklına gelenler, rüyaların, içine attıkların ve sessizce yaptığın iyilikler buradadır. Yorulduğunda nereye çekildiğini de bu ev gösterir.'
 ];
 // How the sign on the cusp colours the approach to that house.
-const approach=[
- 'Bu konuda beklemeyi sevmezsin. Aklına koyduğunda hemen başlarsın, sonucu yolda düşünürsün. Bu cesaret sana kapı açar, acele verdiğin bir karar ise sonradan toparlamanı gerektirebilir.',
- 'Bu konuda acele etmezsin. Önce sağlam mı diye bakar, ikna olduğunda uzun süre bırakmazsın. Güven verirsin. Bir şey artık işine yaramadığında bile alışkanlıktan sürdürme ihtimalin var.',
- 'Bu konuda tek bir yola bağlı kalmak istemezsin. Sorar, karşılaştırır, seçenekleri açık tutarsın. Konuştukça fikrin netleşir. Çok fazla seçenek arasında kaldığında ise karar vermek zorlaşır.',
- 'Bu konuya kalbinle yaklaşırsın. Kendini güvende hissettiğinde cömertsin, kırıldığında kabuğuna çekilirsin. İnsanların ne söylediğinden çok, sana nasıl hissettirdiğini hatırlarsın.',
- 'Bu konuda elinden gelenin en iyisini göstermek istersin. Yaptığın fark edildiğinde parlarsın. Görmezden gelindiğinde ise kırgınlığını belli etmeden geri çekilebilirsin.',
- 'Bu konuda ayrıntılar gözünden kaçmaz. Plan yapar, eksikleri görür, düzeltmek istersin. Bu dikkat işini kolaylaştırır. Her şeyin kusursuz olmasını beklemek ise seni yorar.',
- 'Bu konuda yalnız karar vermek istemezsin. İki tarafı da dinler, adil olanı ararsın. Nazik yaklaşımın insanları rahatlatır. Kimseyi kırmamak için kendi isteğini sona bırakmamaya dikkat etmelisin.',
- 'Bu konuda yarım yamalak bir şey istemezsin. Güvenmeden önce uzun uzun gözlemler, güvendiğinde bütünüyle girersin. İçinde ne yaşadığını çoğu zaman yalnızca sen bilirsin.',
- 'Bu konuda geniş düşünürsün. Dar bir çerçeve seni sıkar, yeni ihtimaller heyecanlandırır. İyimserliğin sana şans getirir. Ayrıntılara da bakman, verdiğin sözü tutmanı kolaylaştırır.',
- 'Bu konuyu ciddiye alırsın. Kolay gelen şeye güvenmez, emek vererek ilerlersin. İlk yıllar ağır geçebilir, zaman geçtikçe bu alanda en sağlam duran kişi sen olursun.',
- 'Bu konuda herkesin yaptığı gibi yapmak zorunda hissetmezsin. Kendi yöntemini bulur, özgürlüğüne karışılmasından hoşlanmazsın. Çevren seni önce tuhaf, sonra haklı bulabilir.',
- 'Bu konuda mantığından önce sezgin konuşur. Anlayışlısın, insanlara ikinci bir şans verirsin. Sınırların belirsiz kaldığında ise kimin sorumluluğunu taşıdığını karıştırabilirsin.'
-];
 const topic=['Kendini ortaya koyman','Para ve öz değer konusu','Konuşman ve öğrenmen','Yuva ve aile konusu','Aşk ve yaratıcılık','İş düzenin ve günlük hayatın','Evlilik ve ortaklık','Ortak para ve güven konusu','Eğitim ve yurt dışı konusu','Mesleğin ve hedeflerin','Arkadaşlıkların ve gelecek planların','İç dünyan ve yalnız kaldığın zamanlar'];
 const tied=['kişisel kararlarınla','kazancınla ve öz değerinle','konuşmalarınla ve öğrendiklerinle','ailenle ve evinle','aşkla, keyifle ve yarattıklarınla','günlük işinle ve düzeninle','eşinle ya da ortağınla','ortak parayla ve derin güvenle','eğitimle, yurt dışıyla ve dünya görüşünle','mesleğinle ve hedeflerinle','arkadaşlarınla ve çevrenle','iç dünyanla ve yalnız kaldığın zamanlarla'];
 // What the link asks for in practice. Shown once for each destination.
@@ -220,16 +206,18 @@ const links=[
   'Dışarıdan bakınca hiçbir şey olmuyormuş gibi görünen günlerde, içinde uzun süredir taşıdığın meseleler yerini bulabilir.'
  ]
 ];
-const turkish={meaning,approach,topic,tied,practice,links};
-export const houseLink=(i,j,en=false)=>(en?english:turkish).links[i][j];
+const turkish={meaning,topic,tied,practice,links};
 export function houseReading(b,i,paths,guests,c){
  const {t,en,name}=c,v=en?english:turkish;
  const j=paths[i],first=paths.indexOf(j)===i,s=sign(b.c[i]);
- const parts=[v.meaning[i],`<b>${t('Sen nasıl yaklaşıyorsun?','How do you approach it?')}</b> ${v.approach[s]}`];
+ const parts=[v.meaning[i],`<b>${t('Sen nasıl yaklaşıyorsun?','How do you approach it?')}</b> ${cuspReading(i,s,en)}`];
  const alone=t(`${v.topic[i]} sende başka bir alana yaslanmıyor, kendi başına güçlü bir konu. Bu yüzden hayatında sık sık gündeme gelir ve doğrudan verdiğin emekle gelişir.`,
   `Your chart lets ${v.topic[i]} stand alone as a strong subject. It comes up often in your life and grows directly from the effort you give it.`);
  const bond=i===j?alone:t(`${v.topic[i]}, sende ${v.tied[j]} iç içe yürüyor.`,`Your chart ties ${v.topic[i]} to ${v.tied[j]}.`)+(first?' '+v.practice[j]:'');
  parts.push(`<b>${t('Hayatında neye bağlanıyor?','What is it tied to in your life?')}</b> ${bond} ${v.links[i][j]}`);
- for(const g of guests)parts.push(`<b>${t(name[g]+' bu evde.',(g<2?'The ':'')+name[g]+' is in this house.')}</b> ${placementNote(g,i+1,en)}`);
+ if(guests.length){
+  const list=new Intl.ListFormat(en?'en':'tr').format(guests.map(g=>(en&&g<2?'the ':'')+name[g]));
+  parts.push(t(`Bu evde ${list} var, bu yüzden burası haritanda ${guests.length>2?'en hareketli alanlardan biri':'öne çıkan bir alan'}.`,`This house holds ${list}, which makes it ${guests.length>2?'one of the busiest areas':'a prominent area'} of your chart.`));
+ }
  return parts.map(x=>'<p>'+x+'</p>').join('');
 }

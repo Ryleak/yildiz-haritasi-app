@@ -1,11 +1,11 @@
 import {thread} from './thread.js';
 import {aspectReading} from './aspect-readings.js';
 import {signReading,roleReading} from './sign-readings.js';
-import {houseReading,houseLink} from './houses.js';
+import {houseReading} from './houses.js';
 import {topics} from './connections.js';
 import {overview} from './overview.js';
 import {placementNote} from './placements.js';
-import {pointReading,careerReading,moonPhase,balance,shapeReading,returnReading} from './points.js';
+import {pointReading,moonPhase,balance,shapeReading,returnReading} from './points.js';
 import {owner,sign,structure,aspectReport,theme,tech} from './evidence.js';
 const $=id=>document.getElementById(id);
 const paragraph=(head,text)=>`<p><b>${head}</b><br>${text}</p>`;
@@ -95,19 +95,19 @@ export function readChart({natal},profile,c){
   paragraph(t('Geleneksel yönetici zincirleri','Traditional rulership chains'),t('Her ok, göstergenin bulunduğu burcun yöneticisine gider. İlk tekrar zinciri bitirir.','Each arrow leads to the traditional ruler of the occupied sign. The chain ends at the first repetition.')+'<br>'+chains.map(chain=>chain.map(i=>name[i]).join(' → ')).join('<br>'));
  $('pattern').innerHTML=balance(b.x.slice(0,10),en).map(x=>`<p>${notes(x)}</p>`).join('');
  const path=i=>house(i+1)+' · '+degree(b.c[i])+' → '+name[owner(b.c[i])]+' → '+house(paths[i]+1);
- const exchange=(i,j)=>t(`Sende ${areas[i]} ile ${areas[j]} birbirinden ayrı yürümez. Birinde işler yoluna girdiğinde öbürü de rahatlar, birinde sıkıştığında öbürüne de yansır.`,`In your chart, ${areas[i]} and ${areas[j]} never move separately. When one goes well the other eases too, and trouble in one is felt in the other.`)+' '+houseLink(i,j,en)+' '+houseLink(j,i,en)+' '+t('Bir tarafta tıkandığında öbür taraftan başlamak çoğu zaman işe yarar.','When you get stuck on one side, starting from the other often works.');
+ const exchange=(i,j)=>t(`Sende ${areas[i]} ile ${areas[j]} birbirinden ayrı yürümez. Birinde işler yoluna girdiğinde öbürü de rahatlar, birinde sıkıştığında öbürüne de yansır.`,`In your chart, ${areas[i]} and ${areas[j]} never move separately. When one goes well the other eases too, and trouble in one is felt in the other.`)+' '+t('Bir tarafta tıkandığında öbür taraftan başlamak çoğu zaman işe yarar.','When you get stuck on one side, starting from the other often works.');
  $('figureNotes').innerHTML=loops.map(([i,j])=>paragraph(t('Birbirini besleyen iki alan','Two areas that feed each other'),notes(exchange(i,j)))+tech(path(i)+'<br>'+path(j),t)).join('');
- $('houses').innerHTML='<p class="symbol">'+t('Her ev hayatının bir bölümünü anlatır. İçinde gezegen olmayan bir ev boş ya da sorunlu değildir. O konu sende daha sakin yürür ve bağlandığı alandan beslenir.','Each house describes a part of your life. A house without planets is neither empty nor a problem. That subject runs more quietly and draws on the area it is tied to.')+'</p>'+groups.map((g,i)=>{
+ $('houses').innerHTML='<p class="symbol">'+t('Her ev hayatının bir bölümünü anlatır. İçinde gezegen olmayan bir ev boş ya da sorunlu değildir. O konu sende daha sakin yürür ve bağlandığı alandan beslenir. Bir evde gezegenin varsa, onun sende nasıl çalıştığını yukarıda kendi başlığında okuyabilirsin.','Each house describes a part of your life. A house without planets is neither empty nor a problem. That subject runs more quietly and draws on the area it is tied to. If a house holds a planet, you can read how it works for you under its own heading above.')+'</p>'+groups.map((g,i)=>{
   const h=i+1, cusp=b.c[i],width=(b.c[h%12]-cusp+360)%360;
   return `<section><h3 class="cap">${areas[i]}</h3><small>${house(h)}</small><div class="symbol">${houseReading(b,i,paths,g,c)}</div>`+tech(house(h)+' · '+degree(cusp)+' · '+t('genişlik','span')+' '+dm(width)+'<br>'+path(i)+(g.length?'<br>'+g.map(p=>name[p]+' '+degree(b.x[p])).join(' / '):'')+'<br>'+pick(houseThemes[i],en),t)+'</section>';
  }).join('');
- const shapes=[];
+ const shapes=[],seen=new Set();
  for(let a=0;a<8;a++)for(let m=a+1;m<9;m++)for(let p=m+1;p<10;p++){
   const edges=[[a,m],[a,p],[m,p]].map(([x,y])=>main.find(r=>r[0]===x&&r[1]===y));
   if(edges.some(r=>!r))continue;
   const pattern=edges.map(r=>r[2]).sort((x,y)=>x-y).join('/');
   const label={'0/0/0':t('Üçlü kavuşum','Triple conjunction'),'90/90/180':t('T-kare','T-square'),'60/60/120':t('İki altmışlık ve bir üçgen','Two sextiles and a trine'),'120/120/120':t('Büyük üçgen','Grand trine'),'0/60/60':t('Kavuşum ve iki altmışlık','Conjunction and two sextiles')}[pattern];
-  if(label)shapes.push(paragraph(label+' · '+[a,m,p].map(i=>name[i]).join(', '),notes(shapeReading(pattern,[a,m,p],edges,b,c)))+tech(edges.map(aspectName).join('<br>'),t));
+  if(label)shapes.push(paragraph(label+' · '+[a,m,p].map(i=>name[i]).join(', '),notes(shapeReading(pattern,[a,m,p],edges,b,c,!seen.has(pattern))))+tech(edges.map(aspectName).join('<br>'),t)),seen.add(pattern);
  }
  $('shapeNotes').innerHTML=shapes.join('');
  $('aspectNotes').innerHTML=main.map(row=>aspectReport(b,row,c,true)).join('');
@@ -122,8 +122,8 @@ export function readChart({natal},profile,c){
  if(own.length)$('figureNotes').innerHTML+=paragraph(t('Kendi evinde olan gezegenlerin','Planets at home in your chart')+' · '+own.join(', '),notes(t('Bir gezegen kendi burcundayken en rahat hâliyle çalışır. Bu konularda sana uzun uzun anlatılmasına gerek kalmaz, ne yapacağını içten bilirsin. İnsanların senden yardım istediği yer de çoğu zaman burasıdır. Kolay geldiği için küçümseme, kendi yöntemine güven.','A planet in its own sign works at its most natural. In these matters you need no long instructions and know from within what to do. People often ask for your help here. Do not play it down because it comes easily, and trust your own method.')));
  const themes=ids=>ids.map(i=>path(i)).join('<br>');
  const reading=topics(b,paths,c);
- $('love').innerHTML=paragraph(t('Birliktelik ve karşılıklılık','Partnership and reciprocity'),notes(reading.love+' '+t('Sevgiyi gösterme biçimin için Venüs’e bakılır.','Venus shows how affection is expressed.')+' '+signReading(3,sign(b.x[3]),en)))+tech(themes([4,6,7])+'<br>'+item(3)+'<br>'+main.filter(r=>r.slice(0,2).includes(3)).map(aspectName).join('<br>'),t);
- $('work').innerHTML=paragraph(t('Çalışma hayatı ve mesleki rol','Work and professional identity'),notes(reading.work+' '+careerReading(sign(b.x[17]),en)))+tech(themes([1,5,9,10]),t);
+ $('love').innerHTML=paragraph(t('Birliktelik ve karşılıklılık','Partnership and reciprocity'),notes(reading.love))+tech(themes([4,6,7])+'<br>'+item(3)+'<br>'+main.filter(r=>r.slice(0,2).includes(3)).map(aspectName).join('<br>'),t);
+ $('work').innerHTML=paragraph(t('Çalışma hayatı ve mesleki rol','Work and professional identity'),notes(reading.work))+tech(themes([1,5,9,10]),t);
  $('jobNotes').innerHTML=paragraph(t('Öğrenim ile meslek arasındaki bağ','Education and professional roles'),notes(reading.study))+tech(themes([8,9]),t);
  $('variation').innerHTML=tech(natal.map((ch,i)=>paragraph(ch.date+' · ASC '+degree(ch.x[16])+' · MC '+degree(ch.x[17]),change[i].join(' · ')||t('Ana hesaba göre değişen ev yok.','No house change relative to the primary chart.'))).join(''),t);
  const crossPairs=[[4,5],[9,10],[6,9],[8,9]];
