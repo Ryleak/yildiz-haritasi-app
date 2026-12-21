@@ -45,12 +45,6 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 #harita{max-width:980px;width:89%;margin:auto;padding:37px 0 84px}
 #text{font-size:1rem;line-height:1.72;overflow-wrap:anywhere}
 #text h1{font-size:2rem;outline:none}#text h2{font-size:1.45rem;line-height:1.28;letter-spacing:-.028em;border-top:1px solid var(--line);padding-top:22px;margin-bottom:16px}
-#persona{margin:20px 0 23px;padding:0 0 0 18px;border-left:3px solid var(--red)}
-#persona strong{display:block;color:var(--red);font-size:1.44rem;line-height:1.3;letter-spacing:-.028em}
-#persona p{margin:5px 0;line-height:1.55}
-#persona button{min-height:34px;padding:4px 6px;font-size:.81rem;color:var(--muted);margin-right:7px}#persona button:first-child{margin-left:-6px}
-#persona small:not(:empty){display:block;margin:5px 0;max-width:76ch}
-#aspectNotes p,#houses p,#timeline p{margin:23px 0}
 #veil{position:fixed;inset:0;background:#0006;z-index:7}
 @media(max-width:960px){
  #entry{gap:4%}
@@ -60,73 +54,55 @@ dialog p,article p{margin:15px 0;max-width:76ch}
  #entry{display:block;padding:34px 0;max-width:510px}#example{margin:36px auto 0;max-width:420px}
  header{padding:0 4%;gap:2px;height:62px;font-size:.81rem}.brand,.report .brand{font-size:1.06rem;gap:7px}.brand img{width:29px;height:29px}header button{padding:6px}#rail{padding-top:66px}
  .report .brand{display:none}.report header{padding-inline:2%}#text h1{font-size:1.7rem}#harita{padding-top:24px}
- .split{gap:10px}#birthForm input:not([type=checkbox]){padding-inline:8px}
  footer{gap:14px}footer span{width:100%}
- #text{font-size:.96rem}#persona{padding-left:11px}
+ #text{font-size:.96rem}
 }
 @media print{
- header,footer,#rail,#veil,button,.skytools,.list{display:none!important}
+ header,footer,#rail,#veil,button,.skytools,.list,.skylinks,.tech:not([open]){display:none!important}
  #harita,#output{width:auto;margin:0}#text{font-size:10pt}
  #trRows,#angleRows{max-height:none!important;overflow:visible!important}
  .skygrid,p,.geo{break-inside:avoid}h2{break-after:avoid}
 }
 
-.citypick{display:grid;grid-template-columns:1fr auto;gap:6px 12px;border-bottom:1px solid var(--line);text-align:left;padding:14px 5px;width:100%;line-height:1.55;border-radius:0}
-.citypick span,#windows strong{color:var(--red);font-weight:600}
-.citypick small{grid-column:1/-1;font-size:.92rem}
-#themes{margin-bottom:28px}#windows p{margin-bottom:24px}
+/* Birth date and time */
+.when-field{margin:0 0 18px}.when-field>span{display:block;font-size:.9rem;font-weight:600}
+.dates,.times{display:grid;gap:10px;align-items:center;margin-top:8px}
+.dates{grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr) minmax(0,1fr)}
+.times{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#birthForm .when-field :is(select,input){margin:0;height:50px}
+#birthForm select{appearance:none;-webkit-appearance:none;padding-right:30px;text-overflow:ellipsis;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%237b858f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/11px}
+#birthForm .hint:empty{display:none}
 
-#connections section{max-width:74ch;padding:7px 0 0}
-#connections h3{font-size:1.1rem;line-height:1.35;letter-spacing:-.018em;margin:12px 0 5px}
-#connections p{margin:4px 0}
-#connections details{margin-top:2px}
-#basis{color:var(--muted)}
-#persona{scroll-margin-top:15px}
-#methods{max-width:76ch}
-
-#second:not(:empty){border-inline-start:3px solid var(--red);padding:0 0 0 16px;margin:18px 0 22px;max-width:72ch;scroll-margin-top:24px}
-#second h3{font-size:1rem;margin:0}
-#second p{margin:5px 0}
-#houses details{margin:-14px 0 22px;max-width:72ch}
-#pointNotes{max-width:72ch}
-#aspectNotes [hidden]{display:none}
-
-.facts .symbol{display:none!important}
+/* Report */
 #language{color:var(--red);font-size:.86rem;font-weight:700}
-#readingModes{display:flex;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-#readingModes button{border-bottom:2px solid transparent;font-size:.9rem;padding:8px 3px;color:var(--muted)}
-#readingModes button[aria-pressed=true]{border-color:var(--red);color:var(--ink);font-weight:650}
-#scope{color:var(--muted);font-size:.89rem}
-#references p{scroll-margin-top:100px}
-#references,#houses,#aspectNotes,#second{max-width:74ch}
-#second{scroll-margin-top:90px}
-#houses p,#aspectNotes p{border-bottom:1px solid var(--line);padding-bottom:16px}
-#houses p:last-child,#aspectNotes p:last-child{border:0}
+#overview{max-width:73ch;margin:1.4rem 0 .8rem}
+#text #overview h2{font-size:clamp(1.4rem,3vw,1.8rem);border:0;padding:0;margin:0 0 .6rem}
+#overview p{margin:.8em 0}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px -12px}
+.actions button{font-size:.85rem;color:var(--muted)}.actions small:not(:empty){padding-left:12px}
+.portrait,.period{max-width:74ch;margin:0 0 26px;scroll-margin-top:90px}
+#text h3{font-size:1.14rem;line-height:1.35;letter-spacing:-.018em;margin:0 0 3px}
+#text h4{font-size:.95rem;line-height:1.4;margin:14px 0 2px}
+.portrait small,.folds small{display:block}
+.portrait p,.period p{margin:8px 0 0}
+.portrait h4+p{margin-top:2px}
+.folds details{max-width:74ch;margin:0;border-bottom:1px solid var(--line);padding:4px 0}
+.folds summary{padding:11px 0;color:var(--ink)}.folds summary b{color:var(--red);font-weight:640}
+.folds details p{margin:0 0 14px}.folds h4{display:none}
+.folds .inside{color:var(--muted);font-size:.88rem}
+.when{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px 10px}
+.when li{background:var(--wash);border-radius:8px;padding:5px 11px;font-size:.87rem}
+.when strong{color:var(--red);font-weight:650;margin-right:5px}
+.rows{display:grid;gap:0;max-width:74ch}
+.rows button{display:flex;justify-content:space-between;gap:14px;text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:11px 6px;min-height:46px;font-weight:450}
+.rows b{font-weight:640}.rows span{color:var(--muted);text-align:right;font-size:.9rem}
+.rows [aria-current]{background:var(--rose)}.rows [aria-current] b{color:var(--red)}
+#cityReading{max-width:74ch;margin:26px 0 8px;scroll-margin-top:90px}
+#text .tech{font-size:.86rem;color:var(--muted)}#text .tech>summary{color:var(--muted);font-weight:500}
+#text .tech h3{font-size:1rem;margin-top:20px;color:var(--ink)}
+@media(max-width:760px){
+ .portrait,.period,#cityReading{scroll-margin-top:74px}
+ .field .list{max-height:min(290px,42svh);font-size:1rem}.list div{padding:13px 10px}
+}
 @media(max-width:380px){header{font-size:.76rem}header button{padding:4px}.brand img{display:none}.brand{font-size:.93rem}}
-@media print{#readingModes{display:none}}
-
-#overview{max-width:73ch;margin:1.5rem 0}
-#overview h3{font-size:clamp(1.35rem,3vw,1.75rem);letter-spacing:-.035em;line-height:1.24;margin:0 0 .65rem}
-#overview p{line-height:1.7;margin:.7em 0}
-#overview small{display:block;color:var(--muted)}
-body:not(.facts) #persona{margin:16px 0;border:0;border-top:1px solid var(--line);padding:10px 0;font-size:.91rem}
-body:not(.facts) #persona strong{font-size:1rem;letter-spacing:0}
-@media print{.facts .symbol{display:none!important}}
-
-#houses details.symbol{margin:-18px 0 24px;font-size:.9rem}
-#houses details.symbol summary{color:var(--muted)}
-
-#text .tech{font-size:.82rem;border:0;color:var(--muted);max-width:74ch;margin:2px 0 16px}
-#text .tech>summary{color:var(--muted);font-weight:450;font-size:.82rem;width:fit-content}
-.cap{display:block}.cap::first-letter{text-transform:uppercase}
-.portrait,#houses section{margin:0 0 22px;max-width:74ch}
-.portrait h3,#houses h3,#cityReading h3{font-size:1.1rem;line-height:1.35;letter-spacing:-.018em;margin:12px 0 2px}
-.portrait p,#houses section p{margin:9px 0;border:0;padding:0}
-.aspect-note{border-bottom:1px solid var(--line);margin:18px 0;padding-bottom:4px;max-width:74ch}
-#aspectNotes .aspect-note p,#pointNotes .aspect-note p{border:0;padding:0;margin:0 0 4px}
-.citypick{justify-content:stretch;justify-items:start;font-weight:450}
-.citypick b{font-size:1.08rem;font-weight:650}
-.citypick .symbol{color:var(--ink);font-size:.96rem}
-#timeline strong{color:var(--red);font-weight:600}
-body:not(.facts) :is(#character,#sentence,#basis,#whyBtn,#why){display:none!important}
-@media print{.tech:not([open]){display:none}}
+@media(max-width:380px){.dates,.times{gap:7px}.dates{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr)}#birthForm .when-field :is(select,input){padding-left:10px}#birthForm .when-field select{padding-right:22px;background-position:right 8px center}}

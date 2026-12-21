@@ -24,14 +24,14 @@ Enter your birth date, time and place. The app calculates your chart in the brow
 
 | Section | What it tells you |
 |---|---|
-| **Birth wheel** | Planets, houses and aspects. Select a symbol to open its reading. |
-| **Personal readings** | Sun, Moon, Ascendant, planets, twelve houses and aspects, with examples from everyday life. |
-| **Love and work** | How you approach affection, partnership and your job. |
-| **Life periods** | Which subject comes forward at which age. |
-| **Solar return** | Yearly charts for 31 years. |
-| **World map** | Where love, work or home comes forward, and how your chart changes in another city. |
+| **Your character** | Your Sun, Moon and rising sign: who you are and how people see you. |
+| **Love, work, money and study** | What suits you and what you find hard in the four big subjects of life. |
+| **Planets, houses and aspects** | Ten planets, twelve areas of life, and the harmony and conflict within you. |
+| **Periods of your life** | Which subject comes forward at which age. |
+| **Your life year by year** | The main subject, feelings, opportunities and hard work of each of 31 years. |
+| **Your cities** | The cities that suit you best for love, career, study and home. |
 
-The report opens with plain readings. For degrees, open “Calculation details” or switch to “Measurements only”. The interface and every reading are available in Turkish and English.
+Every reading is a paragraph that makes sense on first reading, even if you know nothing about astrology. Degrees and calculations are under “Calculation details” at the end of the report. The interface and every reading are available in Turkish and English.
 
 **Sample chart:** Mustafa Kemal Atatürk, 4 January 1881, 11:33, Thessaloniki. No exact birth record exists, so the date and time are assumed.
 
@@ -65,7 +65,7 @@ Then open <http://127.0.0.1:4217/?lang=en>. Opening the file directly does not w
 |---|---|
 | `src/engine.js`, `src/worker.js` | Astronomical calculation |
 | `src/analysis.js`, `src/guide.js` | Building the report and the wheels |
-| `src/*-readings.js`, `src/points.js`, `src/houses.js`, `src/cusps.js` | Reading texts |
+| `src/*-readings.js`, `src/aspects-*.js`, `src/houses-*.js`, `src/placements.js`, `src/points.js`, `src/sun-moon.js`, `src/life.js`, `src/years.js`, `src/*-text.js` | Reading texts |
 | `tests/` | Tests for calculation, text length and repetition |
 | `data.py` | Script that updates the city index |
 

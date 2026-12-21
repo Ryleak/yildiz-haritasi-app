@@ -4,13 +4,13 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Yıldız Haritası · Kişisel doğum haritan</title>
-<meta name="description" content="Doğum haritası, açılar, yıllık dönüşler ve şehir hatları. Türkçe ve İngilizce açıklamalar. Bilgilerin tarayıcında kalır.">
+<meta name="description" content="Doğum haritanı çıkar; kişiliğini, aşkı, işini, önündeki yılları ve sana iyi gelen şehirleri açık bir dille oku. Bilgilerin tarayıcında kalır.">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:url" content="https://ryleak.github.io/yildiz-haritasi-app/">
 <meta property="og:image" content="https://ryleak.github.io/yildiz-haritasi-app/preview.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Yıldız Haritası ve örnek bir doğum çemberi">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:title" content="Yıldız Haritası"><meta property="og:description" content="Doğduğun anda gökyüzü nasıldı? Konumları ve açıları incele.">
+<meta property="og:title" content="Yıldız Haritası"><meta property="og:description" content="Kişiliğin, aşk, iş, yaş dönemlerin ve sana iyi gelen şehirler. Açık bir dille, kişiye özel.">
 <link rel="icon" href="./star.svg"><link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./wheel.css">
 <script defer src="./vendor/moment.js"></script><script defer src="./vendor/tz.js"></script>
 <script type="module" src="./app.js"></script></head>
@@ -25,10 +25,11 @@
 <main id="entry">
 <div class="intro">
 <h1>Doğum haritanı çıkar</h1>
-<p>Konumları, açıları ve zaman içindeki değişimleri hesapla. Haritanın ana temalarını ve aralarındaki bağlantıları keşfet.</p>
+<p>Doğum bilgilerini gir; kişiliğini, aşkı, işini ve önündeki yılları açık bir dille oku.</p>
 <form id="birthForm" autocomplete="off">
 <label>Adın <small>İsteğe bağlı</small><input id="who" placeholder="Nasıl hitap edelim?" maxlength="45"></label>
-<div class="split"><label>Doğum tarihi<input type="date" id="day" min="1881-01-01" required></label><label>Doğum saati<input type="time" id="time" required></label></div>
+<div class="when-field" role="group" aria-labelledby="dayLabel"><span id="dayLabel">Doğum tarihi</span><div class="dates"><select id="birthDay" aria-label="Gün" required></select><select id="birthMonth" aria-label="Ay" required></select><input id="birthYear" aria-label="Yıl" placeholder="Yıl" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div></div>
+<div class="when-field" role="group" aria-labelledby="timeLabel"><span id="timeLabel">Doğum saati</span><div class="times"><select id="birthHour" aria-label="Saat" required></select><b aria-hidden="true">:</b><select id="birthMinute" aria-label="Dakika" required></select></div></div>
 <div id="homeField"></div>
 <div id="zoneInfo" class="hint"></div>
 <label id="foldRow" hidden>Bu saat iki kez yaşanmış. Birini seç<select id="fold"></select></label>
@@ -37,7 +38,7 @@
 <div hidden id="coords"><div class="split"><label>Enlem<input id="lat" type="number" step="any" min="-69" max="79"></label><label>Boylam<input id="lon" type="number" step="any" min="-180" max="180"></label></div>
 <label>Saat dilimi<select id="zone"></select></label></div>
 <div id="baseField"></div><small>Boş bırakırsan yıllık haritalarda doğum yerini kullanırız.</small>
-<div id="otherField"></div><small>Bu şehir dünya haritasına ve yer değişimi listesine eklenir.</small>
+<div id="otherField"></div><small>Bu şehir, şehirler bölümüne eklenir.</small>
 </details>
 <div id="problem" role="alert"></div>
 <button type="submit" id="submit" class="primary" disabled>Haritamı oluştur <svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
@@ -53,29 +54,21 @@
 <article id="text">
 <h1 id="chartTitle" tabindex="-1"></h1>
 <p id="birthInfo"></p>
-<div id="readingModes"><button id="bookMode" aria-pressed="true">Harita yorumu</button><button id="dataMode" aria-pressed="false">Yalnızca hesaplar</button></div><p id="scope"></p><div id="overview" class="symbol"></div><div id="persona"><strong id="character"></strong><p id="sentence"></p><small id="basis"></small>
-<div><button id="whyBtn" aria-expanded="false">Yöntem</button><button id="copy">Özeti kopyala</button><button id="print">Yazdır</button></div>
-<small id="why" hidden></small><small id="feedback" role="status"></small></div>
-<nav class="skylinks" aria-label="Kısa yollar"><a href="#baglar">Ana temalar</a><a href="#evler">Evler</a><a href="#acilar">Açılar</a><a href="#iliskiler">İlişkiler</a><a href="#gecisler">Yaş dönemleri</a><a href="#yillar">Güneş dönüşü</a><a href="#dunya">Dünya haritası</a></nav>
+<div id="overview"></div>
+<div class="actions"><button id="copy">Özeti kopyala</button><button id="print">Yazdır</button><small id="feedback" role="status"></small></div>
+<div id="bigThree"></div>
+<nav class="skylinks" aria-label="Kısa yollar"><a href="#uclu">Kişiliğin</a><a href="#hayat">Aşk, iş ve para</a><a href="#evler">On iki ev</a><a href="#gecisler">Yaş dönemlerin</a><a href="#yillar">Yıl yıl hayatın</a><a href="#dunya">Şehirlerin</a></nav>
 <div id="natal"></div>
-<p>Göstergeleri çemberden veya listeden seç. AS doğu ufku, DS batı ufku, MC üst meridyen, IC alt meridyendir.</p>
-<p>Çemberdeki kontroller yalnızca o çemberi değiştirir. Rapor, girilen saate ve ana ev sistemine dayanır.</p>
-<h2 id="baglar">Haritanın ana bağlantıları</h2><div id="second"></div><div id="connections"></div>
-<h2 id="uclu">Güneş, Ay ve yükselen</h2><div id="signature"></div>
-<h2 id="oruntu">Yöneticiler ve dağılım</h2><div id="pattern"></div><div id="figureNotes"></div>
-<h2 id="gezegenler">Merkür’den Plüton’a</h2><div id="allplanets"></div>
-<h2 id="evler">On iki ev</h2><div id="houses"></div>
-<h2 id="acilar">Açılar ve yorumları</h2><div id="angles"></div><div id="aspectNotes"></div><div id="pointNotes"></div><div id="shapeNotes"></div>
-<h2 id="dugumler">Düğümler ve özel noktalar</h2><div id="extra"></div>
-<h2 id="iliskiler">İlişki göstergeleri</h2><div id="love"></div>
-<h2 id="kariyer">Meslek, kaynaklar ve öğrenim</h2><div id="work"></div><div id="jobNotes"></div>
-<h2 id="yillar">Güneş dönüşleri</h2><p id="yearIntro"></p><div id="returns"></div><div id="annualNotes"></div>
-<h2 id="gecisler">Yaş dönemleri ve geçişler</h2><strong id="trCount"></strong><p id="period"></p><div id="windows"></div><div id="transits"></div><div id="timeline"></div>
-<h2 id="dunya">Dünya haritası</h2><p id="citiesInfo"></p><div id="themes"></div><div id="atlas"></div><div id="compare"></div>
-<h2 id="yer">Yer değişimi haritası</h2><p>Konum değişirken aynı evrensel an korunur. Ufuk, evler, Vertex ve Şans noktası değişebilir. Saat doğum yerinin saatidir.</p><div id="relocate"></div>
-<h2 id="saat">Saat ve ev sistemi</h2><div id="variation"></div>
-<p>Placidus evleri eşit genişlikte değildir. Tam burç sisteminde yükselen burcun ilk derecesi birinci evi başlatır.</p>
-<h2 id="yontem">Hesap yöntemi</h2><p id="coordinates"></p><div id="references"></div>
+<h2 id="uclu">Kişiliğin</h2><div id="signature"></div>
+<h2 id="hayat">Aşk, iş, para ve eğitim</h2><div id="life"></div>
+<h2 id="gezegenler">Gezegenlerin</h2><div id="allplanets"></div>
+<h2 id="evler">Hayatının on iki alanı</h2><div id="houses" class="folds"></div>
+<h2 id="acilar">İçindeki uyum ve çatışmalar</h2><div id="aspectNotes"></div><div id="shapeNotes"></div>
+<h2 id="dugumler">Özel noktaların</h2><div id="extra" class="folds"></div>
+<h2 id="gecisler">Yaş dönemlerin</h2><p id="period"></p><div id="windows"></div><div id="timeline"></div>
+<h2 id="yillar">Yıl yıl hayatın</h2><p id="yearIntro"></p><div id="returns"></div>
+<h2 id="dunya">Şehirlerin</h2><p id="citiesInfo"></p><div id="themes"></div><div id="atlas"></div>
+<h2 id="yontem">Hesap ve yöntem</h2><details class="tech"><summary>Hesap ayrıntısı</summary><p id="coordinates"></p><div id="calculation"></div><h3>Bütün geçişlerin takvimi</h3><div id="trRows"></div><div id="references"></div></details>
 </article></main></div>
 <footer><span>Sembolik yorumlar bilimsel öngörü değildir.</span><a href="https://github.com/Ryleak/yildiz-haritasi-app" rel="noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></footer>
 <dialog id="help"><form method="dialog"><button>Kapat</button></form><h2>Nasıl çalışır?</h2><div id="about"></div></dialog></body></html>

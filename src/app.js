@@ -1,6 +1,7 @@
 import {en,T,base as route,swap,translate,about,library} from './language.js';
 import {skyGuide} from './guide.js';
 import {localTimes,firstYear} from './engine.js';
+import {day,time,fillClock} from './clock.js';
 const $=id=>document.getElementById(id);
 const json=async key=>{const response=await fetch('./'+key+'.json');if(!response.ok)throw Error(key);return response.json()};
 const fold=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
@@ -34,14 +35,14 @@ function addField(id,title,hint){
   list.replaceChildren();active=0;
   for(const [i,r] of results.entries()){
    const el=document.createElement('div');el.id=id+'Opt'+i;el.setAttribute('role','option');
-   el.textContent=label(r)+' · '+r[2].toFixed(2)+'°, '+r[3].toFixed(2)+'°';
+   el.textContent=label(r);
    el.onmousedown=e=>e.preventDefault();el.onclick=()=>field.select(r);list.append(el);
   }
   if(!results.length)list.textContent=T('Yer bulunamadı. Şehrin yerel adını veya yakın bir merkezi dene.','No match. Try the local name or a nearby city.');
   list.hidden=false;input.setAttribute('aria-expanded','true');highlight();
  }
  input.oninput=()=>{field.site=null;showZone();show()};
- input.onfocus=show;input.onblur=()=>{setTimeout(close,150)};
+ input.onfocus=()=>{show();if(matchMedia('(max-width:760px)').matches)setTimeout(()=>host.scrollIntoView({block:'start',behavior:'smooth'}),250)};input.onblur=()=>{setTimeout(close,150)};
  input.onkeydown=e=>{
   if(e.key==='Escape'){close();return}
   if(list.hidden||!results.length)return;
@@ -60,13 +61,12 @@ function addField(id,title,hint){
 addField('home','Doğum yeri','Şehir veya ilçe ara');
 addField('base','Yıllık haritaların şehri','Doğum yeriyle aynı');
 addField('other','Karşılaştırmak istediğin şehir','İsteğe bağlı');
-const day=$('day'),time=$('time');
 function custom(){return {city:T('Özel konum','Custom location'),lat:Number($('lat').value),lon:Number($('lon').value),zone:$('zone').value}}
 function showZone(){
  const site=$('manual').checked?custom():fields.home.site;
  $('foldRow').hidden=true;
- $('zoneInfo').textContent=site?site.zone+' · '+site.lat+'°, '+site.lon+'°':'';
- if(!site||!day.value||!time.value)return;
+ $('zoneInfo').textContent='';
+ if(!site||!day.valid||!time.value)return;
  const times=localTimes(moment,day.value,time.value,site.zone);
  if(times.length>1){
   const selected=$('fold').value;
@@ -74,9 +74,9 @@ function showZone(){
   if(times.some(t=>String(t)===selected))$('fold').value=selected;
   $('foldRow').hidden=false;
  }
- $('zoneInfo').textContent+=times.length?' · UTC'+times.map(t=>moment.tz(t,site.zone).format('Z')).join(' / '):T(' · Bu saat geçersiz',' · Invalid local time');
+ $('zoneInfo').textContent=times.length?'UTC'+times.map(t=>moment.tz(t,site.zone).format('Z')).join(' / '):T('Bu saat, saat değişimi yüzünden o gün yaşanmadı.','The clocks skipped this time on that day.');
 }
-for(const el of [day,time,$('zone'),$('lat'),$('lon')])el.onchange=showZone;
+for(const el of [...day.fields,...time.fields,$('zone'),$('lat'),$('lon')])el.addEventListener('change',showZone);
 $('manual').onchange=()=>{
  const on=$('manual').checked;$('coords').hidden=!on;$('homeField').hidden=on;
  $('lat').required=$('lon').required=on;
@@ -85,7 +85,6 @@ $('manual').onchange=()=>{
 function message(s){$('problem').textContent=s}
 function busy(v){$('submit').disabled=v;$('submit').firstChild.textContent=v?T('Hesaplanıyor… ','Calculating… '):T('Haritamı oluştur ','Calculate chart ');$('demo').disabled=v}
 function reset(){
- facts=false;
  job?.terminate();job=null;latest=null;$('birthForm').reset();for(const field of Object.values(fields))field.site=null;
  $('manual').onchange();$('advanced').open=false;message('');busy(false);
  for(const l of document.querySelectorAll('.list')){l.replaceChildren();l.hidden=true}
@@ -105,21 +104,13 @@ document.querySelector('.brand').onclick=e=>{e.preventDefault();if(rendered)entr
 $('info').onclick=()=>$('help').showModal();
 $('theme').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('theme').setAttribute('aria-pressed',dark);$('theme').setAttribute('aria-label',dark?T('Açık tema','Light theme'):T('Koyu tema','Dark theme'))};
 document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
-let latest=null,sample=null,facts=false;
+let latest=null,sample=null;
 const template=$('text').innerHTML;
 function controls(){
  $('language').textContent=T('EN','TR');
  $('language').ariaLabel=T('Switch to English','Türkçeye geç');
- $('about').innerHTML=about();
+ $('about').innerHTML=about();fillClock();
  translate($('entry'));translate(document.querySelector('header'));translate(document.querySelector('footer'));translate($('rail'));translate($('help'));
-}
-function mode(value){
- facts=value;
- document.body.classList.toggle('facts',facts);
- $('bookMode').setAttribute('aria-pressed',!facts);
- $('dataMode').setAttribute('aria-pressed',facts);
- for(const el of document.querySelectorAll('#text details.tech'))el.open=facts;
- $('scope').textContent=facts?T('Ölçüler, geometrik ilişkiler ve yöntem karşılaştırmaları gösteriliyor.','Showing measurements, geometry and comparisons between methods.'):T('Sembolik yorumlar bilimsel öngörü değildir.','Symbolic readings are not scientific predictions.');
 }
 controls();
 $('language').onclick=()=>{
@@ -142,9 +133,9 @@ $('language').onclick=()=>{
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 function navigate(){
- const groups={0:T('Haritam','Chart'),8:T('Hayatım','Themes'),10:T('Zaman ve yer','Time and place'),14:T('Hesaplama','Methods')};
- const links=[['harita',T('Doğum haritası','Natal chart')],...[...document.querySelectorAll('article h2')].map(el=>[el.id,el.textContent])];
- $('links').innerHTML=links.map(([id,t],i)=>(groups[i]?'<strong>'+groups[i]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
+ const groups={harita:T('Sen','You'),gecisler:T('Zaman ve yer','Time and place'),yontem:T('Hesaplama','Method')};
+ const links=[['harita',T('Haritan','Your chart')],...[...document.querySelectorAll('article h2[id]')].map(el=>[el.id,el.textContent])];
+ $('links').innerHTML=links.map(([id,t])=>(groups[id]?'<strong>'+groups[id]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
  $('links').onclick=closeMenu;
  function track(){
   if($('output').hidden)return;
@@ -158,15 +149,12 @@ function navigate(){
 function draw(sky,profile){
  $('text').innerHTML=template;translate($('text'));
  $('references').innerHTML=library();
- $('dataMode').onclick=()=>mode(true);$('bookMode').onclick=()=>mode(false);mode(facts);
  $('chartTitle').textContent=profile.who?profile.who+T(' · Doğum haritası',' · Natal chart'):T('Doğum haritan','Natal chart');
- $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+profile.home.city+T(' · Tropikal zodyak',' · Tropical zodiac')+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
+ $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+profile.home.city+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
  const fill=skyGuide({...sky,events:[]},profile);
- if(facts)mode(true);
  $('print').onclick=()=>window.print();
- $('whyBtn').onclick=()=>{$('why').hidden=!$('why').hidden;$('whyBtn').setAttribute('aria-expanded',!$('why').hidden)};
  $('copy').onclick=async()=>{
-  const summary=(facts?$('sentence').textContent:$('overview').querySelector('h3').textContent+' — '+$('overview').querySelector('p').textContent)+' '+location.origin+route();
+  const summary=$('overview').querySelector('h2').textContent+'. '+$('overview').querySelector('p').textContent+' '+location.origin+route();
   try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Özet ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}
   catch{$('feedback').textContent=summary}
  };
@@ -218,9 +206,11 @@ $('birthForm').onsubmit=e=>{
   const home=$('manual').checked?custom():fields.home.read();
   if(!home){$('home').focus();throw Error(T('Doğduğun şehri listeden seç.','Select a birthplace from the list.'))}
   const base=fields.base.read()||home,other=fields.other.read();
+  if(+$('birthYear').value<1881)throw Error(T('1881 ve sonrası için hesap yapılır. Yılı kontrol et.','Charts start from 1881. Check the year.'));
+  if(!day.valid)throw Error(T('Bu tarih takvimde yok. Günü, ayı ve yılı kontrol et.','This date does not exist. Check the day, month and year.'));
   showZone();
   const times=localTimes(moment,day.value,time.value,home.zone);
-  if(!times.length)throw Error(T('Bu yerel saat saat dilimi değişiminde atlanmış olabilir. Doğum kaydındaki tarihi ve saati kontrol et.','The clock skipped this local time. Check the birth record.'));
+  if(!times.length)throw Error(T('Bu saat, saat değişimi yüzünden o gün yaşanmadı. Doğum kaydındaki tarihi ve saati kontrol et.','The clock skipped this local time. Check the birth record.'));
   if(times.length>1&&!$('fold').value)throw Error(T('Bu saat iki kez yaşandığı için UTC farkını da seç.','This time occurred twice. Select the UTC offset.'));
   const ms=times.length>1?Number($('fold').value):times[0];
   if(ms>Date.now())throw Error(T('Doğum anı gelecekte olamaz.','The birth time cannot be in the future.'));
@@ -234,7 +224,6 @@ async function init(){
  [rows,presets,coast]=await Promise.all(['cities','places','coast'].map(json));
  rows=rows.filter(r=>r[2]>=-69&&r[2]<=79&&moment.tz.zone(r[4]));
  for(const r of rows){r.key=fold(r[0]);r.province=fold(r[5])}
- day.max=moment().add(1,'day').format('YYYY-MM-DD');
  $('zone').replaceChildren(...moment.tz.names().map(n=>new Option(n,n,false,n==='Europe/Istanbul')));
  const row=rows.find(r=>r[0]===example.city&&r[1]===example.country),home=rowSite(row),birthYear=Number(example.day.slice(0,4));
  $('demo').onclick=()=>{

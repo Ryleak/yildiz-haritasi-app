@@ -24,14 +24,14 @@ Doğum tarihini, saatini ve yerini gir. Uygulama haritanı tarayıcında hesapla
 
 | Bölüm | Ne anlatır? |
 |---|---|
-| **Doğum çemberi** | Gezegenler, evler ve açılar. Bir sembole dokununca yorumu açılır. |
-| **Kişisel yorumlar** | Güneş, Ay, Yükselen, gezegenler, on iki ev ve açılar. Günlük hayattan örneklerle yazılır. |
-| **İlişki ve meslek** | Sevgiye, ortaklığa ve işe nasıl yaklaştığın. |
-| **Yaş dönemleri** | Hangi yaşta hangi konunun öne çıktığı. |
-| **Güneş dönüşü** | 31 yıl için yıllık haritalar. |
-| **Dünya haritası** | Hangi şehirde aşkın, işin ya da yuvanın öne çıktığı ve haritanın başka bir şehirde nasıl değiştiği. |
+| **Kişiliğin** | Güneş, Ay ve Yükselen burcun; nasıl biri olduğun ve insanların seni nasıl gördüğü. |
+| **Aşk, iş, para ve eğitim** | Hayatın dört büyük konusunda neye yatkın olduğun ve nerede zorlandığın. |
+| **Gezegenler, evler ve açılar** | On gezegen, hayatının on iki alanı, içindeki uyum ve çatışmalar. |
+| **Yaş dönemlerin** | Hangi yaşta hangi konunun öne çıktığı. |
+| **Yıl yıl hayatın** | 31 yılın her biri için ana konu, duygular, fırsat ve emek isteyen yer. |
+| **Şehirlerin** | Aşk, kariyer, eğitim ve yuva için sana en uygun şehirler. |
 
-Rapor düz yorumlarla açılır. Dereceleri görmek istersen “Hesap ayrıntısı” bölümlerini ya da “Yalnızca hesaplar” görünümünü kullan. Arayüz ve bütün yorumlar Türkçe ve İngilizcedir.
+Her yorum, astroloji bilmeyen birinin ilk okuyuşta anlayacağı bir paragraftır. Dereceler ve hesaplar rapor sonundaki “Hesap ayrıntısı” bölümündedir. Arayüz ve bütün yorumlar Türkçe ve İngilizcedir.
 
 **Örnek harita:** Mustafa Kemal Atatürk, 4 Ocak 1881, 11.33, Selanik. Kesin doğum kaydı olmadığı için tarih ve saat varsayımdır.
 
@@ -65,7 +65,7 @@ Ardından <http://127.0.0.1:4217/> adresini aç. Dosyayı doğrudan açmak çal�
 |---|---|
 | `src/engine.js`, `src/worker.js` | Astronomik hesap |
 | `src/analysis.js`, `src/guide.js` | Raporun ve çemberlerin kurulması |
-| `src/*-readings.js`, `src/points.js`, `src/houses.js`, `src/cusps.js` | Yorum metinleri |
+| `src/*-readings.js`, `src/aspects-*.js`, `src/houses-*.js`, `src/placements.js`, `src/points.js`, `src/sun-moon.js`, `src/life.js`, `src/years.js`, `src/*-text.js` | Yorum metinleri |
 | `tests/` | Hesap, metin doluluğu ve tekrar testleri |
 | `data.py` | Şehir dizinini güncelleyen betik |
 
