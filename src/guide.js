@@ -1,13 +1,14 @@
-import {terms} from './evidence.js';
+import {terms,cityOf} from './evidence.js';
 import {themes,cityMatches,cityReading,periodRows,personal,strength,lineLabel} from './periods.js';
 import {annual,readChart} from './analysis.js';
 import {roleReading} from './captions.js';
 import {en} from './language.js';
 const $=id=>document.getElementById(id);
-const english={İstanbul:'Istanbul',İzmir:'Izmir',Selanik:'Thessaloniki',Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'};
+export const english={İstanbul:'Istanbul',İzmir:'Izmir',Selanik:'Thessaloniki',Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'};
 export function skyGuide(sky,profile,preview=false){
  const {natal,rel,solar,places,events}=sky, birth=natal[1];
- const display=city=>en&&Object.hasOwn(english,city)?english[city]:city;
+ const own=[profile.home,profile.base,profile.other].filter(s=>s?.names);
+ const display=city=>{const site=own.find(s=>s.city===city);return site?cityOf(site,en):en&&Object.hasOwn(english,city)?english[city]:city};
  const context=terms(en);
  const {name,zodiac,kinds,t,house,degree,num,areas}=context;
  const icon=['☉','☽','☿','♀','♂','♃','♄','♅','♆','♇','☊','☋','⚷','⚸','⊗','Vx','AS','MC'];
@@ -82,6 +83,7 @@ export function skyGuide(sky,profile,preview=false){
  renderYear();
 
  const ageAt=d=>moment.tz(d,'YYYY-MM-DD HH.mm',profile.base.zone).tz(profile.home.zone).diff(moment.tz(profile.ms,profile.home.zone),'years');
+ if(solar[0].age===18&&solar[0].year>profile.start)$('yearIntro').textContent+=' '+t('Bu yorumlar yetişkin hayatını anlattığı için on sekiz yaşından başlar.','These readings describe adult life, so they begin at the age of eighteen.');
  const waiting=`<p>${t('Yaş dönemlerin hesaplanıyor…','Calculating your periods…')}</p>`;
  $('timeline').innerHTML=waiting;$('trRows').textContent=t('Hesaplanıyor…','Calculating…');
 
@@ -128,12 +130,15 @@ export function skyGuide(sky,profile,preview=false){
  $('skyCity').onchange=()=>{const j=+$('skyCity').value,l=nearest(birth,...places[cities[j]])[0];show({j,i:l.i,k:l.k})};
  first();
 
- return (list,turns)=>{
+ const fill=(list,turns)=>{
   events.splice(0,events.length,...list);
-  $('trRows').innerHTML=list.map(([d,p,k,r])=>`<div class="transit"><b>${date(d)}</b><span>${name[p]} – ${name[k]}${r?' ℞':''}</span><small>${t('Yaş','Age')} ${ageAt(d)}</small></div>`).join('')||t('Bu aralıkta geçiş yok.','No transits in this range.');
+  $('trRows').innerHTML=list.filter(([d])=>+d.slice(0,4)>=profile.start).map(([d,p,k,r])=>`<div class="transit"><b>${date(d)}</b><span>${name[p]} – ${name[k]}${r?' ℞':''}</span><small>${t('Yaş','Age')} ${ageAt(d)}</small></div>`).join('')||t('Bu aralıkta geçiş yok.','No transits in this range.');
   const today=new Date().toISOString().slice(0,10),alive=ageAt(today+' 12.00')<=100;
   const rows=periodRows(list,turns,birth,ageAt,context,{today:alive?today:'',from:profile.start});
   $('windows').innerHTML=rows.windows;
   $('timeline').innerHTML=rows.timeline;
  };
+ // The page restores the same reading after a change of language.
+ fill.city=()=>chosen;fill.show=show;
+ return fill;
 }

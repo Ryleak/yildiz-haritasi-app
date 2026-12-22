@@ -13,6 +13,7 @@ export function structure(b){
  });
  return {paths,groups,main,chains};
 }
+export const cityOf=(site,en)=>site.names?.[+en]??site.city;
 export function terms(en){
  const t=(tr,eng)=>en?eng:tr;
  const names=t('Güneş|Ay|Merkür|Venüs|Mars|Jüpiter|Satürn|Uranüs|Neptün|Plüton|Kuzey Ay düğümü|Güney Ay düğümü|Kiron|Lilith|Şans noktası|Vertex|Yükselen|Tepe noktası|Evlilik evi|Eğitim evi|Yuva evi','Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto|North Node|South Node|Chiron|Lilith|Part of Fortune|Vertex|Ascendant|Midheaven|House of marriage|House of study|House of home').split('|');

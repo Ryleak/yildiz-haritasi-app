@@ -61,11 +61,13 @@ export function grouped(dates,days){
 const month=(s,en)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s.slice(0,10)+'T12:00:00Z'));
 const days=(a,b)=>(Date.parse(b.slice(0,10))-Date.parse(a.slice(0,10)))/864e5;
 // A child is not told about love or a career, nor someone of eighty about a promotion.
-const fits=(p,k,age)=>age>=(p===5&&(k===5||k===19)||k<16&&p!==5?12:18)&&age<=(k===17||k===18?70:90);
+const fits=(p,k,age)=>age>=(k===17&&p!==5?25:p===5&&k===19||k<16&&p!==5?12:18)&&age<=(k>15&&k<20?70:90);
 const near=150; // days before and after the exact dates in which a period is felt
 export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
  const {t,en}=c;
  const phase=g=>!today?1:days(g.at(-1),today)>near?0:days(today,g[0])>near?2:1;
+ // Old enough by the end of the period and not too old at its start.
+ const suits=(p,k,g)=>fits(p,k,Math.max(ageAt(g[0]),Math.min(ageAt(g.at(-1)),25)));
  const chips=groups=>groups.map(g=>{
   const a=ageAt(g[0]),z=ageAt(g.at(-1)),age=a===z?a:a+'–'+z,now=today&&phase(g)===1,gone=today&&!phase(g);
   return `<li${now?' class="now"':''}><strong>${t(age+' yaş','Age '+age)}</strong> ${[...new Set(g.map(d=>month(d,en)))].join(', ')}${now?` <b>${t('Şu an buradasın','You are here now')}</b>`:gone?` <b>${t('Geride kaldı','Behind you')}</b>`:''}</li>`;
@@ -75,9 +77,9 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
  for(const [p,k,ang] of new Map(turning.map(r=>[[r[1],r[2],r[4]].join(),[r[1],r[2],r[4]]])).values()){
   for(const g of grouped(turning.filter(r=>r[1]===p&&r[2]===k&&r[4]===ang).map(r=>r[0]),days)){
    if(from&&+g[0].slice(0,4)>from+30||!today&&+g.at(-1).slice(0,4)<from)continue;
-   if(!fits(p,k,ageAt(g[0])))continue;
+   if(!suits(p,k,g))continue;
    const key=turnKey(p,k,ang,ageAt(g[0]));
-   if(!blocks.has(key))blocks.set(key,{key,groups:[],place:k<13?places[{6:'saturn',7:'uranus',8:'neptun',9:'pluton',12:'kiron',10:'dugum'}[p]][houseAt(birth.x[k]+ang,birth.c)]:''});
+   if(!blocks.has(key))blocks.set(key,{key,groups:[],place:k<13&&!['karsi-1','karsi-3','saturn-3','uranus-2'].includes(key)?places[{6:'saturn',7:'uranus',8:'neptun',9:'pluton',12:'kiron',10:'dugum'}[p]][houseAt(birth.x[k]+ang,birth.c)]:''});
    blocks.get(key).groups.push(g);
   }
  }
@@ -98,14 +100,14 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
  const open=[...recent,...ahead.slice(0,3)].map(b=>{const {title,html}=text(b);return `<section class="period"><h4>${title}</h4>${html}</section>`}).join('');
  const more=(title,v)=>v.length?`<details class="more"><summary>${title}</summary><div class="folds">${v.map(fold).join('')}</div></details>`:'';
  const timeline=`<h3 class="band">${t('Hayatının kırılma noktaları','The turning points of your life')}</h3>`+
-  (open||`<p>${t('Önündeki otuz yılda büyük bir kırılma yok; kurduğun düzen sağlam kalır.','There is no great turning point in the next thirty years, and the order you have built stays firm.')}</p>`)+
+  (open||`<p>${t('Büyük dönüm noktalarını geride bıraktın. Aşağıda hepsini bir arada görürsün.','The great turning points are behind you. Below you see them all together.')}</p>`)+
   more(t('Sonraki kırılmaların','Your later turning points')+` (${ahead.length-3})`,ahead.slice(3))+
   more(t('Geride bıraktığın kırılmalar','The turning points behind you')+` (${past.length})`,past);
  // Open doors
  const told=new Set();
  const door=house=>{const h=birth.h[house<0?3:owner(birth.c[house])];if(told.has(h))return '';told.add(h);return ' '+say(doors[h-1],en)};
  const windows=opening.map(([k,title,house])=>{
-  const groups=grouped(list.filter(([,p,q])=>p===5&&q===k).map(r=>r[0]),days).filter(g=>phase(g)&&fits(5,k,ageAt(g[0])));
+  const groups=grouped(list.filter(([,p,q])=>p===5&&q===k).map(r=>r[0]),days).filter(g=>phase(g)&&(today||+g.at(-1).slice(0,4)>=from)&&suits(5,k,g));
   return groups.length?`<section class="period"><h4>${say(title,en)}</h4><ul class="when">${chips(groups)}</ul><p>${say(ages['5-'+k],en)}${house==null?'':door(house)}</p></section>`:'';
  }).join('');
  return {timeline,windows:windows&&`<h3 class="band">${t('Kapıların açıldığı yaşlar','The ages when doors open')}</h3>`+windows};

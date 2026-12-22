@@ -200,3 +200,10 @@ test('Çocuğa aşk ve kariyer, ileri yaşta olana terfi dönemi yazılmaz',()=>
  assert.deepEqual([...part('Aşk ve arkadaşlık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30,75]);
  assert.deepEqual([...rows.timeline.matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
 });
+test('On sekize basılan yıl süren kırılma görünür, yüz yaşa söz verilmez',()=>{
+ const b=chart(swe,time,home),c=terms(false),age=d=>Math.floor((Date.parse(d.slice(0,10))-Date.parse('2008-09-16'))/864e5/365.2422);
+ const turn=['2026-08-12 10.00','2026-10-11 10.00','2027-05-20 10.00'].map(d=>[d,7,16,false,0]);
+ assert.match(periodRows([],turn,b,age,c,{today:'2026-12-22',from:2026}).timeline,/Şu an buradasın/);
+ const old=periodRows([],[],b,()=>95,c,{today:'2026-12-22',from:2026}).timeline;
+ assert.doesNotMatch(old,/otuz yıl/);
+});

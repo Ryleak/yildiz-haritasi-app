@@ -38,10 +38,12 @@ export function calculate(s,{jd,home,base,locations,birthYear,start}){
  const natal=[-10,0,10].map(m=>chart(s,jd+m/1440,home));
  const b=natal[1];
  b.light=s.pheno_ut(jd,1,4)[1];
- const solar=Array.from({length:31},(_,i)=>{
-  const year=start+i,age=year-birthYear;
+ // Year readings speak of work and love, so they begin at eighteen and stop at a hundred.
+ const first=Math.max(start,birthYear+18);
+ const solar=Array.from({length:Math.max(1,Math.min(31,birthYear+101-first))},(_,i)=>{
+  const year=first+i,age=year-birthYear;
   // One full revolution per tropical year, including New Year and leap day birthdays.
-  const t=age===0?jd:s.solcross_ut(b.x[0],jd+age*365.2422-3,4);
+  const t=s.solcross_ut(b.x[0],jd+age*365.2422-3,4);
   if(Math.abs(diff(s.calc_ut(t,0,4)[0],b.x[0]))>.00002)throw Error('solar crossing');
   const a=chart(s,t,base);
   a.progress=b.x.slice(0,10).map((_,p)=>s.calc_ut(jd+age,p,4)[0]);
@@ -54,7 +56,7 @@ export function calculate(s,{jd,home,base,locations,birthYear,start}){
 }
 // Only report actual crossings, ignore the discontinuity at 180 degrees.
 export function scan(s,b,start){
- const list=[],begin=Math.max(b.t,s.julday(start,1,1,0)),end=s.julday(start+31,1,1,0);
+ const list=[],begin=Math.max(b.t,s.julday(start-2,1,1,0)),end=s.julday(start+31,1,1,0);
  for(const [p,targets] of [[6,[6,16,17]],[5,[5,3,18,17,19,20]],[7,[16,17]],[9,[17]]]){
   const pos=t=>s.calc_ut(t,p,4)[0];
   let t=begin,u=pos(t);
@@ -84,7 +86,7 @@ export function turningPoints(s,b){
   let t=begin,u=pos(t);
   while(t<end){
    // None of these bodies moves faster than 0.25 degrees a day, so a long way off the next look can wait.
-   const far=Math.min(...goals.map(([,k,ang])=>Math.abs(diff(u,b.x[k]+ang)))),to=t+Math.max(6,far*4),w=pos(to);
+   const far=Math.min(...goals.map(([,k,ang])=>Math.abs(diff(u,b.x[k]+ang)))),to=t+Math.max(2,far*4),w=pos(to);
    for(const [,k,ang] of goals){
     const x=wrap(b.x[k]+ang),a=diff(u,x),z=diff(w,x);
     if(Math.abs(a)>90||a*z>0||a===0)continue;
@@ -100,8 +102,8 @@ export function turningPoints(s,b){
  }
  return list.sort((a,b)=>a[0]-b[0]);
 }
-// Calendar of 31 years. A birth more than a century ago shows adult life instead of today.
-export const firstYear=(birthYear,now)=>now-birthYear>100?birthYear+27:Math.max(birthYear,now);
+// The calendar opens with the year of life the reader is in. A birth more than a century ago shows adult life instead.
+export const firstYear=(birthYear,age)=>birthYear+(age>100?27:age);
 export function localTimes(moment,day,hour,zone){
  const db=moment.tz.zone(zone),wall=moment.utc(day+' '+hour,'YYYY-MM-DD HH:mm',true);
  if(!db||!wall.isValid())return [];

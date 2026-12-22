@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import Swiss from 'swisseph-wasm';
 import moment from 'moment-timezone';
-import {firstYear,localTimes,chart,calculate,scan,wrap} from '../src/engine.js';
+import {firstYear,localTimes,chart,calculate,scan,turningPoints,wrap} from '../src/engine.js';
 import {readFileSync} from 'node:fs';
 const s=new Swiss();
 await s.initSwissEph();
@@ -28,7 +28,7 @@ test('Örnek harita, Selanik 1881 yerel ortalama saati ve yetişkinlik yılları
  assert.equal(new Date(ms).toISOString(),'1881-01-04T09:58:08.000Z');
  const ch=chart(s,ms/86400000+2440587.5,{lat:40.64072,lon:22.93493,city:'Selanik'});
  assert.equal(Math.floor(ch.x[0]/30),9);assert.equal(Math.floor(ch.x[1]/30),11);assert.equal(Math.floor(ch.x[16]/30),0);
- assert.equal(firstYear(1881,2026),1908);assert.equal(firstYear(1990,2026),2026);assert.equal(firstYear(1926,2026),2026);
+ assert.equal(firstYear(1881,145),1908);assert.equal(firstYear(1990,35),2025);assert.equal(firstYear(1990,36),2026);assert.equal(firstYear(1925,100),2025);
 });
 test('On iki burç, yüksek enlem ve iki yarımküre',()=>{
  const signs=new Set;
@@ -54,4 +54,24 @@ test('Dizin yerel ve geçerli',()=>{
  const rows=JSON.parse(readFileSync('src/cities.json'));
  assert.ok(rows.length>30000);
  assert.ok(rows.every(([n,,,x])=>n&&!/[<>]/.test(n)&&Math.abs(x)<=180));
+});
+test('Yıl listesi on sekizden başlar, yüz yaşında biter',()=>{
+ const run=(y,start)=>calculate(s,{jd:s.julday(y,6,10,9),home:ist,base:ist,locations:[ist],start,birthYear:y}).solar.map(c=>c.age);
+ const child=run(2020,2026),old=run(1931,2026),adult=run(1990,2025);
+ assert.equal(child[0],18);assert.equal(child.length,31);
+ assert.equal(old[0],95);assert.equal(old.at(-1),100);
+ assert.equal(adult[0],35);assert.equal(adult.length,31);
+});
+test('Yılbaşında devam eden dönemin başı kaybolmaz',()=>{
+ const b=chart(s,s.julday(1990,4,16,18),ist),iso=t=>new Date((t-2440587.5)*864e5).toISOString().slice(0,7);
+ const work=scan(s,b,2026).filter(([,p,k])=>p===5&&k===17).map(r=>iso(r[0]));
+ assert.deepEqual(work.slice(0,3),['2026-10','2027-02','2027-06']);
+ assert.deepEqual(scan(s,b,2027).filter(([,p,k])=>p===5&&k===17).map(r=>iso(r[0])).slice(0,3),work.slice(0,3));
+});
+test('Durağan anda birkaç gün arayla iki kez değen geçiş de bulunur',()=>{
+ let low=[999,0];
+ for(let t=s.julday(2056,11,15,0);t<s.julday(2057,1,20,0);t+=.25){const x=s.calc_ut(t,6,4)[0];if(x<low[0])low=[x,t]}
+ const b=chart(s,s.julday(2007,1,12,3.7),ist);b.x[17]=low[0]+.004;
+ const near=turningPoints(s,b).filter(([t,p,k])=>p===6&&k===17&&Math.abs(t-low[1])<20);
+ assert.equal(near.length,2);
 });

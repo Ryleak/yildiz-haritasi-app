@@ -1,5 +1,6 @@
 import {en,T,base as route,swap,translate,about,library} from './language.js';
-import {skyGuide} from './guide.js';
+import {skyGuide,english} from './guide.js';
+import {cityOf} from './evidence.js';
 import {localTimes,firstYear} from './engine.js';
 import {day,time,fillClock} from './clock.js';
 const $=id=>document.getElementById(id);
@@ -12,7 +13,10 @@ const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&g
 // The exact birth record is unknown. The page states that the date and time are assumed.
 const example={who:'Mustafa Kemal Atatürk',day:'1881-01-04',time:'11:33',city:'Thessaloníki',country:'GR'};
 const localNames={Thessaloníki:'Selanik',London:'Londra',Athens:'Atina',Munich:'Münih',Vienna:'Viyana',Zurich:'Zürih',Warsaw:'Varşova',Barcelona:'Barselona',Singapore:'Singapur',Lisbon:'Lizbon','New York City':'New York','Frankfurt am Main':'Frankfurt',Rome:'Roma',Brussels:'Brüksel',Moscow:'Moskova',Tbilisi:'Tiflis',Baku:'Bakü',Nicosia:'Lefkoşa',Prague:'Prag'};
-const rowSite=r=>({city:esc(!en&&Object.hasOwn(localNames,r[0])&&r[1]!=='US'?localNames[r[0]]:r[0]),lat:r[2],lon:r[3],zone:r[4]});
+const rowSite=r=>{
+ const names=[r[1]!=='US'&&Object.hasOwn(localNames,r[0])?localNames[r[0]]:r[0],Object.hasOwn(english,r[0])?english[r[0]]:r[0]].map(esc);
+ return {city:names[+en],names,lat:r[2],lon:r[3],zone:r[4]};
+};
 let rows=[],presets,coast,job,rendered=false,lastHash='harita';
 const fields={};
 function addField(id,title,hint){
@@ -53,7 +57,7 @@ function addField(id,title,hint){
   if(!field.site&&input.value){
    const key=fold(input.value),found=rows.filter(r=>r.key===(alias[key]||key));
    if(found.length===1)field.select(found[0]);
-   else{if(id!=='home')$('advanced').open=true;input.focus();throw Error(T('Aynı isimli yerleri ayırt etmek için şehir listesinden bir satır seç.','Choose a city from the list to disambiguate the location.'))}
+   else{if(id!=='home')$('advanced').open=true;input.focus();throw Error(!found.length?T('Bu yer bulunamadı. Yakındaki daha büyük bir şehri yaz ve listeden seç.','This place was not found. Type a larger city nearby and choose it from the list.'):T('Aynı isimli yerleri ayırt etmek için şehir listesinden bir satır seç.','Choose a city from the list to disambiguate the location.'))}
   }
   return field.site;
  };
@@ -61,7 +65,7 @@ function addField(id,title,hint){
 addField('home','Doğum yeri','Şehir veya ilçe ara');
 addField('base','Yıllık haritaların şehri','Doğum yeriyle aynı');
 addField('other','Karşılaştırmak istediğin şehir','İsteğe bağlı');
-function custom(){return {city:T('Özel konum','Custom location'),lat:Number($('lat').value),lon:Number($('lon').value),zone:$('zone').value}}
+function custom(){return {city:T('Özel konum','Custom location'),names:['Özel konum','Custom location'],lat:Number($('lat').value),lon:Number($('lon').value),zone:$('zone').value}}
 function showZone(){
  const site=$('manual').checked?custom():fields.home.site;
  $('foldRow').hidden=true;
@@ -82,6 +86,8 @@ $('manual').onchange=()=>{
  $('lat').required=$('lon').required=on;
  $('lat').disabled=$('lon').disabled=!on;showZone();
 };
+// A required field inside a closed panel cannot show its own warning.
+$('submit').addEventListener('click',()=>{if($('manual').checked)$('advanced').open=true});
 function message(s){$('problem').textContent=s}
 function busy(v){$('submit').disabled=v;$('submit').firstChild.textContent=v?T('Hesaplanıyor… ','Calculating… '):T('Haritamı oluştur ','Calculate chart ');$('demo').disabled=v}
 function reset(){
@@ -99,10 +105,12 @@ function entry(){
 function closeMenu(){$('rail').classList.remove('open');$('menu').setAttribute('aria-expanded','false');$('veil').hidden=true}
 $('veil').onclick=closeMenu;
 $('menu').onclick=()=>{if($('rail').classList.contains('open'))return closeMenu();$('rail').classList.add('open');$('veil').hidden=false;$('menu').setAttribute('aria-expanded','true')};
-$('reset').onclick=reset;$('edit').onclick=entry;
+$('rail').onclick=e=>{if(e.target.closest('a'))closeMenu()};
+$('reset').onclick=reset;$('edit').onclick=()=>{history.pushState(null,'',route());entry()};
 document.querySelector('.brand').onclick=e=>{e.preventDefault();if(rendered)entry();else window.scrollTo(0,0)};
 $('info').onclick=()=>$('help').showModal();
-$('theme').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('theme').setAttribute('aria-pressed',dark);$('theme').setAttribute('aria-label',dark?T('Açık tema','Light theme'):T('Koyu tema','Dark theme'))};
+$('theme').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('theme').setAttribute('aria-pressed',dark);themeLabel()};
+const themeLabel=()=>$('theme').setAttribute('aria-label',document.documentElement.classList.contains('dark')?T('Açık tema','Light theme'):T('Koyu tema','Dark theme'));
 document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 let latest=null,sample=null;
 const template=$('text').innerHTML;
@@ -111,6 +119,7 @@ function controls(){
  $('language').ariaLabel=T('Switch to English','Türkçeye geç');
  $('about').innerHTML=about();fillClock();
  translate($('entry'));translate(document.querySelector('header'));translate(document.querySelector('footer'));translate($('rail'));translate($('help'));
+ themeLabel();$('veil').setAttribute('aria-label',T('Menüyü kapat','Close menu'));
 }
 controls();
 $('language').onclick=()=>{
@@ -121,6 +130,7 @@ $('language').onclick=()=>{
  if(sample)$('sampleChart').innerHTML=skyGuide(sample.sky,sample.profile,true);
  if(active&&latest){
   const {sky,profile,list,turns}=latest;
+  const city=latest.fill.city();
   const callback=draw(sky,profile);latest.fill=callback;
   if(list)callback(list,turns);
   [...$('text').querySelectorAll('select')].forEach((el,i)=>{
@@ -128,6 +138,7 @@ $('language').onclick=()=>{
     el.value=state[i];el.dispatchEvent(new Event('change',{bubbles:true}));
    }
   });
+  callback.show(city);
   if(target!=='harita')$(target)?.scrollIntoView();
  }else {busy($('demo').disabled);showZone();message('')}
 };
@@ -136,7 +147,6 @@ function navigate(){
  const groups={harita:T('Sen','You'),gecisler:T('Zaman ve yer','Time and place'),yontem:T('Hesaplama','Method')};
  const links=[['harita',T('Haritan','Your chart')],...[...document.querySelectorAll('article h2[id]')].map(el=>[el.id,el.textContent])];
  $('links').innerHTML=links.map(([id,t])=>(groups[id]?'<strong>'+groups[id]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
- $('links').onclick=closeMenu;
  function track(){
   if($('output').hidden)return;
   const id=links.filter(([id])=>$(id).getBoundingClientRect().top<145).at(-1)?.[0]||'harita';
@@ -146,11 +156,27 @@ function navigate(){
  }
  lastHash='';window.onscroll=track;track();
 }
+function reveal(){
+ document.body.classList.add('report');
+ $('entry').hidden=true;$('output').hidden=false;$('info').hidden=true;
+ for(const key of ['menu','edit','reset'])$(key).hidden=false;
+}
+// Back from the form returns to the section of the report the reader came from.
+window.addEventListener('popstate',()=>{
+ if(!rendered||!$('output').hidden)return;
+ reveal();
+ const el=location.hash&&document.querySelector('#text '+location.hash);
+ if(el)el.scrollIntoView();else window.scrollTo(0,0);
+});
+// Paper has no closed sections to open.
+let unfolded=[];
+window.addEventListener('beforeprint',()=>{unfolded=[...$('text').querySelectorAll('details:not([open]):not(.tech)')];for(const el of unfolded)el.open=true});
+window.addEventListener('afterprint',()=>{for(const el of unfolded)el.open=false;unfolded=[]});
 function draw(sky,profile){
  $('text').innerHTML=template;translate($('text'));
  $('references').innerHTML=library();
  $('chartTitle').textContent=profile.who?profile.who+T(' · Doğum haritası',' · Natal chart'):T('Doğum haritan','Natal chart');
- $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+profile.home.city+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
+ $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+cityOf(profile.home,en)+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
  const fill=skyGuide({...sky,events:[]},profile);
  $('print').onclick=()=>window.print();
  $('copy').onclick=async()=>{
@@ -158,9 +184,7 @@ function draw(sky,profile){
   try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Özet ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}
   catch{$('feedback').textContent=summary}
  };
- rendered=true;document.body.classList.add('report');
- $('entry').hidden=true;$('output').hidden=false;$('info').hidden=true;
- for(const key of ['menu','edit','reset'])$(key).hidden=false;
+ rendered=true;reveal();
  history.replaceState(null,'',route());window.scrollTo(0,0);navigate();$('chartTitle').focus({preventScroll:true});return fill;
 }
 // Round in local time. Old local mean times have offsets with seconds.
@@ -218,14 +242,14 @@ $('birthForm').onsubmit=e=>{
   const birthYear=Number(day.value.slice(0,4));
   const offset=moment.tz(ms,home.zone).format('Z'),utc=moment.utc(ms).format('DD.MM.YYYY HH.mm');
   busy(true);
-  start({ms,home,base,other,birthYear,offset,utc,who:$('who').value.trim(),start:firstYear(birthYear,new Date().getFullYear()),assumed:$('who').value.trim()===example.who&&day.value===example.day&&time.value===example.time});
+  start({ms,home,base,other,birthYear,offset,utc,who:$('who').value.trim(),start:firstYear(birthYear,moment().diff(moment.tz(ms,home.zone),'years')),assumed:$('who').value.trim()===example.who&&day.value===example.day&&time.value===example.time});
  }catch(err){busy(false);message(err.message)}
 };
 async function init(){
  [rows,presets,coast]=await Promise.all(['cities','places','coast'].map(json));
  rows=rows.filter(r=>r[2]>=-69&&r[2]<=79&&moment.tz.zone(r[4]));
  for(const r of rows){r.key=fold(r[0]);r.province=fold(r[5])}
- $('zone').replaceChildren(...moment.tz.names().map(n=>new Option(n,n,false,n==='Europe/Istanbul')));
+ $('zone').replaceChildren(...moment.tz.names().map(n=>{const d=n==='Europe/Istanbul';return new Option(n,n,d,d)}));
  const row=rows.find(r=>r[0]===example.city&&r[1]===example.country),home=rowSite(row),birthYear=Number(example.day.slice(0,4));
  $('demo').onclick=()=>{
   reset();day.value=example.day;time.value=example.time;fields.home.select(row);$('who').value=example.who;$('birthForm').requestSubmit();

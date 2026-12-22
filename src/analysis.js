@@ -6,7 +6,7 @@ import {overview} from './overview.js';
 import {placementNote} from './placements.js';
 import {yearReading} from './years.js';
 import {pointReading,moonPhase,balance,shapeReading} from './points.js';
-import {owner,sign,structure} from './evidence.js';
+import {owner,sign,structure,cityOf} from './evidence.js';
 const $=id=>document.getElementById(id);
 const paragraph=text=>`<p>${text}</p>`;
 const capital=(s,en)=>s[0].toLocaleUpperCase(en?'en':'tr')+s.slice(1);
@@ -56,7 +56,7 @@ export function readChart({natal},profile,c){
  $('aspectNotes').innerHTML=main.slice(0,OPEN_ASPECTS).map(r=>aspectNote(r,c)).join('')+(rest?`<details class="more"><summary>${t(`Diğer ${main.length-OPEN_ASPECTS} açının yorumu`,`Readings of ${main.length-OPEN_ASPECTS} more aspects`)}</summary>${rest}</details>`:'');
  $('shapeNotes').innerHTML=shapes(main,c);
  $('extra').innerHTML=[10,11,12,13,14,15].map((i,n)=>`<details${n?'':' open'}><summary><b>${roleReading(i,en)}</b><small>${name[i]}</small></summary>${placement(b,i,c)}</details>`).join('');
- $('yearIntro').textContent=t('Her doğum gününde yeni bir yıl başlar ve o günün gökyüzü önündeki on iki ayın konusunu gösterir. Bir yıl seç ve o yaşında seni neyin beklediğini oku.','A new year begins on each birthday, and the sky of that day shows the subject of the twelve months ahead. Choose a year and read what awaits you at that age.')+' '+t('Haritanın çıkarıldığı şehir: ','The charts are cast for this city: ')+profile.base.city+'.';
+ $('yearIntro').textContent=t('Her doğum gününde yeni bir yıl başlar ve o günün gökyüzü önündeki on iki ayın konusunu gösterir. Bir yıl seç ve o yaşında seni neyin beklediğini oku.','A new year begins on each birthday, and the sky of that day shows the subject of the twelve months ahead. Choose a year and read what awaits you at that age.')+' '+t('Haritanın çıkarıldığı şehir: ','The charts are cast for this city: ')+cityOf(profile.base,en)+'.';
  $('period').textContent=t('Hayat düz bir çizgide ilerlemez. Bazı yaşlarda işin, ilişkin ve kendine bakışın kökten değişir; bazı yaşlarda ise kapılar kolayca açılır. Burada ikisinin de tarihini görürsün. Her dönem ilk tarihten birkaç ay önce kendini belli eder, son tarihten birkaç ay sonra yerine oturur.','Life does not run in a straight line. At certain ages your work, your relationships and your view of yourself change at the root; at others, doors open easily. Here you see the dates of both. Each period announces itself a few months before the first date and settles a few months after the last.');
  $('citiesInfo').textContent=t('Her şehir senin başka bir yanını ortaya çıkarır. Önce ne aradığını seç, sonra sana en uygun şehirleri incele.','Every city brings out a different side of you. First choose what you are looking for, then explore the cities that suit you best.');
  // Everything numerical lives in one closed section.

@@ -8,8 +8,8 @@
 #bigThree a span{color:var(--muted);font-size:.8rem}
 #bigThree b{font-weight:650;letter-spacing:-.025em;font-size:1.04rem}
 @container (max-width:460px){#bigThree a{padding:4px 2px}#bigThree b{font-size:.8rem}#bigThree span{font-size:.74rem}}
-.sky-mode .skylinks{display:flex;flex-wrap:wrap;gap:5px 17px;margin:6px 0 14px}
-.skylinks a{font-size:.87rem;font-weight:570}
+.sky-mode .skylinks{display:flex;flex-wrap:wrap;gap:0 17px;margin:2px 0 10px}
+.skylinks a{padding:9px 0;font-size:.87rem;font-weight:570}
 .skytools,.skygrid,.values,.angle,.transit{display:grid;align-items:center;gap:12px}
 .skytools{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 8px}
 .sky-mode label{font-size:.8rem;color:var(--muted);font-weight:560;display:grid;gap:4px;min-width:0}
