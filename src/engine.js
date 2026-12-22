@@ -75,6 +75,31 @@ export function scan(s,b,start){
  }
  return list.sort((a,b)=>a[0]-b[0]);
 }
+// Turning points of a whole life: planet, natal point, angle reached. Indexes follow the chart.
+const cycles=[[6,6,0],[6,6,180],[7,7,180],[7,7,0],[8,8,90],[9,9,90],[12,12,0],[10,10,0],[6,16,0],[6,17,0],[7,16,0],[7,17,0],[9,17,0]];
+export function turningPoints(s,b){
+ const list=[],begin=b.t+12*365.2422,end=b.t+91*365.2422;
+ for(const p of new Set(cycles.map(r=>r[0]))){
+  const pos=t=>s.calc_ut(t,planets[p<11?p:p-1],4)[0],goals=cycles.filter(r=>r[0]===p);
+  let t=begin,u=pos(t);
+  while(t<end){
+   // None of these bodies moves faster than 0.25 degrees a day, so a long way off the next look can wait.
+   const far=Math.min(...goals.map(([,k,ang])=>Math.abs(diff(u,b.x[k]+ang)))),to=t+Math.max(6,far*4),w=pos(to);
+   for(const [,k,ang] of goals){
+    const x=wrap(b.x[k]+ang),a=diff(u,x),z=diff(w,x);
+    if(Math.abs(a)>90||a*z>0||a===0)continue;
+    let lo=t,hi=to;
+    for(let i=0;i<22;i++){
+     const m=(lo+hi)/2;
+     if(a*diff(pos(m),x)<=0)hi=m;else lo=m;
+    }
+    list.push([(lo+hi)/2,p,k,z<a,ang]);
+   }
+   t=to;u=w;
+  }
+ }
+ return list.sort((a,b)=>a[0]-b[0]);
+}
 // Calendar of 31 years. A birth more than a century ago shows adult life instead of today.
 export const firstYear=(birthYear,now)=>now-birthYear>100?birthYear+27:Math.max(birthYear,now);
 export function localTimes(moment,day,hour,zone){

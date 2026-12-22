@@ -27,7 +27,7 @@ Doğum tarihini, saatini ve yerini gir. Uygulama haritanı tarayıcında hesapla
 | **Kişiliğin** | Güneş, Ay ve Yükselen burcun; nasıl biri olduğun ve insanların seni nasıl gördüğü. |
 | **Aşk, iş, para ve eğitim** | Hayatın dört büyük konusunda neye yatkın olduğun ve nerede zorlandığın. |
 | **Gezegenler, evler ve açılar** | On gezegen, hayatının on iki alanı, içindeki uyum ve çatışmalar. |
-| **Yaş dönemlerin** | Hangi yaşta hangi konunun öne çıktığı. |
+| **Yaş dönemlerin** | Hayatının kırılma noktaları, şu an nerede olduğun ve kapıların açıldığı yaşlar. |
 | **Yıl yıl hayatın** | 31 yılın her biri için ana konu, duygular, fırsat ve emek isteyen yer. |
 | **Şehirlerin** | Aşk, kariyer, eğitim ve yuva için sana en uygun şehirler. |
 

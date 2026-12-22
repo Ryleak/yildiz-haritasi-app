@@ -83,7 +83,7 @@ export function skyGuide(sky,profile,preview=false){
 
  const ageAt=d=>moment.tz(d,'YYYY-MM-DD HH.mm',profile.base.zone).tz(profile.home.zone).diff(moment.tz(profile.ms,profile.home.zone),'years');
  const waiting=`<p>${t('Yaş dönemlerin hesaplanıyor…','Calculating your periods…')}</p>`;
- $('windows').innerHTML=waiting;$('trRows').textContent=t('Hesaplanıyor…','Calculating…');
+ $('timeline').innerHTML=waiting;$('trRows').textContent=t('Hesaplanıyor…','Calculating…');
 
  // Cities
  const cities=Object.keys(places),axes=['MC','IC','ASC','DSC'];
@@ -128,10 +128,11 @@ export function skyGuide(sky,profile,preview=false){
  $('skyCity').onchange=()=>{const j=+$('skyCity').value,l=nearest(birth,...places[cities[j]])[0];show({j,i:l.i,k:l.k})};
  first();
 
- return list=>{
+ return (list,turns)=>{
   events.splice(0,events.length,...list);
   $('trRows').innerHTML=list.map(([d,p,k,r])=>`<div class="transit"><b>${date(d)}</b><span>${name[p]} – ${name[k]}${r?' ℞':''}</span><small>${t('Yaş','Age')} ${ageAt(d)}</small></div>`).join('')||t('Bu aralıkta geçiş yok.','No transits in this range.');
-  const rows=periodRows(list,birth,ageAt,context);
+  const today=new Date().toISOString().slice(0,10),alive=ageAt(today+' 12.00')<=100;
+  const rows=periodRows(list,turns,birth,ageAt,context,{today:alive?today:'',from:profile.start});
   $('windows').innerHTML=rows.windows;
   $('timeline').innerHTML=rows.timeline;
  };

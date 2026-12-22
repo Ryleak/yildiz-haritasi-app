@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import Swiss from 'swisseph-wasm';
-import {chart} from '../src/engine.js';
+import {chart,turningPoints} from '../src/engine.js';
 import {terms,structure} from '../src/evidence.js';
 import {readChart,annual} from '../src/analysis.js';
 import {theme,aspectReading} from '../src/aspect-readings.js';
@@ -13,6 +13,8 @@ import {yearReading} from '../src/years.js';
 import * as life from '../src/life.js';
 import {lines} from '../src/cities-text.js';
 import {ages,doors} from '../src/ages-text.js';
+import {turns,places} from '../src/turns.js';
+import {periodRows,houseAt} from '../src/periods.js';
 const swe=new Swiss();
 await swe.initSwissEph();
 const time=swe.julday(2000,1,1,10);
@@ -59,7 +61,7 @@ test('120 haritada iki dil, 12 ev ve hesaplanan açıların tamamı',()=>{
  }
 });
 test('Şehir ve yaş yorumları kişiye göre değişir, iki dilde de eksiksizdir',async()=>{
- const {cityReading,personal,periodRows,grouped}=await import('../src/periods.js');
+ const {cityReading,personal,grouped}=await import('../src/periods.js');
  for(const en of [false,true]){
   const c=terms(en),city=new Set(),people=new Set(),ages=new Set();
   for(let i=0;i<10;i++)for(let k=0;k<4;k++)city.add(cityReading(i,k,1,c));
@@ -67,7 +69,7 @@ test('Şehir ve yaş yorumları kişiye göre değişir, iki dilde de eksiksizdi
   const events=[['2031-01-11 10.00',5,19],['2028-11-09 10.00',5,18],['2030-10-30 10.00',5,3],['2029-05-01 10.00',6,6],['2031-12-24 10.00',5,17],['2037-07-01 10.00',5,20],['2042-02-26 10.00',5,3],['2042-04-07 10.00',5,3]];
   for(let n=0;n<40;n++){
    const jd=time+n*97.3,b=chart(swe,jd,home),moved=chart(swe,jd,{city:'B',lat:51.5,lon:-0.1});
-   const text=personal(b,moved,2,c),rows=periodRows(events,b,d=>+d.slice(0,4)-2000,c);
+   const text=personal(b,moved,2,c),rows=periodRows(events,[],b,d=>+d.slice(0,4)-2000,c,{today:'2026-06-01',from:2026});
    people.add(text);ages.add(rows.windows);
    assert.doesNotMatch(text+rows.windows+rows.timeline,/undefined|NaN|\[object|°/);
    assert.equal((rows.windows.match(/<section/g)||[]).length,5);
@@ -122,6 +124,7 @@ function readings(en){
  for(const [name,list] of Object.entries(life))list.forEach((v,i)=>add(name+' '+i,pick(v)));
  lines.forEach((row,i)=>row.forEach((v,k)=>add('şehir '+i+'/'+k,pick(v))));
  for(const [k,v] of Object.entries(ages))add('dönem '+k,pick(v));
+ for(const [k,v] of Object.entries(turns))add('kırılma '+k,pick(v[2]));
  return all;
 }
 const split=x=>x.replace(/<[^>]+>/g,' ').split(/(?<=[.?!][”’"]?)\s+/).filter(Boolean);
@@ -137,7 +140,7 @@ test('Her yorum dolu bir paragraftır, kesin konuşur ve uzun cümle kurmaz',()=
    for(const x of list)if(x.split(/\s+/).length>27)bad.push(name+' uzun: '+x);
    const word=text.match(hedge[+en]);if(word)bad.push(name+' muallak: '+word[0]);
   }
-  for(const v of doors){const x=v.split('|')[+en];if(!x||hedge[+en].test(x))bad.push('kapı '+x)}
+  for(const v of [...doors,...Object.values(places).flat()]){const x=v.split('|')[+en];if(!x||hedge[+en].test(x)||x.split(/\s+/).length>27)bad.push('kapı '+x)}
   assert.deepEqual(bad,[]);
  }
 });
@@ -163,4 +166,37 @@ test('Raporun tamamı kesin konuşur, yıl yorumu dört bölümdür',()=>{
   }
   for(let a=0;a<9;a++)for(let p=a+1;p<10;p++)assert.ok(theme(a,p,en)&&!/undefined/.test(theme(a,p,en)));
  }
+});
+test('Kırılmalar doğru yaşta gelir, sıralıdır ve kişiye göre değişir',()=>{
+ const iso=t=>new Date((t-2440587.5)*864e5).toISOString().slice(0,10)+' 12.00';
+ const range={'6,6,0':[[28,31],[57,61],[86,91]],'6,6,180':[[12,17],[42,47],[71,77]],'7,7,180':[[37,45]],'7,7,0':[[82,86]],'8,8,90':[[38,44]],'9,9,90':[[34,66]],'12,12,0':[[48,52]],'10,10,0':[[17,20],[36,39],[54,57],[73,76]]};
+ for(const en of [false,true]){
+  const seen=new Set(),c=terms(en);
+  for(let n=0;n<16;n++){
+   const jd=swe.julday(1945+n*4,1+n%12,9,10),b=chart(swe,jd,home),age=t=>(t-jd)/365.2422,list=turningPoints(swe,b);
+   for(const [t,p,k,,ang] of list){
+    const r=range[[p,k,ang]];
+    if(r)assert.ok(r.some(([a,z])=>age(t)>=a&&age(t)<=z),[p,k,ang,age(t)].join(' '));
+    assert.ok(houseAt(b.x[k]+ang,b.c)>=0);
+   }
+   for(const key of ['6,6,0','6,6,180','7,7,180','8,8,90','10,10,0','12,12,0'])assert.ok(list.some(([,p,k,,ang])=>[p,k,ang].join()===key),key);
+   const rows=periodRows([],list.map(([t,...a])=>[iso(t),...a]),b,d=>Math.floor(age(Date.parse(d.slice(0,10))/864e5+2440587.5)),c,{today:'2026-12-22',from:2026});
+   assert.doesNotMatch(rows.timeline,/undefined|NaN|\[object|°|\|/);
+   assert.doesNotMatch(rows.timeline,hedge[+en]);
+   for(const [,x] of rows.timeline.matchAll(/class="own">([^<]+)/g))seen.add(x);
+   const open=rows.timeline.split('<details')[0];
+   assert.ok((open.match(/<section/g)||[]).length<=4);
+  }
+  assert.ok(seen.size>40,String(seen.size));
+ }
+});
+test('Çocuğa aşk ve kariyer, ileri yaşta olana terfi dönemi yazılmaz',()=>{
+ const b=chart(swe,time,home),c=terms(false),at=y=>[y+'-05-01 10.00'];
+ const list=[2010,2030,2075,2095].flatMap(y=>[17,18,3,20,19,5].map(k=>[...at(y),5,k]));
+ const rows=periodRows(list,[2010,2030,2080].map(y=>[...at(y),6,17,false,0]),b,d=>+d.slice(0,4)-2000,c,{today:'2010-04-01',from:2010});
+ const part=t=>rows.windows.split('<section').find(x=>x.includes('>'+t+'<'))||'';
+ assert.deepEqual([...part('İş ve kariyer').matchAll(/(\d+) yaş/g)].map(x=>+x[1]),[30]);
+ assert.deepEqual([...part('Evlilik ve ortaklık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
+ assert.deepEqual([...part('Aşk ve arkadaşlık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30,75]);
+ assert.deepEqual([...rows.timeline.matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
 });

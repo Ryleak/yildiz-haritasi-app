@@ -86,6 +86,12 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 .portrait small,.folds small{display:block}
 .portrait p,.period p{margin:8px 0 0}
 .portrait h4+p{margin-top:2px}
+#text .band{font-size:1.28rem;margin:30px 0 14px}
+#text .period h4{font-size:1.1rem;line-height:1.35;letter-spacing:-.015em;margin:0 0 3px}
+#timeline .period{border-left:3px solid var(--red);padding-left:16px}
+.turn{display:block;color:var(--muted);font-size:.86rem}
+#text .own{margin-top:8px;font-weight:600}
+.when .now{background:var(--rose)}.when li b{margin-left:5px;font-weight:650}.when .now b{color:var(--red)}
 .folds details{max-width:74ch;margin:0;border-bottom:1px solid var(--line);padding:4px 0}
 .folds summary{padding:11px 0;color:var(--ink)}.folds summary b{color:var(--red);font-weight:640}
 .folds details p{margin:0 0 14px}.folds h4{display:none}

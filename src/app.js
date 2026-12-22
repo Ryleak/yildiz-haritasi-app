@@ -120,9 +120,9 @@ $('language').onclick=()=>{
  swap();controls();for(const [id,f] of Object.entries(fields))if(f.site&&f.row)$(id).value=label(f.row);history.replaceState(null,'',route());
  if(sample)$('sampleChart').innerHTML=skyGuide(sample.sky,sample.profile,true);
  if(active&&latest){
-  const {sky,profile,list}=latest;
+  const {sky,profile,list,turns}=latest;
   const callback=draw(sky,profile);latest.fill=callback;
-  if(list)callback(list);
+  if(list)callback(list,turns);
   [...$('text').querySelectorAll('select')].forEach((el,i)=>{
    if(state[i]!==undefined&&Array.from(el.options).some(o=>o.value===state[i])){
     el.value=state[i];el.dispatchEvent(new Event('change',{bubbles:true}));
@@ -178,7 +178,7 @@ function start(profile,preview=false){
  w.onmessage=e=>{
   if(w!==job)return;
   try{
-   const {sky,events,failed}=e.data;
+   const {sky,events,turns,failed}=e.data;
    if(failed)return fail();
    if(sky){
     for(const ch of [...sky.natal,...sky.rel])ch.date=toLocal(ch.t,profile.home.zone);
@@ -186,7 +186,8 @@ function start(profile,preview=false){
     if(preview){sample={sky,profile};$('sampleChart').innerHTML=skyGuide(sky,profile,true);w.terminate();busy(false);return}
     sky.coast=coast;sky.events=[];latest={sky,profile};fill=draw(sky,profile);latest.fill=fill;busy(false);
    }else if(events){
-    latest.list=events.map(([t,...a])=>[toLocal(t,profile.base.zone),...a]);latest.fill(latest.list);w.terminate();
+    const local=rows=>rows.map(([t,...a])=>[toLocal(t,profile.base.zone),...a]);
+    latest.list=local(events);latest.turns=local(turns);latest.fill(latest.list,latest.turns);w.terminate();
    }
   }catch(error){console.error(error);fail()}
  };

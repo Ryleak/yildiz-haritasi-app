@@ -27,7 +27,7 @@ Enter your birth date, time and place. The app calculates your chart in the brow
 | **Your character** | Your Sun, Moon and rising sign: who you are and how people see you. |
 | **Love, work, money and study** | What suits you and what you find hard in the four big subjects of life. |
 | **Planets, houses and aspects** | Ten planets, twelve areas of life, and the harmony and conflict within you. |
-| **Periods of your life** | Which subject comes forward at which age. |
+| **Periods of your life** | The turning points of your life, where you are now and the ages when doors open. |
 | **Your life year by year** | The main subject, feelings, opportunities and hard work of each of 31 years. |
 | **Your cities** | The cities that suit you best for love, career, study and home. |
 
