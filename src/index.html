@@ -55,7 +55,7 @@
 <h1 id="chartTitle" tabindex="-1"></h1>
 <p id="birthInfo"></p>
 <div id="overview"></div>
-<div class="actions"><button id="copy">Özeti kopyala</button><button id="print">Yazdır</button><small id="feedback" role="status"></small></div>
+<div class="actions"><button id="shareTop">Kartını paylaş</button><button id="pdf">PDF indir</button><button id="copy">Özeti kopyala</button><small id="feedback" role="status"></small></div>
 <div id="bigThree"></div>
 <nav class="skylinks" aria-label="Kısa yollar"><a href="#uclu">Kişiliğin</a><a href="#hayat">Aşk, iş ve para</a><a href="#evler">On iki ev</a><a href="#gecisler">Yaş dönemlerin</a><a href="#yillar">Yıl yıl hayatın</a><a href="#dunya">Şehirlerin</a></nav>
 <div id="natal"></div>
@@ -71,4 +71,9 @@
 <h2 id="yontem">Hesap ve yöntem</h2><details class="tech"><summary>Hesap ayrıntısı</summary><p id="coordinates"></p><div id="calculation"></div><h3>Bütün geçişlerin takvimi</h3><div id="trRows"></div><div id="references"></div></details>
 </article></main></div>
 <footer><span>Sembolik yorumlar bilimsel öngörü değildir.</span><a href="https://github.com/Ryleak/yildiz-haritasi-app" rel="noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></footer>
-<dialog id="help"><form method="dialog"><button>Kapat</button></form><h2>Nasıl çalışır?</h2><div id="about"></div></dialog></body></html>
+<dialog id="help"><form method="dialog"><button>Kapat</button></form><h2>Nasıl çalışır?</h2><div id="about"></div></dialog>
+<dialog id="share" aria-labelledby="shareTitle"><button id="shareClose" class="round"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><h2 id="shareTitle"></h2>
+<div id="shareCard"><div class="shareFormat"><button id="sharePost" aria-pressed="true"></button><button id="shareStory" aria-pressed="false"></button></div><div class="sharePreview"><img id="sharePicture" alt="" hidden></div><label id="shareNameRow"><input type="checkbox" id="shareName" checked> <span id="shareNameText"></span></label></div>
+<p id="shareStatus" role="status"></p><div class="shareActions"><button id="shareSend" class="primary" hidden></button><button id="shareSave"></button></div>
+<div id="shareLinks"><a id="shareWhatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="shareX" target="_blank" rel="noopener noreferrer">X</a><a id="shareLinkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a><button id="shareCopy"></button></div>
+<p id="shareHint"></p></dialog></body></html>

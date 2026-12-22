@@ -1,6 +1,7 @@
 import {en,T,base as route,swap,translate,about,library} from './language.js';
 import {skyGuide,english} from './guide.js';
 import {cityOf} from './evidence.js';
+import {setupShare} from './share.js';
 import {localTimes,firstYear} from './engine.js';
 import {day,time,fillClock} from './clock.js';
 const $=id=>document.getElementById(id);
@@ -114,6 +115,7 @@ const themeLabel=()=>$('theme').setAttribute('aria-label',document.documentEleme
 document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 let latest=null,sample=null;
 const template=$('text').innerHTML;
+setupShare(()=>latest);
 function controls(){
  $('language').textContent=T('EN','TR');
  $('language').ariaLabel=T('Switch to English','Türkçeye geç');
@@ -178,7 +180,6 @@ function draw(sky,profile){
  $('chartTitle').textContent=profile.who?profile.who+T(' · Doğum haritası',' · Natal chart'):T('Doğum haritan','Natal chart');
  $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+cityOf(profile.home,en)+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
  const fill=skyGuide({...sky,events:[]},profile);
- $('print').onclick=()=>window.print();
  $('copy').onclick=async()=>{
   const summary=$('overview').querySelector('h2').textContent+'. '+$('overview').querySelector('p').textContent+' '+location.origin+route();
   try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Özet ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}

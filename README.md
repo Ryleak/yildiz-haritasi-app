@@ -38,7 +38,7 @@ Her yorum, astroloji bilmeyen birinin ilk okuyuşta anlayacağı bir paragraftı
 ## Gizlilik
 
 - Doğum bilgilerin veritabanına, adres çubuğuna ya da tarayıcı deposuna yazılmaz.
-- Kopyalanan özet adını, doğum yerini ve tarihini içermez. Yazdırdığın rapor bunları içerir.
+- Kopyalanan özet adını, doğum yerini ve tarihini içermez. Paylaşım kartında da bunlar yazmaz; adın yalnız sen istersen görünür. PDF rapor doğum bilgilerini içerir. Kartlar ve PDF tarayıcıda hazırlanır, hiçbir yere gönderilmez.
 - Site GitHub Pages üzerinde durur. GitHub, her sitede olduğu gibi sayfa isteklerini görür.
 
 ## Nasıl hesaplanır?
@@ -65,6 +65,7 @@ Ardından <http://127.0.0.1:4217/> adresini aç. Dosyayı doğrudan açmak çal�
 |---|---|
 | `src/engine.js`, `src/worker.js` | Astronomik hesap |
 | `src/analysis.js`, `src/guide.js` | Raporun ve çemberlerin kurulması |
+| `src/card.js`, `src/pdf.js`, `src/share.js` | Paylaşım kartları ve PDF rapor |
 | `src/*-readings.js`, `src/aspects-*.js`, `src/houses-*.js`, `src/placements.js`, `src/points.js`, `src/sun-moon.js`, `src/life.js`, `src/years.js`, `src/*-text.js` | Yorum metinleri |
 | `tests/` | Hesap, metin doluluğu ve tekrar testleri |
 | `data.py` | Şehir dizinini güncelleyen betik |

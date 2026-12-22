@@ -112,3 +112,18 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 }
 @media(max-width:380px){header{font-size:.76rem}header button{padding:4px}.brand img{display:none}.brand{font-size:.93rem}}
 @media(max-width:380px){.dates,.times{gap:7px}.dates{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr)}#birthForm .when-field :is(select,input){padding-left:10px}#birthForm .when-field select{padding-right:22px;background-position:right 8px center}}
+
+/* Share cards and PDF */
+.share{margin:2px 0 0 -12px;color:var(--muted);font-size:.84rem}.share svg{width:16px;height:16px}.share:hover{color:var(--red)}
+#shareTop{color:var(--red);background:var(--rose);margin-left:12px}
+#share{width:min(430px,94vw);max-height:94svh;padding:20px 22px;overflow:auto}
+#share h2{font-size:1.25rem;letter-spacing:-.02em;line-height:42px}#shareClose{float:right;margin:0 -8px 0 0}
+.shareFormat{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--wash);border-radius:10px;padding:4px;margin:12px 0}
+.shareFormat [aria-pressed=true]{background:var(--paper);color:var(--red);box-shadow:0 1px 4px #0e223226}
+.sharePreview{display:grid;place-items:center;height:min(47svh,430px);background:var(--wash);border-radius:12px;padding:10px}
+.sharePreview img{max-width:100%;max-height:calc(min(47svh,430px) - 20px);border-radius:10px;-webkit-touch-callout:default}
+#shareNameRow{display:flex;align-items:center;gap:8px;min-height:42px;font-size:.9rem;cursor:pointer}#shareName{width:18px;height:18px;accent-color:#bc272d}
+#share #shareStatus{margin:8px 0;font-size:.88rem;min-height:1.5em;overflow-wrap:anywhere}#share #shareHint{margin:10px 0 0;font-size:.8rem;color:var(--muted);line-height:1.5}
+.shareActions{display:grid;gap:8px}.shareActions .primary{order:-1}.shareActions button{min-height:48px;width:100%}.shareActions button:not(.primary){border:1px solid var(--line)}
+#shareLinks{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:6px;font-size:.88rem}#shareLinks a{padding:10px 4px;font-weight:570}#shareLinks button{font-size:.88rem;padding:9px 4px}
+#share:has(#shareCard[hidden]) #shareLinks{display:none}

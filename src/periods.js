@@ -70,7 +70,7 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
  const suits=(p,k,g)=>fits(p,k,Math.max(ageAt(g[0]),Math.min(ageAt(g.at(-1)),25)));
  const chips=groups=>groups.map(g=>{
   const a=ageAt(g[0]),z=ageAt(g.at(-1)),age=a===z?a:a+'–'+z,now=today&&phase(g)===1,gone=today&&!phase(g);
-  return `<li${now?' class="now"':''}><strong>${t(age+' yaş','Age '+age)}</strong> ${[...new Set(g.map(d=>month(d,en)))].join(', ')}${now?` <b>${t('Şu an buradasın','You are here now')}</b>`:gone?` <b>${t('Geride kaldı','Behind you')}</b>`:''}</li>`;
+  return `<li${now?' class="now"':gone?' class="gone"':''}><strong>${t(age+' yaş','Age '+age)}</strong> ${[...new Set(g.map(d=>month(d,en)))].join(', ')}${now?` <b>${t('Şu an buradasın','You are here now')}</b>`:gone?` <b>${t('Geride kaldı','Behind you')}</b>`:''}</li>`;
  }).join('');
  // Turning points
  const blocks=new Map();
@@ -108,7 +108,7 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
  const door=house=>{const h=birth.h[house<0?3:owner(birth.c[house])];if(told.has(h))return '';told.add(h);return ' '+say(doors[h-1],en)};
  const windows=opening.map(([k,title,house])=>{
   const groups=grouped(list.filter(([,p,q])=>p===5&&q===k).map(r=>r[0]),days).filter(g=>phase(g)&&(today||+g.at(-1).slice(0,4)>=from)&&suits(5,k,g));
-  return groups.length?`<section class="period"><h4>${say(title,en)}</h4><ul class="when">${chips(groups)}</ul><p>${say(ages['5-'+k],en)}${house==null?'':door(house)}</p></section>`:'';
+  return groups.length?`<section class="period" data-key="${k}"><h4>${say(title,en)}</h4><ul class="when">${chips(groups)}</ul><p>${say(ages['5-'+k],en)}${house==null?'':door(house)}</p></section>`:'';
  }).join('');
  return {timeline,windows:windows&&`<h3 class="band">${t('Kapıların açıldığı yaşlar','The ages when doors open')}</h3>`+windows};
 }
