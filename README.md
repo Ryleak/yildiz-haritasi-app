@@ -6,7 +6,9 @@
 
 **Doğduğun andaki gökyüzünü hesaplayan ve düz dille anlatan doğum haritası**
 
-[**Uygulamayı aç**](https://ryleak.github.io/yildiz-haritasi-app/) · Türkçe · [English](README.en.md)
+[**Haritanı çıkar →**](https://ryleak.github.io/yildiz-haritasi-app/)
+
+Türkçe · [English](README.en.md)
 
 [![Yayın](https://github.com/Ryleak/yildiz-haritasi-app/actions/workflows/pages.yml/badge.svg)](https://github.com/Ryleak/yildiz-haritasi-app/actions/workflows/pages.yml)
 [![Lisans: AGPL v3+](https://img.shields.io/badge/lisans-AGPL%20v3%2B-bc272d)](LICENSE)
@@ -15,7 +17,11 @@
 
 </div>
 
-Doğum tarihini, saatini ve yerini gir. Uygulama haritanı tarayıcında hesaplar ve astroloji bilmeyenlerin de anlayacağı bir rapor hazırlar. Üyelik gerekmez, doğum bilgilerin hiçbir sunucuya gönderilmez.
+Doğum tarihini, saatini ve yerini gir. Uygulama haritanı tarayıcında hesaplar ve astroloji bilmeyenlerin de ilk okuyuşta anlayacağı bir rapor hazırlar.
+
+- **Ücretsiz ve üyeliksiz.** Siteyi açar, bilgilerini girer ve okursun.
+- **Gizli.** Doğum bilgilerin hiçbir sunucuya gönderilmez.
+- **İki dilli.** Arayüz ve bütün yorumlar Türkçe ve İngilizcedir.
 
 > [!NOTE]
 > Gök cisimlerinin konumları astronomik olarak hesaplanır. Yorumlar ise astroloji geleneğine dayanır ve bilimsel öngörü değildir. Sağlık, para ya da hukuk kararı için kullanma.
@@ -29,26 +35,40 @@ Doğum tarihini, saatini ve yerini gir. Uygulama haritanı tarayıcında hesapla
 | **Gezegenler, evler ve açılar** | On gezegen, hayatının on iki alanı, içindeki uyum ve çatışmalar. |
 | **Yaş dönemlerin** | Hayatının kırılma noktaları, şu an nerede olduğun ve kapıların açıldığı yaşlar. |
 | **Yıl yıl hayatın** | 31 yılın her biri için ana konu, duygular, fırsat ve emek isteyen yer. |
-| **Şehirlerin** | Aşk, kariyer, eğitim ve yuva için sana en uygun şehirler. |
+| **Şehirlerin** | 30 şehir arasından aşk, kariyer, eğitim ve yuva için sana en uygun olanlar. |
 
-Her yorum, astroloji bilmeyen birinin ilk okuyuşta anlayacağı bir paragraftır. Dereceler ve hesaplar rapor sonundaki “Hesap ayrıntısı” bölümündedir. Arayüz ve bütün yorumlar Türkçe ve İngilizcedir.
+Yorumlar dolu paragraflar hâlindedir. Dereceler ve hesaplar rapor sonundaki “Hesap ayrıntısı” bölümündedir.
 
 **Örnek harita:** Mustafa Kemal Atatürk, 4 Ocak 1881, 11.33, Selanik. Kesin doğum kaydı olmadığı için tarih ve saat varsayımdır.
+
+## Paylaşım kartları ve PDF
+
+<div align="center">
+<img src="docs/kartlar.png" width="900" alt="Dört paylaşım kartı: Güneş Koç, aşk ve evlilik, ilk Satürn dönüşü ve Münih">
+</div>
+
+Beğendiğin yorumu tek dokunuşla karta çevirirsin. Kartlar gönderi ve hikâye boyutunda hazırlanır; telefonda doğrudan paylaşılır, bilgisayarda indirilir. Raporun tamamını da PDF olarak indirebilirsin. Yukarıdaki kartlar hayali bir doğum bilgisiyle üretilmiştir.
 
 ## Gizlilik
 
 - Doğum bilgilerin veritabanına, adres çubuğuna ya da tarayıcı deposuna yazılmaz.
-- Kopyalanan özet adını, doğum yerini ve tarihini içermez. Paylaşım kartında da bunlar yazmaz; adın yalnız sen istersen görünür. PDF rapor doğum bilgilerini içerir. Kartlar ve PDF tarayıcıda hazırlanır, hiçbir yere gönderilmez.
+- Kopyalanan özet adını, doğum yerini ve tarihini içermez. Paylaşım kartında doğum tarihin, saatin ve yerin yazmaz. Adını girdiysen kartta görünür, tek dokunuşla kaldırabilirsin. PDF rapor doğum bilgilerini içerir. Kartlar ve PDF tarayıcıda hazırlanır, hiçbir yere gönderilmez.
 - Site GitHub Pages üzerinde durur. GitHub, her sitede olduğu gibi sayfa isteklerini görür.
 
-## Nasıl hesaplanır?
+## Teknik bilgiler
+
+<details>
+<summary><b>Nasıl hesaplanır?</b></summary>
 
 - **Konumlar:** Swiss Ephemeris ile tropikal ve yer merkezli boylamlar.
 - **Evler:** Placidus ve tam burç. Placidus'un tanımsız olduğu enlemlerde Porphyry.
 - **Saat:** Doğum yerinin tarihsel saat dilimi kuralları. Standart saatten önceki tarihlerde dilimin yerel ortalama saati kullanılır. Doğum saatinin etkisini görebilmen için on dakika öncesi ve sonrası da hesaplanır.
 - **Sınırlar:** 1881 ve sonrası, 69° güney ile 79° kuzey enlemleri arası. Eski saat kayıtları belirsiz olabilir. Geçişler günlük taranır, bir günden kısa geri dönüşler kaçabilir.
 
-## Geliştirme
+</details>
+
+<details>
+<summary><b>Geliştirme</b></summary>
 
 Node.js 24 veya üstü gerekir. Yerel sunucu için örnekte Python kullanılıyor, herhangi bir statik sunucu da olur.
 
@@ -71,6 +91,8 @@ Ardından <http://127.0.0.1:4217/> adresini aç. Dosyayı doğrudan açmak çal�
 | `data.py` | Şehir dizinini güncelleyen betik |
 
 Değişiklikler PR ile gelir ve testten geçer. Ana dala birleşen sürüm otomatik yayımlanır.
+
+</details>
 
 ## Veriler ve lisans
 
