@@ -52,17 +52,18 @@ export function collect(root){
  return items.filter(x=>x.kind&&x.text);
 }
 const styles={h2:[46,750,1.2,64,16,'#bc272d'],label:[34,700,1.3,40,6,'#20242a'],h3:[32,700,1.3,34,2,'#20242a'],h4:[27,700,1.35,18,0,'#20242a'],small:[22,500,1.4,0,4,'#5d656e'],when:[24,600,1.5,4,4,'#bc272d'],row:[24,500,1.65,0,0,'#20242a'],p:[26,430,1.56,8,8,'#20242a'],own:[26,700,1.5,2,8,'#20242a']};
-// The wheel takes its colours from the style sheet, so they are written into a copy before it becomes a picture.
+// The wheel on paper. Its colours are fixed here: a dark theme or a browser that recolours pages must not reach the file.
+const ink={fill:'#20242a','font-size':14,'font-weight':550,'text-anchor':'middle','dominant-baseline':'central'};
+const wheelRules=[
+ ['text',ink],['.zband',{fill:'#f5f6f8',stroke:'#d3d8de'}],['.paper',{fill:'#fff',stroke:'#d3d8de'}],['.sign',{'font-size':14.8}],['.house',{fill:'#5d656e','font-size':13}],
+ ['.chosen,.axname',{fill:'#bc272d','font-weight':780}],['.spoke',{stroke:'#d3d8de','stroke-width':1.1}],['.axis',{stroke:'#bc272d','stroke-width':1.6}],['.tick,.leader',{stroke:'#a3adb8','stroke-width':.9}],
+ ['.exact',{fill:'#22344c'}],['.glyph circle',{fill:'#fff',stroke:'#d3d8de'}],['.glyph text',{fill:'#22344c','font-size':22,'font-family':'Segoe UI Symbol, Apple Symbols, DejaVu Sans, sans-serif'}],
+ ['.glyph.selected circle',{fill:'#bc272d',stroke:'#bc272d'}],['.glyph.selected text',{fill:'#fff'}],
+ ['.aspect',{'stroke-width':1.25,opacity:.4}],['.aspect.hard',{stroke:'#bc272d'}],['.aspect.soft',{stroke:'#167b77'}],['.aspect.lit',{opacity:1,'stroke-width':2}]
+];
 async function wheelImage(svg){
- const root=document.documentElement,dark=root.classList.contains('dark'),copy=svg.cloneNode(true);
- root.classList.remove('dark');
- const from=[svg,...svg.querySelectorAll('*')],to=[copy,...copy.querySelectorAll('*')];
- from.forEach((el,i)=>{
-  const s=getComputedStyle(el);
-  for(const k of ['fill','stroke','stroke-width','stroke-dasharray','stroke-opacity','fill-opacity','opacity','font-size','font-weight','text-anchor','dominant-baseline','letter-spacing'])to[i].setAttribute(k,s.getPropertyValue(k));
-  to[i].removeAttribute('class');
- });
- if(dark)root.classList.add('dark');
+ const copy=svg.cloneNode(true);
+ for(const [selector,values] of wheelRules)for(const el of copy.querySelectorAll(selector))for(const [k,v] of Object.entries(values))el.setAttribute(k,v);
  copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width','1000');copy.setAttribute('height','1000');copy.setAttribute('font-family','Segoe UI, Arial, sans-serif');
  const img=new Image();
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(copy));
