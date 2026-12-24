@@ -5,6 +5,7 @@ import {lifeLine} from './lifeline.js';
 import {readChart} from './analysis.js';
 import {roleReading} from './captions.js';
 import {en} from './language.js';
+import {reach} from './find.js';
 const $=id=>document.getElementById(id);
 export const english={İstanbul:'Istanbul',İzmir:'Izmir',Selanik:'Thessaloniki',Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'};
 const soften=el=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{opacity:.25},{opacity:1}],{duration:220,easing:'ease-out'})};
@@ -105,15 +106,9 @@ export function skyGuide(sky,profile,preview=false){
   if(r){$('year').value=r.dataset.year;renderYear();$('yillar').scrollIntoView();$('year').focus({preventScroll:true})}
   visit(e);
  };
- // Opens the turning point a button names and marks it for a moment, so the eye finds it after the jump.
  function visit(e){
   const go=e.target.closest('[data-goto]'),el=go&&document.querySelector(`[data-turn="${go.dataset.goto}"]`);
-  if(!el)return;
-  for(let box=el;box;box=box.parentElement)if(box.tagName==='DETAILS')box.open=true;
-  el.scrollIntoView({block:'start'});
-  for(const old of document.querySelectorAll('.found'))old.classList.remove('found');
-  void el.offsetWidth;el.classList.add('found');
-  const goal=el.tagName==='DETAILS'?el.firstElementChild:el;if(goal===el)el.tabIndex=-1;goal.focus({preventScroll:true});
+  if(el)reach(el);
  }
  $('lifeline').onclick=visit;
 

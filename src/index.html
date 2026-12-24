@@ -18,7 +18,7 @@
 <header id="baslangic">
 <button id="menu" class="round" hidden aria-label="Bölümler" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 <a class="brand" href="#baslangic"><img src="./star.svg" width="35" height="35" alt="">Yıldız Haritası</a><span id="here" aria-hidden="true"></span>
-<div class="spacer"></div><button id="language" type="button">EN</button>
+<div class="spacer"></div><button id="find" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Ara</button><button id="language" type="button">EN</button>
 <button id="info">Nasıl çalışır?</button>
 <button class="round" id="theme" aria-label="Koyu tema" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.4a9 9 0 1 0 10.5 10.6Z"/></svg></button>
 </header>
@@ -54,11 +54,11 @@
 <article id="text">
 <h1 id="chartTitle" tabindex="-1"></h1>
 <p id="birthInfo"></p>
-<div id="overview"></div>
-<div class="actions"><button id="shareTop">Kartını paylaş</button><button id="pdf">PDF indir</button><button id="copy">Özeti kopyala</button><small id="feedback" role="status"></small></div>
 <div id="bigThree"></div>
 <nav class="skylinks" aria-label="Kısa yollar"><a href="#uclu">Kişiliğin</a><a href="#hayat">Aşk, iş ve para</a><a href="#evler">On iki ev</a><a href="#gecisler">Yaş dönemlerin</a><a href="#yillar">Yıl yıl hayatın</a><a href="#dunya">Şehirlerin</a></nav>
-<div id="natal"></div>
+<div id="overview"></div>
+<div class="actions"><button id="shareTop">Kartını paylaş</button><button id="pdf">PDF indir</button><button id="copy">Özeti kopyala</button><small id="feedback" role="status"></small></div>
+<details id="drawing"><summary>Haritanın çizimini gör</summary><div id="natal"></div></details>
 <h2 id="uclu">Kişiliğin</h2><div id="signature"></div>
 <h2 id="hayat">Aşk, iş, para ve eğitim</h2><div id="life"></div>
 <h2 id="gezegenler">Gezegenlerin</h2><div id="allplanets"></div>
@@ -69,9 +69,10 @@
 <h2 id="yillar">Yıl yıl hayatın</h2><p id="yearIntro"></p><div id="returns"></div>
 <h2 id="dunya">Şehirlerin</h2><p id="citiesInfo"></p><div id="themes"></div><div id="atlas"></div>
 <h2 id="yontem">Hesap ve yöntem</h2><details class="tech"><summary>Hesap ayrıntısı</summary><p id="coordinates"></p><div id="calculation"></div><h3>Bütün geçişlerin takvimi</h3><div id="trRows"></div><div id="references"></div></details>
-</article></main></div>
+</article></main><button id="up" type="button" class="round" aria-label="Başa dön"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button></div>
 <footer><span>Sembolik yorumlar bilimsel öngörü değildir.</span><a href="https://github.com/Ryleak/yildiz-haritasi-app" rel="noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></footer>
 <dialog id="help"><form method="dialog"><button>Kapat</button></form><h2>Nasıl çalışır?</h2><div id="about"></div></dialog>
+<dialog id="finder" aria-label="Raporda ara"><div class="findbar"><input id="findText" type="search" enterkeyhint="search" autocomplete="off" aria-label="Raporda ara"><button id="findClose" type="button">Kapat</button></div><p id="findNote" role="status"></p><div id="findList"></div></dialog>
 <dialog id="share" aria-labelledby="shareTitle"><button id="shareClose" class="round"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><h2 id="shareTitle"></h2>
 <div id="shareCard"><div class="shareFormat"><button id="sharePost" aria-pressed="true"></button><button id="shareStory" aria-pressed="false"></button></div><div class="sharePreview"><img id="sharePicture" alt="" hidden></div><label id="shareNameRow"><input type="checkbox" id="shareName" checked> <span id="shareNameText"></span></label></div>
 <p id="shareStatus" role="status"></p><div class="shareActions"><button id="shareSend" class="primary" hidden></button><button id="shareSave"></button></div>

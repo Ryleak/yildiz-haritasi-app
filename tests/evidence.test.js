@@ -81,7 +81,7 @@ test('Şehir ve yaş yorumları kişiye göre değişir, iki dilde de eksiksizdi
    const text=personal(b,moved,2,c),rows=periodRows(events,{},b,d=>+d.slice(0,4)-2000,c,{today:'2026-06-01',from:2026});
    people.add(text);ages.add(rows.windows);
    assert.doesNotMatch(text+rows.windows+rows.timeline,/undefined|NaN|\[object|°/);
-   assert.equal((rows.windows.match(/<section/g)||[]).length,5);
+   assert.equal((rows.windows.match(/data-key=/g)||[]).length,5);
   }
   assert.ok(people.size>10&&ages.size>10);
  }
@@ -294,8 +294,8 @@ test('Çocuğa aşk ve kariyer, ileri yaşta olana terfi dönemi yazılmaz',()=>
  const b=chart(swe,time,home),c=terms(false),at=y=>[y+'-05-01 10.00'];
  const list=[2010,2030,2075,2095].flatMap(y=>[17,18,3,20,19,5].map(k=>[...at(y),5,k]));
  const rows=periodRows(list,{},b,d=>+d.slice(0,4)-2000,c,{today:'2010-04-01',from:2010});
- const part=t=>rows.windows.split('<section').find(x=>x.includes('>'+t+'<'))||'';
- assert.deepEqual([...part('İş ve kariyer').matchAll(/(\d+) yaş/g)].map(x=>+x[1]),[30]);
+ const part=t=>rows.windows.split('data-key=').find(x=>x.includes(t+'</'))||'';
+ assert.deepEqual([...part('İş ve kariyer').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
  assert.deepEqual([...part('Evlilik ve ortaklık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
  assert.deepEqual([...part('Aşk ve arkadaşlık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30,75]);
 });

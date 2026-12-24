@@ -2,6 +2,7 @@ import {en,T,base as route,swap,translate,about,library} from './language.js';
 import {skyGuide,english} from './guide.js';
 import {cityOf} from './evidence.js';
 import {setupShare} from './share.js';
+import {setupFinder,unfold} from './find.js';
 import {localTimes,firstYear} from './engine.js';
 import {day,time,fillClock} from './clock.js';
 const $=id=>document.getElementById(id);
@@ -100,7 +101,7 @@ function reset(){
 function entry(){
  document.body.classList.remove('report');closeMenu();
  $('entry').hidden=false;$('output').hidden=true;
- $('menu').hidden=true;$('here').textContent='';
+ $('menu').hidden=$('find').hidden=true;$('here').textContent='';
  $('info').hidden=false;history.replaceState(null,'',route());window.scrollTo(0,0);
 }
 // The drawer follows the finger and goes where the movement was heading. Its open and closed states live in the style sheet.
@@ -136,18 +137,21 @@ $('menu').onclick=()=>setMenu(!$('rail').classList.contains('open'));
 $('rail').onclick=e=>{if(e.target.closest('a'))closeMenu()};
 $('reset').onclick=reset;$('edit').onclick=()=>{history.pushState(null,'',route());entry()};
 document.querySelector('.brand').onclick=e=>{e.preventDefault();if(rendered)entry();else window.scrollTo(0,0)};
+$('up').onclick=()=>{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('chartTitle').focus({preventScroll:true})};
+// A link may point into a closed list. It opens before the browser goes there.
+$('text').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),el=a&&document.getElementById(a.hash.slice(1));if(el)unfold(el)});
 $('info').onclick=()=>$('help').showModal();
 $('theme').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('theme').setAttribute('aria-pressed',dark);themeLabel()};
 const themeLabel=()=>$('theme').setAttribute('aria-label',document.documentElement.classList.contains('dark')?T('Açık tema','Light theme'):T('Koyu tema','Dark theme'));
 document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 let latest=null,sample=null;
 const template=$('text').innerHTML;
-setupShare(()=>latest);
+setupShare(()=>latest);setupFinder();
 function controls(){
  $('language').textContent=T('EN','TR');
  $('language').ariaLabel=T('Switch to English','Türkçeye geç');
  $('about').innerHTML=about();fillClock();
- translate($('entry'));translate(document.querySelector('header'));translate(document.querySelector('footer'));translate($('rail'));translate($('help'));
+ translate($('entry'));translate(document.querySelector('header'));translate(document.querySelector('footer'));translate($('rail'));$('up').setAttribute('aria-label',T('Başa dön','Back to top'));translate($('help'));translate($('finder'));
  themeLabel();$('veil').setAttribute('aria-label',T('Menüyü kapat','Close menu'));
 }
 controls();
@@ -177,6 +181,7 @@ function navigate(){
  const links=[['harita',T('Haritan','Your chart')],...[...document.querySelectorAll('article h2[id]')].map(el=>[el.id,el.textContent])];
  $('links').innerHTML=links.map(([id,t])=>(groups[id]?'<strong>'+groups[id]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
  function track(){
+  $('up').classList.toggle('on',scrollY>innerHeight);
   if($('output').hidden)return;
   const id=links.filter(([id])=>$(id).getBoundingClientRect().top<145).at(-1)?.[0]||'harita';
   if(id===lastHash)return;
@@ -188,7 +193,7 @@ function navigate(){
 function reveal(){
  document.body.classList.add('report');
  $('entry').hidden=true;$('output').hidden=false;$('info').hidden=true;
- $('menu').hidden=false;
+ $('menu').hidden=$('find').hidden=false;
 }
 // Back from the form returns to the section of the report the reader came from.
 window.addEventListener('popstate',()=>{
@@ -204,7 +209,7 @@ window.addEventListener('afterprint',()=>{for(const el of unfolded)el.open=false
 function draw(sky,profile){
  $('text').innerHTML=template;translate($('text'));
  $('references').innerHTML=library();
- $('chartTitle').textContent=profile.who?profile.who+T(' · Doğum haritası',' · Natal chart'):T('Doğum haritan','Natal chart');
+ $('chartTitle').textContent=profile.who||T('Doğum haritan','Natal chart');
  $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+cityOf(profile.home,en)+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
  const fill=skyGuide({...sky,events:[]},profile);
  $('copy').onclick=async()=>{

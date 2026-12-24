@@ -103,3 +103,4 @@ Uygulama kodu [GNU AGPL sürüm 3 veya üstü](LICENSE) ile lisanslıdır. Üç�
 - [Natural Earth](https://www.naturalearthdata.com/): kıyı çizgileri, kamu malı
 - [Moment Timezone](https://momentjs.com/timezone/) ve [IANA](https://www.iana.org/time-zones): saat dilimi kuralları
 - [Inter](https://rsms.me/inter/): yazı tipi
+- [Philosopher](https://github.com/alexeiva/philosopher): başlık yazı tipi

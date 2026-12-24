@@ -1,4 +1,5 @@
 @font-face{font-family:Rota;font-weight:100 900;font-display:swap;src:url('./vendor/latin-ext.woff2')}@font-face{font-family:Rota;font-weight:100 900;font-display:swap;src:url('./vendor/latin.woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
+@font-face{font-family:Baslik;font-weight:700;font-display:swap;src:url('./vendor/title-latin-ext.woff2')}@font-face{font-family:Baslik;font-weight:700;font-display:swap;src:url('./vendor/title-latin.woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
 :root{--ink:#20242a;--muted:#5d656e;--paper:#fff;--wash:#f5f6f8;--line:#e2e5e9;--red:#bc272d;--rose:#fff0ee;--good:#116957;--nav:#191e26;--glass:#ffffffc7;--navglass:#191e26e0;--bar:4rem;--ease:cubic-bezier(.32,.72,0,1);color-scheme:light;font:16px Rota,Segoe UI,sans-serif;color:var(--ink);background:var(--paper);scroll-padding-top:calc(var(--bar) + 1.25rem);scrollbar-color:#838b93 transparent;font-variant-numeric:tabular-nums}
 :root.dark{--ink:#eff1f4;--muted:#b1b9c2;--paper:#171b22;--wash:#212731;--line:#383f49;--red:#ff8b88;--rose:#432427;--good:#89dfc9;--nav:#101319;--glass:#171b22c7;--navglass:#101319e0;color-scheme:dark}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}a{color:var(--red);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
@@ -62,7 +63,7 @@ dialog p,article p{margin:15px 0;max-width:76ch}
  :root{--bar:3.5rem}header{padding:0 4%;gap:2px;font-size:.81rem}.brand,.report .brand{font-size:1.06rem;gap:7px}.brand img{width:29px;height:29px}header button{padding:6px 10px}
  .report .brand{display:none}.report #here{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem;font-weight:650;letter-spacing:-.015em}.report header{padding-inline:2%}#text h1{font-size:1.7rem}#harita{padding-top:24px}
  footer{gap:14px}footer span{width:100%}
- #text{font-size:.96rem}
+ #text{font-size:1.03rem;line-height:1.62}.sky-mode #text>h2{margin-top:3rem}.portrait,.period{margin-bottom:20px}
 }
 @media print{
  header,footer,#rail,#veil,button,.skytools,.list,.skylinks,.tech:not([open]){display:none!important}
@@ -143,16 +144,30 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 #shareLinks{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:6px;font-size:.88rem}#shareLinks a{padding:10px 4px;font-weight:570}#shareLinks button{font-size:.88rem;padding:9px 4px}
 #share:has(#shareCard[hidden]) #shareLinks{display:none}
 
+/* Search */
+#finder{width:min(560px,94vw);margin:9svh auto auto;padding:16px;max-height:82svh;overflow:hidden}#finder[open]{display:flex;flex-direction:column}
+.findbar{display:flex;gap:6px}#findText{flex:1;min-width:0;height:50px;padding:0 14px;font-size:1.05rem;border:1px solid color-mix(in srgb,var(--line),var(--muted) 22%);border-radius:10px;background:var(--paper)}#findText::placeholder{color:var(--muted)}#findClose{color:var(--red)}
+#finder #findNote{margin:10px 4px 4px;font-size:.88rem;color:var(--muted)}
+#findList{overflow:auto;overscroll-behavior:contain}#findList button{display:block;width:100%;text-align:left;padding:12px 6px;border-radius:0;border-top:1px solid var(--line);line-height:1.45;font-weight:450}
+#findList b{display:block;font-weight:650}#findList span{display:block;font-size:.9rem;color:var(--muted)}#findList button:active{transform:none}
+@media(max-width:560px){#finder{margin-top:10px;max-height:calc(100dvh - 20px)}}
+
 /* Where floating chrome meets the text, the text fades out. No hard line. */
 header::after{content:"";position:absolute;inset:100% 0 auto;height:14px;background:linear-gradient(var(--glass),transparent);pointer-events:none}
 @media(min-width:961px){.report header::after{left:242px}}
 details::details-content{opacity:0;transition:opacity .22s ease,content-visibility .22s allow-discrete}details[open]::details-content{opacity:1}
 .found{animation:found 1.8s ease-out}@keyframes found{0%,35%{background-color:var(--rose)}}
-[data-turn]:focus{outline:none}
+[data-turn]:focus,#text [tabindex="-1"]:focus{outline:none}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rows button:active,.miniangles button:active,.breaks button:active{transform:scale(.985)}
 
-@media(min-width:961px){.sky-mode .skylinks{display:none}}
+/* The report has its own title face. The entry screen keeps the plain one. */
+#text :is(h1,h2,h3),#bigThree b{font-family:Baslik,Rota,serif;font-weight:700;letter-spacing:0}
+#text h1{font-size:clamp(2.4rem,6vw,3.3rem);line-height:1.08}#text h2{font-size:clamp(1.75rem,1.4rem + 1.4vw,2.2rem)}#text #overview h2{font-size:clamp(1.6rem,3vw,2rem)}#text h3{font-size:1.28rem}#text .band{letter-spacing:0;font-size:1.4rem}#text .tech h3{font-family:inherit}
+#drawing{border-top:1px solid var(--line)}
+/* The way back to the six buttons */
+#up{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;width:50px;min-height:50px;border-radius:50%;background:var(--red);color:var(--paper);box-shadow:0 6px 20px #0e223240;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .22s var(--ease),visibility 0s .2s}
+#up.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .22s var(--ease)}#up.on:active{transform:scale(.94)}@media print{#up{display:none}}
 
 /* A life on one line */
 .lifeline{background:var(--wash);border-radius:18px;padding:16px 0 12px;margin:22px 0 8px}.lifeline p{margin:0 20px;font-size:.84rem;color:var(--muted);line-height:1.5}

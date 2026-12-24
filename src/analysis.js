@@ -9,7 +9,7 @@ import {owner,sign,structure,cityOf} from './evidence.js';
 const $=id=>document.getElementById(id);
 const paragraph=text=>`<p>${text}</p>`;
 const capital=(s,en)=>s[0].toLocaleUpperCase(en?'en':'tr')+s.slice(1);
-export const OPEN_ASPECTS=6;
+export const OPEN_ASPECTS=3;
 // One planet or point: its sign first, then the part of life where it stands.
 export function placement(b,p,c){
  const {en,areas}=c,h=b.h[p],s=sign(b.x[p]);
@@ -43,11 +43,13 @@ export function readChart({natal},profile,c){
   `<section class="portrait"><h3>${phase.name}</h3><small>${t('Doğduğun gün Ay nasıldı?','What was the Moon like on the day you were born?')}</small>${paragraph(phase.text)}</section>`+
   `<section class="portrait"><h3>${t('Yaradılışın','Your temperament')}</h3><small>${t('Ateş, toprak, hava ve su sende nasıl dağılıyor?','How are fire, earth, air and water shared out in you?')}</small>${balance(b.x.slice(0,10),en).map(paragraph).join('')}</section>`;
  $('life').innerHTML=topics(b,paths,c).map(({id,title,text})=>`<section class="portrait" id="${id}"><h3>${title}</h3>${text.map(paragraph).join('')}</section>`).join('');
- $('allplanets').innerHTML=[2,3,4,5,6,7,8,9].map(portrait).join('');
+ // Mercury, Venus and Mars are read by everyone. The slower planets wait as a list of names.
+ $('allplanets').innerHTML=[2,3,4].map(portrait).join('')+`<div class="folds">${[5,6,7,8,9].map(i=>`<details id="p${i}"><summary><b>${heading(i)}</b><small>${roleReading(i,en)}</small></summary>${placement(b,i,c)}</details>`).join('')}</div>`;
  $('houses').innerHTML=groups.map((g,i)=>`<details${i?'':' open'}><summary><b>${capital(areas[i],en)}</b><small>${house(i+1)}</small></summary>${paragraph(houseReading(i,sign(b.c[i]),en))}${g.length?`<p class="inside">${t('Bu evdeki gezegenlerin','Your planets in this house')} · ${g.map(p=>`<a href="#p${p}">${name[p]}</a>`).join(', ')}</p>`:''}</details>`).join('');
  const rest=main.slice(OPEN_ASPECTS).map(r=>aspectNote(r,c)).join('');
  $('aspectNotes').innerHTML=main.slice(0,OPEN_ASPECTS).map(r=>aspectNote(r,c)).join('')+(rest?`<details class="more"><summary>${t(`Diğer ${main.length-OPEN_ASPECTS} açının yorumu`,`Readings of ${main.length-OPEN_ASPECTS} more aspects`)}</summary>${rest}</details>`:'');
- $('shapeNotes').innerHTML=shapes(main,c);
+ const drawn=shapes(main,c);
+ $('shapeNotes').innerHTML=drawn&&`<details class="more"><summary>${t('Haritandaki şekiller','Shapes in your chart')}</summary>${drawn}</details>`;
  $('extra').innerHTML=[10,11,12,13,14,15].map((i,n)=>`<details${n?'':' open'}><summary><b>${roleReading(i,en)}</b><small>${name[i]}</small></summary>${placement(b,i,c)}</details>`).join('');
  $('yearIntro').textContent=t('Yılın 1 Ocak’ta değil, doğum gününde başlar. Bir yıl seç: Önündeki yıllarda seni neyin beklediğini, yaşadığın yıllarda ise neyin iz bıraktığını okursun. Kırılma yılları listede işaretlidir.','Your year begins on your birthday, not on 1 January. Choose a year: for the years ahead you read what awaits you, and for the years you have lived, what left its mark. Years with a turning point are marked in the list.')+' '+t('Haritanın çıkarıldığı şehir: ','The charts are cast for this city: ')+cityOf(profile.base,en)+'.';
  $('period').textContent=t('Bazı yaşlarda işin, ilişkin ve kendine bakışın kökten değişir. Bu yaşların bir kısmı yalnız senin doğum saatinden çıkar, bir kısmını ise herkes yaşar. Burada ikisini ayrı ayrı görürsün. Her dönem ilk tarihten birkaç ay önce kendini belli eder, son tarihten birkaç ay sonra yerine oturur.','At certain ages your work, your relationships and your view of yourself change at the root. Some of these ages come from your own birth time alone, and others belong to everyone. Here you see the two apart. Each period announces itself a few months before the first date and settles a few months after the last.');

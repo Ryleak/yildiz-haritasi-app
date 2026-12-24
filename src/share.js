@@ -7,7 +7,7 @@ const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 const site=()=>location.host+location.pathname.replace(/\/(index\.html)?$/,'');
 const link=()=>location.origin+location.pathname+(en?'?lang=en':'');
 const brand=()=>T('Yıldız Haritası','Natal Chart');
-const blocks='#overview,.portrait,.period,#cityReading,#houses>details,#extra>details,#timeline .folds>details';
+const blocks='#overview,.portrait,.period,#cityReading,#houses>details,#extra>details,#timeline .folds>details,#allplanets .folds>details,#windows .folds>details';
 const subjects={love:['heart','love','love'],work:['peak','earth','brave'],money:['gem','gold','wow'],study:['plane','air','happy']};
 const doors={18:['heart','love','love'],17:['peak','earth','brave'],3:['heart','love','wink'],20:['home','gold','happy'],19:['plane','air','happy'],5:['sprout','earth','happy']};
 const planetMoods={0:'happy',1:'sleepy',2:'wink',3:'love',4:'brave',5:'wow',6:'brave',7:'wink',8:'sleepy',9:'wow',16:'smile'};
@@ -16,6 +16,7 @@ export function describe(el,birth){
  const summary=el.querySelector(':scope>summary'),small=clean((summary||el).querySelector('small')?.textContent);
  let title=clean((summary?.querySelector('b')||el.querySelector('h2,h3,h4'))?.textContent),kicker=small,figure='star',tone='night',mood='smile';
  const text=excerpt(clean(el.querySelector('p:not(.inside)')?.textContent)),look=i=>({figure,tone}=zodiacLook(sign(birth.x[i])));
+ if(summary&&el.dataset.turn)title=clean(summary.textContent).replace(/^.*? · /,'');
  const planet=/^p(\d+)$/.exec(el.id);
  if(el.id==='overview'){look(0);mood='happy';kicker=T('Haritam benim için ne diyor?','What does my chart say about me?')}
  else if(planet){look(+planet[1]);mood=planetMoods[planet[1]]||'smile'}
@@ -23,7 +24,6 @@ export function describe(el,birth){
  else if(el.dataset.pair){figure='link';tone='water';mood='wink'}
  else if(el.closest('#timeline')){
   figure='bolt';tone='turn';mood='wow';
-  if(summary)title=clean(summary.textContent).replace(/^.*? · /,'');
   const live=el.querySelector('.when li.now strong')||el.querySelector('.when li:not(.gone) strong')||el.querySelector('.when strong');
   kicker=[clean(live?.textContent),clean(el.querySelector('.turn')?.textContent)].filter(Boolean).join(' · ');
  }else if(el.closest('#windows')){
@@ -108,7 +108,7 @@ export async function openPdf(){
  if(!turns){say(T('Yaş dönemlerin hesaplanıyor. Birkaç saniye sonra yeniden dene.','Your periods are being calculated. Try again in a few seconds.'));return}
  say(T('PDF hazırlanıyor…','Preparing the PDF…'));
  try{
-  const title=$('chartTitle').textContent,blob=await makePdf($('text'),{
+  const name=$('chartTitle').textContent,plain=T('Doğum haritan','Natal chart'),title=name===plain?name:name+T(' · Doğum haritası',' · Natal chart'),blob=await makePdf($('text'),{
    title,info:$('birthInfo').textContent,brand:brand(),site:site(),link:link(),look:zodiacLook(sign(sky.natal[1].x[0])),
    three:[...$('bigThree').children].map(a=>[...a.children].map(x=>x.textContent)),
    note:T('Bu rapor eğlence ve kendini tanıma içindir. Sağlık, hukuk ve para konusunda karar vermek için kullanılmaz.','This report is for enjoyment and self-knowledge. Do not use it to decide on health, legal or money matters.')
