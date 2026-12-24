@@ -29,7 +29,11 @@ export function describe(el,birth){
  }else if(el.closest('#windows')){
   [figure,tone,mood]=doors[el.dataset.key]||doors[5];
   kicker=T('Kapıların açıldığı yaş','The age when doors open')+' · '+clean(el.querySelector('.when strong')?.textContent);
- }else if(el.closest('#yearText')){figure='star';tone='gold';mood='happy';kicker=clean($('year').selectedOptions[0].textContent).slice(0,4)+' · '+title;title=small}
+ }else if(el.closest('#yearText')){
+  const year=clean($('year').selectedOptions[0].textContent).slice(0,4),event='event' in el.dataset;
+  [figure,tone,mood]=event?['bolt','turn','wow']:['star','gold','happy'];
+  if(event)kicker=year+' · '+small.split(' · ')[0];else{kicker=year+' · '+title;title=small.split(' · ')[0]}
+ }
  else if(el.id==='cityReading'){figure='pin';tone='air';mood='wow';kicker=T('Bana iyi gelen şehirler','Cities and me')}
  else if(el.closest('#houses')){figure='home';tone='earth'}
  else if(el.closest('#extra')){look(10+[...el.parentNode.children].indexOf(el));mood='wink'}

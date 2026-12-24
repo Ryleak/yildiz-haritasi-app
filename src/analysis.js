@@ -4,7 +4,6 @@ import {houseReading} from './houses.js';
 import {topics} from './connections.js';
 import {overview} from './overview.js';
 import {placementNote} from './placements.js';
-import {yearReading} from './years.js';
 import {pointReading,moonPhase,balance,shapeReading} from './points.js';
 import {owner,sign,structure,cityOf} from './evidence.js';
 const $=id=>document.getElementById(id);
@@ -20,12 +19,6 @@ export function placement(b,p,c){
 }
 export function aspectNote([a,p,k],c){
  return `<section class="portrait" data-pair="${a}-${p}"><h3>${theme(a,p,c.en)}</h3><small>${c.name[a]} – ${c.name[p]} · ${c.kinds[k]}</small>${paragraph(aspectReading(a,p,k,c.en))}</section>`;
-}
-// The chart of one birthday, read through four of its bodies.
-export function annual(ch,c){
- const {t,areas,en}=c,area=p=>capital(areas[ch.h[p]-1],en);
- const parts=[[0,t('Yılın ana konusu','The main subject of the year')],[1,t('Duyguların','Your feelings')],[5,t('Kapıların açıldığı yer','Where doors open')],[6,t('Emek isteyen yer','Where effort is needed')]];
- return {title:area(0),opening:area(5),html:parts.map(([p,head])=>`<section class="portrait"><h3>${head}</h3><small>${area(p)}</small>${paragraph(yearReading(p,ch.h[p],en))}</section>`).join('')};
 }
 const figures={'0/0/0':'Üçlü kavuşum|Triple conjunction','90/90/180':'T-kare|T-square','60/60/120':'Küçük üçgen|Minor triangle','120/120/120':'Büyük üçgen|Grand trine','0/60/60':'Kavuşum ve iki altmışlık|Conjunction and two sextiles'};
 // Several figures of one kind share a reading and list their planets together.
@@ -56,8 +49,8 @@ export function readChart({natal},profile,c){
  $('aspectNotes').innerHTML=main.slice(0,OPEN_ASPECTS).map(r=>aspectNote(r,c)).join('')+(rest?`<details class="more"><summary>${t(`Diğer ${main.length-OPEN_ASPECTS} açının yorumu`,`Readings of ${main.length-OPEN_ASPECTS} more aspects`)}</summary>${rest}</details>`:'');
  $('shapeNotes').innerHTML=shapes(main,c);
  $('extra').innerHTML=[10,11,12,13,14,15].map((i,n)=>`<details${n?'':' open'}><summary><b>${roleReading(i,en)}</b><small>${name[i]}</small></summary>${placement(b,i,c)}</details>`).join('');
- $('yearIntro').textContent=t('Her doğum gününde yeni bir yıl başlar ve o günün gökyüzü önündeki on iki ayın konusunu gösterir. Bir yıl seç ve o yaşında seni neyin beklediğini oku.','A new year begins on each birthday, and the sky of that day shows the subject of the twelve months ahead. Choose a year and read what awaits you at that age.')+' '+t('Haritanın çıkarıldığı şehir: ','The charts are cast for this city: ')+cityOf(profile.base,en)+'.';
- $('period').textContent=t('Hayat düz bir çizgide ilerlemez. Bazı yaşlarda işin, ilişkin ve kendine bakışın kökten değişir; bazı yaşlarda ise kapılar kolayca açılır. Burada ikisinin de tarihini görürsün. Her dönem ilk tarihten birkaç ay önce kendini belli eder, son tarihten birkaç ay sonra yerine oturur.','Life does not run in a straight line. At certain ages your work, your relationships and your view of yourself change at the root; at others, doors open easily. Here you see the dates of both. Each period announces itself a few months before the first date and settles a few months after the last.');
+ $('yearIntro').textContent=t('Yılın 1 Ocak’ta değil, doğum gününde başlar. Bir yıl seç: Önündeki yıllarda seni neyin beklediğini, yaşadığın yıllarda ise neyin iz bıraktığını okursun. Kırılma yılları listede işaretlidir.','Your year begins on your birthday, not on 1 January. Choose a year: for the years ahead you read what awaits you, and for the years you have lived, what left its mark. Years with a turning point are marked in the list.')+' '+t('Haritanın çıkarıldığı şehir: ','The charts are cast for this city: ')+cityOf(profile.base,en)+'.';
+ $('period').textContent=t('Bazı yaşlarda işin, ilişkin ve kendine bakışın kökten değişir. Bu yaşların bir kısmı yalnız senin doğum saatinden çıkar, bir kısmını ise herkes yaşar. Burada ikisini ayrı ayrı görürsün. Her dönem ilk tarihten birkaç ay önce kendini belli eder, son tarihten birkaç ay sonra yerine oturur.','At certain ages your work, your relationships and your view of yourself change at the root. Some of these ages come from your own birth time alone, and others belong to everyone. Here you see the two apart. Each period announces itself a few months before the first date and settles a few months after the last.');
  $('citiesInfo').textContent=t('Her şehir senin başka bir yanını ortaya çıkarır. Önce ne aradığını seç, sonra sana en uygun şehirleri incele.','Every city brings out a different side of you. First choose what you are looking for, then explore the cities that suit you best.');
  // Everything numerical lives in one closed section.
  const table=(head,rows)=>`<h3>${head}</h3><div class="values">${rows.map(([a,v])=>`<div><b>${a}</b>${v}</div>`).join('')}</div>`;

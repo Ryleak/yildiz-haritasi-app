@@ -212,7 +212,7 @@ function start(profile,preview=false){
     sky.coast=coast;sky.events=[];latest={sky,profile};fill=draw(sky,profile);latest.fill=fill;busy(false);
    }else if(events){
     const local=rows=>rows.map(([t,...a])=>[toLocal(t,profile.base.zone),...a]);
-    latest.list=local(events);latest.turns=local(turns);latest.fill(latest.list,latest.turns);w.terminate();
+    latest.list=local(events);latest.turns=Object.fromEntries(Object.entries(turns).map(([k,v])=>[k,local(v)]));latest.fill(latest.list,latest.turns);w.terminate();
    }
   }catch(error){console.error(error);fail()}
  };

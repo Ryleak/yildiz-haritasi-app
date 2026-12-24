@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {excerpt,figures,tones,wrap,zodiacLook} from '../src/card.js';
 import {pdfFile} from '../src/pdf.js';
-import {turns} from '../src/turns.js';
+import {shared} from '../src/thresholds.js';
 test('every figure is one connected drawing inside its field',()=>{
  for(const [key,{points,lines,face}] of Object.entries(figures)){
   assert.ok(points[face],key);
@@ -18,7 +18,7 @@ test('white text stays readable on every card colour',()=>{
  for(const [k,pair] of Object.entries(tones))for(const c of pair)assert.ok(1.05/(light(c)+.05)>=4.5,k+' '+c);
 });
 test('a card carries whole sentences of a readable length',()=>{
- for(const [k,row] of Object.entries(turns))for(const text of row[2].split('|')){
+ for(const [k,row] of Object.entries(shared))for(const text of row[2].split('|')){
   const out=excerpt(text);
   assert.ok(text.replace(/\s+/g,' ').trim().startsWith(out),k);
   assert.match(out,/[.?!][”"]?$/,k);

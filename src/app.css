@@ -102,6 +102,10 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 .rows{display:grid;gap:0;max-width:74ch}
 .rows button{display:flex;justify-content:space-between;gap:14px;text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:11px 6px;min-height:46px;font-weight:450}
 .rows b{font-weight:640}.rows span{color:var(--muted);text-align:right;font-size:.9rem}
+.rows .mark b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:8px}
+.breaks{max-width:74ch;margin:0 0 22px;border-left:3px solid var(--red);padding-left:16px}.breaks p{margin:0}
+.breaks button{display:block;text-align:left;color:var(--red);font-weight:600;padding:8px 0;min-height:40px}.breaks small{display:block;color:var(--muted);font-weight:450}
+.look{max-width:74ch;margin:0 0 22px}#yearText{margin-top:22px}#text .period,#text .folds details{scroll-margin-top:90px}
 .rows [aria-current]{background:var(--rose)}.rows [aria-current] b{color:var(--red)}
 #cityReading{max-width:74ch;margin:26px 0 8px;scroll-margin-top:90px}
 #text .tech{font-size:.86rem;color:var(--muted)}#text .tech>summary{color:var(--muted);font-weight:500}

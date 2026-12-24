@@ -1,7 +1,13 @@
-import {owner} from './evidence.js';
+import {owner,sign} from './evidence.js';
 import {lines} from './cities-text.js';
-import {ages,doors} from './ages-text.js';
-import {turns,places} from './turns.js';
+import {doors,windows as opens} from './windows-text.js';
+import {shared,mine} from './thresholds.js';
+import * as chapterText from './chapters.js';
+import * as fast from './transits-1.js';
+import * as sudden from './transits-2.js';
+import * as deep from './transits-3.js';
+import {adult as grown} from './past-1.js';
+import {adult as remade} from './past-2.js';
 const say=(v,en)=>v.split('|')[+en];
 // City topics. Each pair is a planet and one of its four lines.
 export const themes=[
@@ -33,17 +39,21 @@ export function cityMatches(topic,{cities,places,birth,nearest}){
  }).sort((a,b)=>a.d-b.d);
 }
 const opening=[[18,'Evlilik ve ortaklık|Marriage and partnership',6],[17,'İş ve kariyer|Work and career',9],[3,'Aşk ve arkadaşlık|Love and friendship',-1],[20,'Ev ve aile|Home and family',3],[19,'Eğitim ve yurt dışı|Study and life abroad',8],[5,'Büyüme ve yeni bir sayfa|Growth and a new page']];
-// A slow planet crossing an angle of the chart: title and name of the turn.
-const crossing={
- '6-16':['Herkesi memnun etmeyi bırakırsın|You stop pleasing everyone','Satürn, Yükselen noktandan geçer|Saturn crosses your Ascendant'],
- '6-17':['Emeğinin hesabı görülür|Your work is weighed','Satürn, Tepe noktandan geçer|Saturn crosses your Midheaven'],
- '7-16':['Bambaşka birine dönüşürsün|You become someone new','Uranüs, Yükselen noktandan geçer|Uranus crosses your Ascendant'],
- '7-17':['Kariyerin yoldan çıkar|Your career leaves the road','Uranüs, Tepe noktandan geçer|Uranus crosses your Midheaven'],
- '9-17':['Mesleğindeki eski kimliğin biter|Your old identity at work ends','Plüton, Tepe noktandan geçer|Pluto crosses your Midheaven']
-};
-// The same turn asks something else at another age.
-export function turnKey(p,k,ang,age){
- if(k>15)return p+'-'+k;
+const transits={heads:{...fast.heads,...sudden.heads,...deep.heads},now:{...fast.now,...sudden.now,...deep.now},past:{...fast.past,...sudden.past,...deep.past}};
+// What someone lived at twenty and at fifty is not the same story.
+for(const [key,v] of Object.entries({...grown,...remade}))transits.past[key+'-a']=v;
+// The key of the text for a planet meeting a point. Lived periods are told with fewer distinctions.
+export function contactKey(p,k,ang,past,age=0){
+ const type=k>15?(ang?'o':'c'):past?(ang===120?'t':'h'):{0:'c',90:k<2?'s':'h',180:k<2?'o':'h',120:'t'}[ang];
+ return [p,k,type].join('-')+(past&&age>=30?'-a':'');
+}
+// Four contacts of Jupiter are the ages when doors open. They have their own section.
+const doorOf={'5-3-c':3,'5-16-o':18,'5-17-c':17,'5-17-o':20};
+export const headOf=(p,k,ang)=>{const key=contactKey(p,k,ang);return transits.heads[key]||opening.find(r=>r[0]===doorOf[key])[1]};
+export const isDoor=(p,k,ang)=>contactKey(p,k,ang) in doorOf;
+export const contactText=(p,k,ang,past,age)=>transits[past?'past':'now'][contactKey(p,k,ang,past,age)];
+// The same threshold asks something else at another age.
+export function turnKey(p,ang,age){
  if(p===6)return (ang?'karsi-':'saturn-')+(ang?age<30?1:age<60?2:3:age<45?1:age<75?2:3);
  if(p===7)return ang?'uranus':'uranus-2';
  return {8:'neptun',9:'pluton',12:'kiron'}[p]||'dugum-'+(age<28?1:age<47?2:3);
@@ -58,57 +68,98 @@ export function grouped(dates,days){
  }
  return groups;
 }
-const month=(s,en)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s.slice(0,10)+'T12:00:00Z'));
-const days=(a,b)=>(Date.parse(b.slice(0,10))-Date.parse(a.slice(0,10)))/864e5;
+export const month=(s,en)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s.slice(0,10)+'T12:00:00Z'));
+export const days=(a,b)=>(Date.parse(b.slice(0,10))-Date.parse(a.slice(0,10)))/864e5;
+// Every contact of a slow planet as one period with all its passes.
+export function periodsOf(rows){
+ return [...Map.groupBy(rows,r=>r.slice(1,4).join()).values()].flatMap(list=>{
+  const [,p,k,ang]=list[0];
+  return grouped(list.map(r=>r[0]),days).map(dates=>({p,k,ang,dates}));
+ }).sort((a,b)=>a.dates[0]<b.dates[0]?-1:1);
+}
+const heavy={6:3.5,7:4.5,8:4,9:5},TURNS=16;
+// The strongest personal turning points of a life: slow planets on the four angles, on the Sun and on the Moon, and the chapters.
+export function ownTurns({own=[],chapters=[]},birth,ageAt){
+ const list=periodsOf(own.filter(([,p,k,ang])=>p>5&&(k>15||p>6&&k<2&&ang!==120))).map(e=>({...e,score:heavy[e.p]-(e.k>15?0:e.ang?1:.5)}));
+ // A chapter of thirty years is not promised to someone of eighty.
+ for(const [date,kind,x] of chapters)if(ageAt(date)<=72)list.push({kind,at:kind==='sun'?x:houseAt(x,birth.c),dates:[date],score:kind==='new'?4.5:3.5});
+ // Turning points that fall together weigh more.
+ const span=(a,b)=>Math.max(0,days(a.dates.at(-1),b.dates[0]),days(b.dates.at(-1),a.dates[0]));
+ for(const a of list)a.weight=a.score+.5*Math.min(3,list.filter(b=>b!==a&&span(a,b)<366).length);
+ return list.filter(e=>{const age=ageAt(e.dates[0]);return age>=12&&age<=88})
+  .sort((a,b)=>b.weight-a.weight||(a.dates[0]<b.dates[0]?-1:1)).slice(0,TURNS).sort((a,b)=>a.dates[0]<b.dates[0]?-1:1);
+}
+export const turnHead=e=>e.kind?chapterText.heads[e.kind][e.at]:headOf(e.p,e.k,e.ang);
+const chapterNames={new:'Yeni bir hayat bölümü|A new chapter of life',full:'Emeğin görünür olduğu dönem|The time your effort shows',sun:'Tavrının değiştiği dönem|The time your manner changes'};
+// One line under the title: which meeting this is and where in the chart it falls.
+export function contactName(e,c){
+ const {name,kinds,areas,en}=c;
+ if(e.kind)return say(chapterNames[e.kind],en)+(e.kind==='sun'?'':' · '+areas[e.at]);
+ const point=e.k===16&&e.ang?c.t('Eş ve ortaklık noktası','Point of partnership'):e.k===17&&e.ang?c.t('Yuva noktası','Point of home'):name[e.k];
+ return `${name[e.p]} – ${point}`+(e.k>15?'':' · '+kinds[e.ang]);
+}
 // A child is not told about love or a career, nor someone of eighty about a promotion.
-const fits=(p,k,age)=>age>=(k===17&&p!==5?25:p===5&&k===19||k<16&&p!==5?12:18)&&age<=(k>15&&k<20?70:90);
+const fits=(k,age)=>age>=([18,17,3].includes(k)?18:12)&&age<=([17,18,19].includes(k)?70:90);
 const near=150; // days before and after the exact dates in which a period is felt
 export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
  const {t,en}=c;
- const phase=g=>!today?1:days(g.at(-1),today)>near?0:days(today,g[0])>near?2:1;
- // Old enough by the end of the period and not too old at its start.
- const suits=(p,k,g)=>fits(p,k,Math.max(ageAt(g[0]),Math.min(ageAt(g.at(-1)),25)));
+ const phase=g=>!today?+g.at(-1).slice(0,4)<from?0:2:days(g.at(-1),today)>near?0:days(today,g[0])>near?2:1;
+ const suits=(k,g)=>fits(k,Math.max(ageAt(g[0]),Math.min(ageAt(g.at(-1)),25)));
  const chips=groups=>groups.map(g=>{
-  const a=ageAt(g[0]),z=ageAt(g.at(-1)),age=a===z?a:a+'–'+z,now=today&&phase(g)===1,gone=today&&!phase(g);
+  const a=ageAt(g[0]),z=ageAt(g.at(-1)),age=a===z?a:a+'–'+z,now=phase(g)===1,gone=!phase(g);
   return `<li${now?' class="now"':gone?' class="gone"':''}><strong>${t(age+' yaş','Age '+age)}</strong> ${[...new Set(g.map(d=>month(d,en)))].join(', ')}${now?` <b>${t('Şu an buradasın','You are here now')}</b>`:gone?` <b>${t('Geride kaldı','Behind you')}</b>`:''}</li>`;
  }).join('');
- // Turning points
- const blocks=new Map();
- for(const [p,k,ang] of new Map(turning.map(r=>[[r[1],r[2],r[4]].join(),[r[1],r[2],r[4]]])).values()){
-  for(const g of grouped(turning.filter(r=>r[1]===p&&r[2]===k&&r[4]===ang).map(r=>r[0]),days)){
-   if(from&&+g[0].slice(0,4)>from+30||!today&&+g.at(-1).slice(0,4)<from)continue;
-   if(!suits(p,k,g))continue;
-   const key=turnKey(p,k,ang,ageAt(g[0]));
-   if(!blocks.has(key))blocks.set(key,{key,groups:[],place:k<13&&!['karsi-1','karsi-3','saturn-3','uranus-2'].includes(key)?places[{6:'saturn',7:'uranus',8:'neptun',9:'pluton',12:'kiron',10:'dugum'}[p]][houseAt(birth.x[k]+ang,birth.c)]:''});
-   blocks.get(key).groups.push(g);
+ const agesOf=b=>b.groups.map(g=>ageAt(g[0])).join(', ');
+ const section=b=>`<section class="period" data-turn="${b.id}"><h4>${b.title}</h4><small class="turn">${b.cap}</small><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p>${b.own?`<p class="own">${b.own}</p>`:''}</section>`;
+ const fold=b=>`<details data-turn="${b.id}"><summary><b>${t(agesOf(b)+' yaş','Age '+agesOf(b))}</b> · ${b.title}</summary><small class="turn">${b.cap}</small><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p>${b.own?`<p class="own">${b.own}</p>`:''}</details>`;
+ const more=(title,v,note='')=>v.length?`<details class="more"><summary>${title} (${v.length})</summary>${note&&`<p>${note}</p>`}<div class="folds">${v.map(fold).join('')}</div></details>`:'';
+ const marks=[]; // what the year by year section points to
+ // Blocks that would print the same text are joined.
+ const gather=items=>{
+  const blocks=new Map();
+  for(const {key,dates,...b} of items){
+   const gone=!phase(dates),id=key+(gone?'-g':'');
+   if(!blocks.has(id))blocks.set(id,{id,gone,groups:[],...b,text:say(gone?b.past:b.now,en)});
+   blocks.get(id).groups.push(dates);marks.push({id,dates,title:b.title,own:b.personal});
   }
- }
- const text=b=>{
-  const [title,cap,body]=turns[b.key]||[...crossing[b.key],ages[b.key]];
-  return {title:say(title,en),html:`<small class="turn">${say(cap,en)}</small><ul class="when">${chips(b.groups)}</ul><p>${say(body,en)}</p>${b.place?`<p class="own">${say(b.place,en)}</p>`:''}`};
+  return [...blocks.values()];
  };
- const ahead=[],past=[];
- for(const b of blocks.values()){
-  const next=b.groups.find(g=>phase(g));
-  b.at=(next||b.groups.at(-1))[0];
-  (next?ahead:past).push(b);
+ // Personal turning points
+ const own=gather(ownTurns(turning,birth,ageAt).map(e=>{
+  const past=!phase(e.dates),age=ageAt(e.dates[0]);
+  return {key:e.kind?e.kind+'-'+e.at:contactKey(e.p,e.k,e.ang,past,age),dates:e.dates,title:say(turnHead(e),en),cap:contactName(e,c),personal:true,
+   now:e.kind?chapterText.now[e.kind][e.at]:contactText(e.p,e.k,e.ang),past:e.kind?chapterText.past[e.kind][e.at]:contactText(e.p,e.k,e.ang,true,age)};
+ }));
+ const live=own.filter(b=>b.groups.some(g=>phase(g)===1)),ahead=own.filter(b=>!b.gone&&!live.includes(b)),past=own.filter(b=>b.gone).sort((a,b)=>a.groups.at(-1)[0]<b.groups.at(-1)[0]?1:-1);
+ // Thresholds everyone crosses. The reader's own house makes the difference, and each house is told once.
+ const told=new Set(),items=[];
+ const cross=periodsOf((turning.shared||[]).map(r=>[r[0],r[1],r[2],r[3]])).filter(e=>ageAt(e.dates[0])>=12).map(e=>({...e,key:turnKey(e.p,e.ang,ageAt(e.dates[0]))}));
+ for(const e of [...cross.filter(e=>phase(e.dates)),...cross.filter(e=>!phase(e.dates)).reverse()]){
+  const [title,cap,now,before]=shared[e.key],list=e.key.startsWith('karsi')?'karsi':e.key.split('-')[0],h=houseAt(birth.x[e.k]+(e.p===6?e.ang:0),birth.c),mark=list+h;
+  const text=['karsi-1','saturn-3','uranus-2'].includes(e.key)||told.has(mark)?'':say(mine[list][h],en);
+  told.add(mark);
+  items.push({key:e.key,dates:e.dates,title:say(title,en),cap:say(cap,en),now,past:before,own:text});
  }
- for(const v of [ahead,past])v.sort((a,b)=>a.at<b.at?-1:1);
- const fold=b=>{const {title,html}=text(b),live=b.groups.filter(g=>phase(g)),ages=(live.length?live:b.groups).map(g=>ageAt(g[0])).join(', ');return `<details><summary><b>${t(ages+' yaş','Age '+ages)}</b> · ${title}</summary>${html}</details>`};
- // A turn just lived through comes first, because the reader recognises it.
- const last=past.at(-1),recent=last&&!ahead.some(b=>b.groups.some(g=>phase(g)===1))&&days(last.groups.at(-1).at(-1),today)<=365.25*6?[past.pop()]:[];
- const open=[...recent,...ahead.slice(0,3)].map(b=>{const {title,html}=text(b);return `<section class="period"><h4>${title}</h4>${html}</section>`}).join('');
- const more=(title,v)=>v.length?`<details class="more"><summary>${title}</summary><div class="folds">${v.map(fold).join('')}</div></details>`:'';
- const timeline=`<h3 class="band">${t('Hayatının kırılma noktaları','The turning points of your life')}</h3>`+
-  (open||`<p>${t('Büyük dönüm noktalarını geride bıraktın. Aşağıda hepsini bir arada görürsün.','The great turning points are behind you. Below you see them all together.')}</p>`)+
-  more(t('Sonraki kırılmaların','Your later turning points')+` (${ahead.length-3})`,ahead.slice(3))+
-  more(t('Geride bıraktığın kırılmalar','The turning points behind you')+` (${past.length})`,past);
+ const common=gather(items).sort((a,b)=>a.groups[0][0]<b.groups[0][0]?-1:1),current=common.filter(b=>b.groups.some(g=>phase(g)===1));
+ const recent=past[0]&&!live.length&&(!today||days(past[0].groups.at(-1).at(-1),today)<=365.25*6)?past.splice(0,1):[];
+ const next=ahead.splice(0,3);
+ const timeline=`<h3 class="band">${t('Yalnız sana ait kırılmalar','Turning points that are yours alone')}</h3>`+
+  ([...recent,...live,...next].map(section).join('')||`<p>${t('Büyük dönüm noktalarını geride bıraktın. Aşağıda hepsini bir arada görürsün.','The great turning points are behind you. Below you see them all together.')}</p>`)+
+  more(t('Sonraki kırılmaların','Your later turning points'),ahead)+
+  more(t('Geride bıraktığın kırılmalar','The turning points behind you'),past)+
+  `<h3 class="band">${t('Herkesin geçtiği yaş eşikleri','Thresholds everyone crosses')}</h3>`+
+  `<p>${t('14, 18, 29 ve 58 gibi yaşlar arkadaşında da çıkar, çünkü bu döngüler herkeste aynı sürede tamamlanır. Sana ait olan, bu eşiği hayatının hangi konusunda geçtiğindir. Koyu yazılı bölüm bunu anlatır.','Ages such as 14, 18, 29 and 58 appear for your friends too, because these cycles take the same time for everyone. What is yours is the part of life in which you cross the threshold. The bold paragraph tells you that.')}</p>`+
+  current.map(section).join('')+
+  more(t('Önündeki eşikler','Thresholds ahead'),common.filter(b=>!b.gone&&!current.includes(b)))+
+  more(t('Geçtiğin eşikler','Thresholds behind you'),common.filter(b=>b.gone));
  // Open doors
- const told=new Set();
- const door=house=>{const h=birth.h[house<0?3:owner(birth.c[house])];if(told.has(h))return '';told.add(h);return ' '+say(doors[h-1],en)};
+ const seen=new Set();
+ const door=house=>{const h=birth.h[house<0?3:owner(birth.c[house])];if(seen.has(h))return '';seen.add(h);return ' '+say(doors[h-1],en)};
  const windows=opening.map(([k,title,house])=>{
-  const groups=grouped(list.filter(([,p,q])=>p===5&&q===k).map(r=>r[0]),days).filter(g=>phase(g)&&(today||+g.at(-1).slice(0,4)>=from)&&suits(5,k,g));
-  return groups.length?`<section class="period" data-key="${k}"><h4>${say(title,en)}</h4><ul class="when">${chips(groups)}</ul><p>${say(ages['5-'+k],en)}${house==null?'':door(house)}</p></section>`:'';
+  const x=k===18?birth.c[6]:k===19?birth.c[8]:k===20?birth.c[3]:birth.x[k];
+  const groups=grouped(list.filter(([,p,q])=>p===5&&q===k).map(r=>r[0]),days).filter(g=>phase(g)&&suits(k,g));
+  for(const dates of groups)marks.push({id:'door-'+k,dates,title:say(title,en),door:true});
+  return groups.length?`<section class="period" data-key="${k}" data-turn="door-${k}"><h4>${say(title,en)}</h4><ul class="when">${chips(groups)}</ul><p>${say(opens[k][sign(x)%4],en)}${house==null?'':door(house)}</p></section>`:'';
  }).join('');
- return {timeline,windows:windows&&`<h3 class="band">${t('Kapıların açıldığı yaşlar','The ages when doors open')}</h3>`+windows};
+ return {marks,timeline,windows:windows&&`<h3 class="band">${t('Kapıların açıldığı yaşlar','The ages when doors open')}</h3>`+windows};
 }

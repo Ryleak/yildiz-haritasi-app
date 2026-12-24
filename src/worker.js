@@ -1,5 +1,5 @@
 import Swiss from './vendor/src/swisseph.js';
-import {calculate,scan,turningPoints} from './engine.js';
+import {calculate,scan,thresholds,encounters,progressed} from './engine.js';
 const swe=new Swiss();
 const ready=swe.initSwissEph();
 self.onmessage=async ({data})=>{
@@ -7,6 +7,7 @@ self.onmessage=async ({data})=>{
   await ready;
   const sky=calculate(swe,data);
   postMessage({sky});
-  postMessage({events:scan(swe,sky.natal[1],data.start),turns:turningPoints(swe,sky.natal[1])});
+  const b=sky.natal[1];
+  postMessage({events:scan(swe,b,data.start),turns:{shared:thresholds(swe,b),own:encounters(swe,b),chapters:progressed(swe,b)}});
  }catch(e){console.error(e.message);postMessage({failed:true})}
 };

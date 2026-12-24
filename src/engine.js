@@ -38,15 +38,14 @@ export function calculate(s,{jd,home,base,locations,birthYear,start}){
  const natal=[-10,0,10].map(m=>chart(s,jd+m/1440,home));
  const b=natal[1];
  b.light=s.pheno_ut(jd,1,4)[1];
- // Year readings speak of work and love, so they begin at eighteen and stop at a hundred.
- const first=Math.max(start,birthYear+18);
- const solar=Array.from({length:Math.max(1,Math.min(31,birthYear+101-first))},(_,i)=>{
+ // Year readings speak of work and love, so they begin at eighteen and stop at a hundred. Lived years stay in the list.
+ const first=birthYear+18,last=Math.min(Math.max(start,first)+30,birthYear+100);
+ const solar=Array.from({length:last-first+1},(_,i)=>{
   const year=first+i,age=year-birthYear;
   // One full revolution per tropical year, including New Year and leap day birthdays.
   const t=s.solcross_ut(b.x[0],jd+age*365.2422-3,4);
   if(Math.abs(diff(s.calc_ut(t,0,4)[0],b.x[0]))>.00002)throw Error('solar crossing');
   const a=chart(s,t,base);
-  a.progress=b.x.slice(0,10).map((_,p)=>s.calc_ut(jd+age,p,4)[0]);
   a.age=age;a.year=year;
   return a;
  });
@@ -77,30 +76,45 @@ export function scan(s,b,start){
  }
  return list.sort((a,b)=>a[0]-b[0]);
 }
-// Turning points of a whole life: planet, natal point, angle reached. Indexes follow the chart.
-const cycles=[[6,6,0],[6,6,180],[7,7,180],[7,7,0],[8,8,90],[9,9,90],[12,12,0],[10,10,0],[6,16,0],[6,17,0],[7,16,0],[7,17,0],[9,17,0]];
-export function turningPoints(s,b){
- const list=[],begin=b.t+12*365.2422,end=b.t+91*365.2422;
- for(const p of new Set(cycles.map(r=>r[0]))){
-  const pos=t=>s.calc_ut(t,planets[p<11?p:p-1],4)[0],goals=cycles.filter(r=>r[0]===p);
-  let t=begin,u=pos(t);
-  while(t<end){
-   // None of these bodies moves faster than 0.25 degrees a day, so a long way off the next look can wait.
-   const far=Math.min(...goals.map(([,k,ang])=>Math.abs(diff(u,b.x[k]+ang)))),to=t+Math.max(2,far*4),w=pos(to);
-   for(const [,k,ang] of goals){
-    const x=wrap(b.x[k]+ang),a=diff(u,x),z=diff(w,x);
-    if(Math.abs(a)>90||a*z>0||a===0)continue;
-    let lo=t,hi=to;
-    for(let i=0;i<22;i++){
-     const m=(lo+hi)/2;
-     if(a*diff(pos(m),x)<=0)hi=m;else lo=m;
-    }
-    list.push([(lo+hi)/2,p,k,z<a,ang]);
-   }
-   t=to;u=w;
+// Exact moments at which a moving body reaches one of the goals, each a longitude with the row it belongs to.
+function crossings(pos,goals,begin,end){
+ const list=[];
+ for(let t=begin,u=pos(t);t<end;){
+  // None of these bodies moves faster than 0.25 degrees a day, so a long way off the next look can wait.
+  const to=t+Math.max(2,4*Math.min(...goals.map(([x])=>Math.abs(diff(u,x))))),w=pos(to);
+  for(const [x,row] of goals){
+   const a=diff(u,x),z=diff(w,x);
+   if(Math.abs(a)>90||a*z>0||a===0)continue;
+   let lo=t,hi=to;
+   for(let i=0;i<22;i++){const m=(lo+hi)/2;if(a*diff(pos(m),x)<=0)hi=m;else lo=m}
+   list.push([(lo+hi)/2,...row]);
+  }
+  t=to;u=w;
+ }
+ return list;
+}
+const search=(s,b,rows,until)=>[...new Set(rows.map(r=>r[0]))].flatMap(p=>crossings(t=>s.calc_ut(t,planets[p<11?p:p-1],4)[0],
+ rows.filter(r=>r[0]===p).flatMap(([,k,ang])=>(ang%180?[ang,360-ang]:[ang]).filter(off=>p!==k||off<=180).map(off=>[wrap(b.x[k]+off),[p,k,ang]])),
+ b.t+12*365.2422,b.t+until*365.2422)).sort((a,b)=>a[0]-b[0]);
+// Thresholds everyone crosses at about the same age: a planet, its own natal place, the angle reached.
+const cycles=[[6,6,0],[6,6,180],[7,7,180],[7,7,0],[8,8,90],[9,9,90],[12,12,0],[10,10,0]];
+export const thresholds=(s,b)=>search(s,b,cycles,91);
+// Slow planets meeting the seven most personal points of the chart. Their dates differ from person to person.
+const contacts=[5,6,7,8,9].flatMap(p=>[0,1,2,3,4,16,17].flatMap(k=>(k>15?[0,180]:[0,90,180,120]).map(ang=>[p,k,ang])));
+export const encounters=(s,b)=>search(s,b,contacts,101);
+// One day after birth stands for one year of life. The Sun enters a new sign and the Moon renews itself at personal ages.
+// Kinds: 'sun' with the sign entered, 'new' and 'full' with the longitude of the Moon.
+export function progressed(s,b){
+ const list=[],sun=d=>s.calc_ut(b.t+d,0,4)[0],moon=d=>s.calc_ut(b.t+d,1,4)[0];
+ const root=(f,lo,hi)=>{const a=f(lo);for(let i=0;i<30;i++){const m=(lo+hi)/2;if(a*f(m)<=0)hi=m;else lo=m}return (lo+hi)/2};
+ for(let d=12;d<91;d++){
+  if(deg(sun(d))!==deg(sun(d+1))){const x=deg(sun(d+1))*30;list.push([root(v=>diff(sun(v),x),d,d+1),'sun',deg(x+1)])}
+  for(const [kind,off] of [['new',0],['full',180]]){
+   const f=v=>diff(moon(v),sun(v)+off),a=f(d),z=f(d+1);
+   if(Math.abs(a)<30&&a*z<=0){const v=root(f,d,d+1);list.push([v,kind,moon(v)])}
   }
  }
- return list.sort((a,b)=>a[0]-b[0]);
+ return list.sort((a,b)=>a[0]-b[0]).map(([d,...r])=>[b.t+d*365.2422,...r]);
 }
 // The calendar opens with the year of life the reader is in. A birth more than a century ago shows adult life instead.
 export const firstYear=(birthYear,age)=>birthYear+(age>100?27:age);

@@ -1,6 +1,7 @@
 import {terms,cityOf} from './evidence.js';
-import {themes,cityMatches,cityReading,periodRows,personal,strength,lineLabel} from './periods.js';
-import {annual,readChart} from './analysis.js';
+import {themes,cityMatches,cityReading,ownTurns,periodRows,personal,strength,lineLabel} from './periods.js';
+import {yearRows} from './years.js';
+import {readChart} from './analysis.js';
 import {roleReading} from './captions.js';
 import {en} from './language.js';
 const $=id=>document.getElementById(id);
@@ -70,20 +71,38 @@ export function skyGuide(sky,profile,preview=false){
  $('natal').onclick=e=>{const el=e.target.closest('[data-dot]');if(el){pick.value=el.dataset.dot;render();if(el.tagName==='BUTTON')pick.focus({preventScroll:true})}};
  render();
 
- // Birthdays
- const years=solar.map(ch=>annual(ch,context));
- $('returns').innerHTML=`<div class="skytools one"><label>${t('Yıl','Year')}<select id="year">${options(solar.map(c=>c.year+' · '+c.age+t(' yaş',' years old')),0)}</select></label></div><div id="yearText"></div>
-  <details class="more"><summary>${t('Bütün yılların konusunu bir arada gör','See the subject of every year together')}</summary><div class="rows">${solar.map((c,i)=>`<button data-year="${i}"><b>${c.year} · ${c.age}</b><span>${years[i].title}</span></button>`).join('')}</div></details>`;
+ // Birthdays. The list is drawn once at first with the subject alone, then with the meetings of each year.
+ const present=Math.max(0,solar.findIndex(ch=>ch.year>=profile.start));
+ let years=[];
+ function drawYears(turns,marks){
+  const kept=$('year')?.value??present;
+  years=yearRows(solar,turns?.own||[],turns?ownTurns(turns,birth,ageAt):[],marks||[],birth,profile.start,context);
+  const option=(ch,i)=>`<option value="${i}">${ch.year} · ${ch.age}${t(' yaş',' years old')}${years[i].mark?' · '+t('kırılma','turning point'):''}</option>`;
+  const group=(title,past)=>{const list=solar.map((ch,i)=>years[i].past===past?option(ch,i):'').join('');return list&&`<optgroup label="${title}">${list}</optgroup>`};
+  const row=(ch,i)=>`<button data-year="${i}"${years[i].mark?' class="mark"':''}><b>${ch.year} · ${ch.age}</b><span>${years[i].title}</span></button>`;
+  const rows=past=>solar.map((ch,i)=>years[i].past===past?row(ch,i):'').join('');
+  $('returns').innerHTML=`<div class="skytools one"><label>${t('Yıl','Year')}<select id="year">${group(t('Bu yıl ve sonrası','This year and later'),false)+group(t('Yaşadığın yıllar','Years you have lived'),true)}</select></label></div><div id="yearText"></div>
+  <details class="more"><summary>${t('Önündeki yılları bir arada gör','See the years ahead together')}</summary><div class="rows">${rows(false)}</div></details>${present?`
+  <details class="more"><summary>${t('Yaşadığın yılları bir arada gör','See the years you have lived')}</summary><div class="rows">${rows(true)}</div></details>`:''}`;
+  $('year').value=kept;$('year').onchange=renderYear;renderYear();
+ }
  function renderYear(){
   const i=+$('year').value,ch=solar[i];
   $('yearText').innerHTML=years[i].html+`<details class="more"><summary>${ch.year} ${t('yılının haritası','chart')}</summary>${wheel(ch,0)}<small>${display(ch.city)} · ${date(ch.date)} · ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}</small></details>`;
  }
- $('year').onchange=renderYear;
- $('returns').onclick=e=>{const r=e.target.closest('[data-year]');if(r){$('year').value=r.dataset.year;renderYear();$('yillar').scrollIntoView();$('year').focus({preventScroll:true})}};
- renderYear();
+ $('returns').onclick=e=>{
+  const r=e.target.closest('[data-year]'),go=e.target.closest('[data-goto]');
+  if(r){$('year').value=r.dataset.year;renderYear();$('yillar').scrollIntoView();$('year').focus({preventScroll:true})}
+  if(go){
+   const el=document.querySelector(`[data-turn="${go.dataset.goto}"]`);
+   for(let box=el;box;box=box.parentElement)if(box.tagName==='DETAILS')box.open=true;
+   el?.scrollIntoView({block:'start'});
+  }
+ };
 
  const ageAt=d=>moment.tz(d,'YYYY-MM-DD HH.mm',profile.base.zone).tz(profile.home.zone).diff(moment.tz(profile.ms,profile.home.zone),'years');
- if(solar[0].age===18&&solar[0].year>profile.start)$('yearIntro').textContent+=' '+t('Bu yorumlar yetişkin hayatını anlattığı için on sekiz yaşından başlar.','These readings describe adult life, so they begin at the age of eighteen.');
+ drawYears();
+ if(solar[0].year>profile.start)$('yearIntro').textContent+=' '+t('Bu yorumlar yetişkin hayatını anlattığı için on sekiz yaşından başlar.','These readings describe adult life, so they begin at the age of eighteen.');
  const waiting=`<p>${t('Yaş dönemlerin hesaplanıyor…','Calculating your periods…')}</p>`;
  $('timeline').innerHTML=waiting;$('trRows').textContent=t('Hesaplanıyor…','Calculating…');
 
@@ -137,6 +156,7 @@ export function skyGuide(sky,profile,preview=false){
   const rows=periodRows(list,turns,birth,ageAt,context,{today:alive?today:'',from:profile.start});
   $('windows').innerHTML=rows.windows;
   $('timeline').innerHTML=rows.timeline;
+  drawYears(turns,rows.marks);
  };
  // The page restores the same reading after a change of language.
  fill.city=()=>chosen;fill.show=show;

@@ -1,20 +1,28 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import Swiss from 'swisseph-wasm';
-import {chart,turningPoints} from '../src/engine.js';
+import {calculate,chart,thresholds,encounters,progressed,scan} from '../src/engine.js';
 import {terms,structure} from '../src/evidence.js';
-import {readChart,annual} from '../src/analysis.js';
+import {readChart} from '../src/analysis.js';
 import {theme,aspectReading} from '../src/aspect-readings.js';
 import {signReading} from '../src/sign-readings.js';
 import {placementNote} from '../src/placements.js';
 import {houseReading} from '../src/houses.js';
 import {pointReading,moonPhase,balance,shapeReading} from '../src/points.js';
-import {yearReading} from '../src/years.js';
+import {yearRows,rulerOfYear} from '../src/years.js';
+import {main} from '../src/year-main.js';
+import {moods} from '../src/year-moon.js';
+import * as fast from '../src/transits-1.js';
+import * as sudden from '../src/transits-2.js';
+import * as deep from '../src/transits-3.js';
+import * as chapters from '../src/chapters.js';
+import {adult as grown} from '../src/past-1.js';
+import {adult as remade} from '../src/past-2.js';
 import * as life from '../src/life.js';
 import {lines} from '../src/cities-text.js';
-import {ages,doors} from '../src/ages-text.js';
-import {turns,places} from '../src/turns.js';
-import {periodRows,houseAt} from '../src/periods.js';
+import {doors,windows} from '../src/windows-text.js';
+import {shared,mine} from '../src/thresholds.js';
+import {periodRows,ownTurns,contactKey,contactText,headOf,isDoor} from '../src/periods.js';
 const swe=new Swiss();
 await swe.initSwissEph();
 const time=swe.julday(2000,1,1,10);
@@ -69,7 +77,7 @@ test('Şehir ve yaş yorumları kişiye göre değişir, iki dilde de eksiksizdi
   const events=[['2031-01-11 10.00',5,19],['2028-11-09 10.00',5,18],['2030-10-30 10.00',5,3],['2029-05-01 10.00',6,6],['2031-12-24 10.00',5,17],['2037-07-01 10.00',5,20],['2042-02-26 10.00',5,3],['2042-04-07 10.00',5,3]];
   for(let n=0;n<40;n++){
    const jd=time+n*97.3,b=chart(swe,jd,home),moved=chart(swe,jd,{city:'B',lat:51.5,lon:-0.1});
-   const text=personal(b,moved,2,c),rows=periodRows(events,[],b,d=>+d.slice(0,4)-2000,c,{today:'2026-06-01',from:2026});
+   const text=personal(b,moved,2,c),rows=periodRows(events,{},b,d=>+d.slice(0,4)-2000,c,{today:'2026-06-01',from:2026});
    people.add(text);ages.add(rows.windows);
    assert.doesNotMatch(text+rows.windows+rows.timeline,/undefined|NaN|\[object|°/);
    assert.equal((rows.windows.match(/<section/g)||[]).length,5);
@@ -115,7 +123,6 @@ function readings(en){
  }
  for(let h=1;h<13;h++){
   for(let p=0;p<10;p++)add('yerleşim '+p+'/'+h,placementNote(p,h,en));
-  for(const p of [0,1,5,6])add('yıl '+p+'/'+h,yearReading(p,h,en));
  }
  for(let p=10;p<18;p++)for(let s=0;s<12;s++)for(let h=1;h<13;h++)add('nokta '+p+'/'+s+'/'+h,pointReading(p,s,h,c));
  for(let a=0;a<9;a++)for(let p=a+1;p<10;p++)for(const k of [0,60,90,120,180])add('açı '+a+'-'+p+'/'+k,aspectReading(a,p,k,en));
@@ -123,8 +130,12 @@ function readings(en){
  for(const k of ['0/0/0','90/90/180','60/60/120','120/120/120','0/60/60'])add('şekil '+k,shapeReading(k,en));
  for(const [name,list] of Object.entries(life))list.forEach((v,i)=>add(name+' '+i,pick(v)));
  lines.forEach((row,i)=>row.forEach((v,k)=>add('şehir '+i+'/'+k,pick(v))));
- for(const [k,v] of Object.entries(ages))add('dönem '+k,pick(v));
- for(const [k,v] of Object.entries(turns))add('kırılma '+k,pick(v[2]));
+ for(const [p,list] of Object.entries(main))list.forEach((v,h)=>add('yıl '+p+'/'+h,pick(v)));
+ moods.forEach((row,h)=>row.forEach((v,e)=>add('duygu '+h+'/'+e,pick(v))));
+ for(const [k,row] of Object.entries(windows))row.forEach((v,e)=>add('kapı '+k+'/'+e,pick(v)));
+ for(const m of [fast,sudden,deep,chapters])for(const when of ['now','past'])for(const [k,v] of Object.entries(m[when]))for(const [i,x] of Object.entries([v].flat()))add('geçiş '+when+' '+k+'/'+i,pick(x));
+ for(const [k,v] of Object.entries({...grown,...remade}))add('geçiş yetişkin '+k,pick(v));
+ for(const [k,v] of Object.entries(shared)){add('eşik '+k,pick(v[2]));add('eşik geçmiş '+k,pick(v[3]))}
  return all;
 }
 const split=x=>x.replace(/<[^>]+>/g,' ').split(/(?<=[.?!][”’"]?)\s+/).filter(Boolean);
@@ -140,7 +151,7 @@ test('Her yorum dolu bir paragraftır, kesin konuşur ve uzun cümle kurmaz',()=
    for(const x of list)if(x.split(/\s+/).length>27)bad.push(name+' uzun: '+x);
    const word=text.match(hedge[+en]);if(word)bad.push(name+' muallak: '+word[0]);
   }
-  for(const v of [...doors,...Object.values(places).flat()]){const x=v.split('|')[+en];if(!x||hedge[+en].test(x)||x.split(/\s+/).length>27)bad.push('kapı '+x)}
+  for(const v of [...doors,...Object.values(mine).flat().flatMap(v=>{const [a,b]=v.split('|').map(split);assert.equal(a.length,b.length,v);return a.map((x,i)=>x+'|'+b[i])})]){const x=v.split('|')[+en];if(!x||hedge[+en].test(x)||x.split(/\s+/).length>27)bad.push('kapı '+x)}
   assert.deepEqual(bad,[]);
  }
 });
@@ -154,56 +165,110 @@ test('Hiçbir yorum iki ayrı başlıkta aynen geçmez',()=>{
   }
  }
 });
-test('Raporun tamamı kesin konuşur, yıl yorumu dört bölümdür',()=>{
+test('Raporun tamamı kesin konuşur',()=>{
  for(const en of [false,true]){
-  const c=terms(en);
-  for(let i=0;i<40;i++){
-   const data=sample(time+i*97.3);
-   assert.doesNotMatch(render(data,en,'T').replace(/<[^>]+>/g,' '),hedge[+en]);
-   const year=annual(data.natal[1],c);
-   assert.equal((year.html.match(/<section/g)||[]).length,4);
-   assert.doesNotMatch(year.html+year.title,/undefined|NaN|[0-9]°/);
-  }
+  for(let i=0;i<40;i++)assert.doesNotMatch(render(sample(time+i*97.3),en,'T').replace(/<[^>]+>/g,' '),hedge[+en]);
   for(let a=0;a<9;a++)for(let p=a+1;p<10;p++)assert.ok(theme(a,p,en)&&!/undefined/.test(theme(a,p,en)));
  }
 });
-test('Kırılmalar doğru yaşta gelir, sıralıdır ve kişiye göre değişir',()=>{
- const iso=t=>new Date((t-2440587.5)*864e5).toISOString().slice(0,10)+' 12.00';
- const range={'6,6,0':[[28,31],[57,61],[86,91]],'6,6,180':[[12,17],[42,47],[71,77]],'7,7,180':[[37,45]],'7,7,0':[[82,86]],'8,8,90':[[38,44]],'9,9,90':[[34,66]],'12,12,0':[[48,52]],'10,10,0':[[17,20],[36,39],[54,57],[73,76]]};
- for(const en of [false,true]){
-  const seen=new Set(),c=terms(en);
-  for(let n=0;n<16;n++){
-   const jd=swe.julday(1945+n*4,1+n%12,9,10),b=chart(swe,jd,home),age=t=>(t-jd)/365.2422,list=turningPoints(swe,b);
-   for(const [t,p,k,,ang] of list){
-    const r=range[[p,k,ang]];
-    if(r)assert.ok(r.some(([a,z])=>age(t)>=a&&age(t)<=z),[p,k,ang,age(t)].join(' '));
-    assert.ok(houseAt(b.x[k]+ang,b.c)>=0);
-   }
-   for(const key of ['6,6,0','6,6,180','7,7,180','8,8,90','10,10,0','12,12,0'])assert.ok(list.some(([,p,k,,ang])=>[p,k,ang].join()===key),key);
-   const rows=periodRows([],list.map(([t,...a])=>[iso(t),...a]),b,d=>Math.floor(age(Date.parse(d.slice(0,10))/864e5+2440587.5)),c,{today:'2026-12-22',from:2026});
-   assert.doesNotMatch(rows.timeline,/undefined|NaN|\[object|°|\|/);
-   assert.doesNotMatch(rows.timeline,hedge[+en]);
-   for(const [,x] of rows.timeline.matchAll(/class="own">([^<]+)/g))seen.add(x);
-   const open=rows.timeline.split('<details')[0];
-   assert.ok((open.match(/<section/g)||[]).length<=4);
-  }
-  assert.ok(seen.size>40,String(seen.size));
+test('Hesaplanan her temasın iki dilde başlığı ve metni vardır',()=>{
+ for(const p of [5,6,7,8,9])for(const k of [0,1,2,3,4,16,17])for(const ang of k>15?[0,180]:[0,90,180,120]){
+  const id=[p,k,ang].join();
+  assert.match(headOf(p,k,ang),/^[^|]+\|[^|]+$/,id);for(const age of [20,50])assert.match(contactText(p,k,ang,true,age),/^[^|]+\|[^|]+$/,id);
+  assert.notEqual(contactText(p,k,ang,true,20),contactText(p,k,ang,true,50));
+  if(!isDoor(p,k,ang))assert.match(contactText(p,k,ang,false),/^[^|]+\|[^|]+$/,id);
  }
+ const heads=[fast,sudden,deep].flatMap(m=>Object.values(m.heads)).concat(...Object.values(chapters.heads));
+ assert.equal(new Set(heads).size,heads.length);
+});
+// The dated part of the report for one birth, as the page puts it together.
+const today='2026-12-22';
+function lived(jd,en,site=home){
+ const at=t=>new Date((t-2440587.5)*864e5).toISOString().replace('T',' ').slice(0,16).replace(':','.'),local=rows=>rows.map(([t,...a])=>[at(t),...a]);
+ const ageAt=d=>Math.floor((Date.parse(d.slice(0,10))/864e5+2440587.5-jd)/365.2422),birthYear=+at(jd).slice(0,4),start=birthYear+ageAt(today),c=terms(en);
+ const sky=calculate(swe,{jd,home:site,base:site,locations:[site],birthYear,start}),b=sky.natal[1];
+ for(const ch of sky.solar)ch.date=at(ch.t);
+ const turns={shared:local(thresholds(swe,b)),own:local(encounters(swe,b)),chapters:local(progressed(swe,b))};
+ const rows=periodRows(local(scan(swe,b,start)),turns,b,ageAt,c,{today,from:start}),own=ownTurns(turns,b,ageAt);
+ return {b,start,ageAt,turns,own,rows,solar:sky.solar,years:yearRows(sky.solar,turns.own,own,rows.marks,b,start,c)};
+}
+let seed=11;const random=()=>(seed=seed*16807%2147483647)/2147483647;
+const births=Array.from({length:14},()=>[swe.julday(1968+Math.floor(random()*36),1+Math.floor(random()*12),1+Math.floor(random()*28),random()*24),{city:'T',lat:36+random()*6,lon:26+random()*18}]);
+const kept=new Map(),person=(i,en=false)=>{const k=i+'/'+en;if(!kept.has(k))kept.set(k,lived(births[i][0],en,births[i][1]));return kept.get(k)},everyone=en=>births.map((_,i)=>person(i,en));
+const phrases=html=>html.replace(/<li[\s\S]*?<\/li>|<small[\s\S]*?<\/small>|<button[\s\S]*?<\/button>/g,'').replace(/<[^>]+>/g,'\n').split(/\n|(?<=[.?!”])\s+/).map(x=>x.trim()).filter(x=>x.length>40);
+const common=(a,b)=>{const A=new Set(a),B=new Set(b);return [...A].filter(x=>B.has(x)).length/Math.min(A.size,B.size)};
+const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
+const pairs=(list,f)=>list.flatMap((a,i)=>list.slice(i+1).map(b=>f(a,b)));
+test('Yıllar ve kırılmalar kişiden kişiye değişir, kişinin kendi yıllarında tekrar etmez',()=>{
+ for(const en of [false,true]){
+  const people=everyone(en);
+  for(const p of people)assert.doesNotMatch(p.rows.timeline+p.rows.windows+p.years.map(y=>y.title+y.html).join(''),/undefined|NaN|\[object|°|\|/);
+  const now=p=>p.years.filter(y=>!y.past),gone=p=>p.years.filter(y=>y.past),text=list=>phrases(list.map(y=>y.html).join('').replace(/<p class="look">.*?<\/p>/g,''));
+  // Two people of the same year of life.
+  const same=mean(pairs(people,(a,b)=>common(text([now(a)[0]]),text([now(b)[0]]))));
+  assert.ok(same<.06,'aynı yıl '+same);
+  const whole=mean(pairs(people,(a,b)=>common(text(now(a)),text(now(b)))));
+  assert.ok(whole<.6,'bütün yıllar '+whole);
+  // Nothing is told twice to the same person: neither inside the years nor between the years and the turning points.
+  for(const p of people){const all=[...text(p.years),...phrases(p.rows.timeline)],repeated=all.length-new Set(all).size;assert.ok(repeated<=all.length*.03,'kendi içinde '+repeated+'/'+all.length)}
+  const own=p=>phrases(p.rows.timeline.split('<h3 class="band">')[1]);
+  const turning=mean(pairs(people,(a,b)=>common(own(a),own(b))));
+  assert.ok(turning<.35,'kırılma '+turning);
+ }
+});
+test('Kişisel kırılmaların yaşları kişiye özeldir, ortak eşikler ayrı başlıktadır',()=>{
+ const people=everyone(false),count=new Map();
+ for(const p of people){
+  assert.ok(p.own.length>=10&&p.own.length<=16);
+  for(const a of new Set(p.own.map(e=>p.ageAt(e.dates[0]))))count.set(a,(count.get(a)||0)+1);
+  const [,own,all]=p.rows.timeline.split('<h3 class="band">');
+  assert.match(own,/^Yalnız sana ait kırılmalar/);assert.match(all,/^Herkesin geçtiği yaş eşikleri/);
+  assert.doesNotMatch(own,/Satürn dönüşü|Ay düğümü dönüşü/);
+  assert.ok((own.split('<details')[0].match(/<section/g)||[]).length<=6);
+ }
+ assert.ok(Math.max(...count.values())<=births.length*.5,'en sık yaş '+Math.max(...count.values()));
+});
+test('Her kırılma bir yıla bağlıdır ve düğmesi var olan bir bölüme gider',()=>{
+ for(const p of everyone(false)){
+  const html=p.rows.timeline+p.rows.windows,ids=[...html.matchAll(/data-turn="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const y of p.years){
+   for(const [,id] of y.html.matchAll(/data-goto="([^"]+)"/g))assert.ok(ids.includes(id),id);
+   // A subject that returns points to the year where its text stands.
+   for(const [,i,head] of y.html.matchAll(/data-year="([^"]+)">([^<:]+)</g))assert.ok(p.years[i].html.includes('<h3>'+head+'</h3>'),head);
+  }
+  for(const m of p.rows.marks.filter(m=>m.own)){
+   const i=p.solar.findLastIndex(ch=>ch.date<=m.dates[0]);
+   if(i>=0&&i<p.solar.length-1)assert.ok(p.years[i].mark&&p.years[i].html.includes('data-goto="'+m.id+'"'),m.id);
+  }
+ }
+});
+test('Yılın yönetici gezegeni yükselenden sayılır, her on iki yılda başa döner',()=>{
+ const b=chart(swe,time,home),asc=Math.floor(b.x[16]/30),ruler=[4,3,2,1,0,2,3,4,5,6,6,5];
+ for(let age=18;age<60;age++)assert.equal(rulerOfYear(b,age),ruler[(asc+age)%12]);
+});
+test('Yaşanmış yıl geçmiş zamanla, önündeki yıl geniş zamanla anlatılır',()=>{
+ const p=person(0);
+ for(const y of p.years){
+  assert.equal(/class="look"/.test(y.html),y.past);
+  if(!y.past)assert.ok((y.html.match(/class="portrait"|data-goto=|data-year=/g)||[]).length>=2);
+ }
+ assert.ok(p.years.filter(y=>y.past&&/data-event|data-year|data-goto/.test(y.html)).length>=p.years.filter(y=>y.past).length*.9);
+});
+test('On sekize basılan yıl süren kırılma görünür, yüz yaşa söz verilmez',()=>{
+ const b=chart(swe,time,home),c=terms(false),age=d=>Math.floor((Date.parse(d.slice(0,10))-Date.parse('2008-09-16'))/864e5/365.2422),options={today:'2026-12-22',from:2026};
+ const own=['2026-08-12 10.00','2026-10-11 10.00','2027-05-20 10.00'].map(d=>[d,7,16,0]);
+ assert.match(periodRows([],{own},b,age,c,options).timeline,/Şu an buradasın/);
+ const chapters=[['2027-05-20 10.00','new',100]];
+ assert.match(periodRows([],{chapters},b,()=>40,c,options).timeline,/otuz yıl|uzun yıl/);
+ assert.doesNotMatch(periodRows([],{chapters},b,()=>85,c,options).timeline,/otuz yıl|uzun yıl/);
 });
 test('Çocuğa aşk ve kariyer, ileri yaşta olana terfi dönemi yazılmaz',()=>{
  const b=chart(swe,time,home),c=terms(false),at=y=>[y+'-05-01 10.00'];
  const list=[2010,2030,2075,2095].flatMap(y=>[17,18,3,20,19,5].map(k=>[...at(y),5,k]));
- const rows=periodRows(list,[2010,2030,2080].map(y=>[...at(y),6,17,false,0]),b,d=>+d.slice(0,4)-2000,c,{today:'2010-04-01',from:2010});
+ const rows=periodRows(list,{},b,d=>+d.slice(0,4)-2000,c,{today:'2010-04-01',from:2010});
  const part=t=>rows.windows.split('<section').find(x=>x.includes('>'+t+'<'))||'';
  assert.deepEqual([...part('İş ve kariyer').matchAll(/(\d+) yaş/g)].map(x=>+x[1]),[30]);
  assert.deepEqual([...part('Evlilik ve ortaklık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
  assert.deepEqual([...part('Aşk ve arkadaşlık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30,75]);
- assert.deepEqual([...rows.timeline.matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
-});
-test('On sekize basılan yıl süren kırılma görünür, yüz yaşa söz verilmez',()=>{
- const b=chart(swe,time,home),c=terms(false),age=d=>Math.floor((Date.parse(d.slice(0,10))-Date.parse('2008-09-16'))/864e5/365.2422);
- const turn=['2026-08-12 10.00','2026-10-11 10.00','2027-05-20 10.00'].map(d=>[d,7,16,false,0]);
- assert.match(periodRows([],turn,b,age,c,{today:'2026-12-22',from:2026}).timeline,/Şu an buradasın/);
- const old=periodRows([],[],b,()=>95,c,{today:'2026-12-22',from:2026}).timeline;
- assert.doesNotMatch(old,/otuz yıl/);
 });

@@ -32,11 +32,13 @@ const clean=s=>s.replace(/\s+/g,' ').trim();
 // The words of the report in reading order. Controls, tables and calculation details stay on the page.
 export function collect(root){
  const items=[],skip='.tech,nav,#natal,#bigThree,.actions,.skytools,#themes,#carto,.share,#chartTitle,#birthInfo,#yontem,#citiesInfo,#yearIntro,#feedback';
- for(const el of root.querySelectorAll('h2,h3,h4,p,small,ul.when,summary,[data-year]')){
+ for(const el of root.querySelectorAll('h2,h3,h4,p,small,ul.when,summary,[data-year],[data-goto]')){
   if(el.closest(skip)||el.tagName!=='SUMMARY'&&el.closest('summary'))continue;
   const box=el.closest('details');
   if(box&&[...box.children].some(x=>x.matches('.wheel')))continue;
   if(el.matches('ul')){items.push({kind:'when',text:[...el.children].map(x=>clean(x.textContent)).join('\n')});continue}
+  if(el.closest('.breaks')&&el.tagName==='SMALL')continue;
+  if(el.matches('.breaks button')){items.push({kind:'own',text:[...el.childNodes].map(x=>clean(x.textContent)).filter(Boolean).join(' · ')});continue}
   if(el.matches('[data-year]')){items.push({kind:'row',text:[...el.children].map(x=>clean(x.textContent)).join('   ')});continue}
   if(el.tagName==='SUMMARY'){
    const small=el.querySelector('small');

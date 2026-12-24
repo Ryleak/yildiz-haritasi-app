@@ -2,7 +2,7 @@ import {cpSync,copyFileSync,mkdirSync,readdirSync,readFileSync,rmSync,writeFileS
 import {createHash} from 'node:crypto';
 mkdirSync('dist/vendor',{recursive:true});
 // Drop obsolete generated story bundles when upgrading an existing local build.
-for(const name of ['aspect-stories','combined','contexts','house-stories','interpret','pair-notes','reading','scenes','sign-stories','story','synthesis','houses-en','cusps','aspect-examples','portrait','thread','scopes']){
+for(const name of ['aspect-stories','combined','contexts','house-stories','interpret','pair-notes','reading','scenes','sign-stories','story','synthesis','houses-en','cusps','aspect-examples','portrait','thread','scopes','turns','ages-text']){
  rmSync('dist/'+name+'.js',{force:true});
 }
 cpSync('src','dist',{recursive:true});
