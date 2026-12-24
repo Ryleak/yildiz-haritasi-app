@@ -16,6 +16,7 @@ import * as fast from '../src/transits-1.js';
 import * as sudden from '../src/transits-2.js';
 import * as deep from '../src/transits-3.js';
 import * as chapters from '../src/chapters.js';
+import * as before from '../src/past-heads.js';
 import {adult as grown} from '../src/past-1.js';
 import {adult as remade} from '../src/past-2.js';
 import * as life from '../src/life.js';
@@ -179,7 +180,33 @@ test('Hesaplanan her temasın iki dilde başlığı ve metni vardır',()=>{
   if(!isDoor(p,k,ang))assert.match(contactText(p,k,ang,false),/^[^|]+\|[^|]+$/,id);
  }
  const heads=[fast,sudden,deep].flatMap(m=>Object.values(m.heads)).concat(...Object.values(chapters.heads));
- assert.equal(new Set(heads).size,heads.length);
+ // Neither language may use one title for two subjects.
+ for(const list of [heads,[...Object.values(before.contacts),...Object.values(before.chapters).flat(),...Object.values(before.thresholds)]])for(const i of [0,1]){
+  const said=list.map(h=>h.split('|')[i]);assert.deepEqual(said.filter((h,n)=>!h||said.indexOf(h)!==n),[]);
+ }
+ for(const p of [5,6,7,8,9])for(const k of [0,1,2,3,4,16,17])for(const ang of k>15?[0,180]:[0,90,180,120])assert.match(headOf(p,k,ang,true),/^[^|]+\|[^|]+$/);
+ for(const kind of ['new','full','sun'])assert.equal(before.chapters[kind].length,12);
+ assert.deepEqual(Object.keys(before.thresholds).sort(),Object.keys(shared).sort());
+});
+test('Her yılın adı kişiye aittir, tekrar etmez ve yaşanmışsa geçmiş zamanlıdır',()=>{
+ const common=Object.entries(shared).map(([k,v])=>[v[0],before.thresholds[k]]).flat();
+ for(const en of [false,true]){
+  const lived=new Set([...Object.values(before.contacts),...Object.values(before.chapters).flat()].map(h=>h.split('|')[+en]));
+  const list=everyone(en),general=new Set(common.map(h=>h.split('|')[+en])),present=new Set([fast,sudden,deep].flatMap(m=>Object.values(m.heads)).concat(...Object.values(chapters.heads)).map(h=>h.split('|')[+en]).filter(h=>!lived.has(h)));
+  for(const p of list){
+   const names=p.years.map(y=>y.title);
+   assert.deepEqual(names.filter((n,i)=>!n||names.indexOf(n)!==i),[]);
+   assert.ok(names.every(n=>!general.has(n)));
+   assert.deepEqual(p.years.filter(y=>y.past&&present.has(y.title)).map(y=>y.title),[]);
+   // Every lived year has a text of its own or a turning point.
+   assert.ok(p.years.filter(y=>y.past&&!y.mark&&!y.html.includes('data-event')).length<=1);
+   const mains=p.years.filter(y=>!y.past).map(y=>y.html.match(/<h3>(?:Yılın ana konusu|The main subject of the year)<\/h3>.*?<p>(.*?)<\/p>/)?.[1]).filter(Boolean);
+   assert.equal(new Set(mains).size,mains.length);
+  }
+  // Two people of the same age do not read the same title.
+  const same=mean(pairs(list,(a,b)=>mean(a.solar.flatMap((ch,i)=>{const j=b.solar.findIndex(x=>x.age===ch.age);return j<0?[]:[+(a.years[i].title===b.years[j].title)]}))));
+  assert.ok(same<.03,'aynı başlık '+same);
+ }
 });
 // The dated part of the report for one birth, as the page puts it together.
 const today='2026-12-22';

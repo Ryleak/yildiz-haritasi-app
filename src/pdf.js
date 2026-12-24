@@ -31,7 +31,7 @@ const breathe=()=>new Promise(done=>{const c=new MessageChannel();c.port1.onmess
 const clean=s=>s.replace(/\s+/g,' ').trim();
 // The words of the report in reading order. Controls, tables and calculation details stay on the page.
 export function collect(root){
- const items=[],skip='.tech,nav,#natal,#bigThree,.actions,.skytools,#themes,#carto,.share,#chartTitle,#birthInfo,#yontem,#citiesInfo,#yearIntro,#feedback';
+ const items=[],skip='.tech,nav,.lifeline,#natal,#bigThree,.actions,.skytools,#themes,#carto,.share,#chartTitle,#birthInfo,#yontem,#citiesInfo,#yearIntro,#feedback';
  for(const el of root.querySelectorAll('h2,h3,h4,p,small,ul.when,summary,[data-year],[data-goto]')){
   if(el.closest(skip)||el.tagName!=='SUMMARY'&&el.closest('summary'))continue;
   const box=el.closest('details');

@@ -21,7 +21,7 @@ export const heads={
   'Evinin gerçeğini açıkça görürsün|You see your home clearly',
   'Kalbinin seçtiği ortaya çıkar|What your heart chose is plain',
   'Düzenli emeğin sonuç verir|Your steady effort shows results',
-  'İlişkinin adını koyarsın|You settle where the relationship stands',
+  'Aranızdaki bağ netleşir|You settle where the relationship stands',
   'Kime güvendiğini anlarsın|You know whom you trust',
   'İnandığını hayatta sınarsın|You test what you believe',
   'Yaptığın iş göz önüne çıkar|Your work is there to see',

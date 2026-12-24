@@ -1,11 +1,13 @@
 import {terms,cityOf} from './evidence.js';
 import {themes,cityMatches,cityReading,ownTurns,periodRows,personal,strength,lineLabel} from './periods.js';
 import {yearRows} from './years.js';
+import {lifeLine} from './lifeline.js';
 import {readChart} from './analysis.js';
 import {roleReading} from './captions.js';
 import {en} from './language.js';
 const $=id=>document.getElementById(id);
 export const english={İstanbul:'Istanbul',İzmir:'Izmir',Selanik:'Thessaloniki',Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'};
+const soften=el=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{opacity:.25},{opacity:1}],{duration:220,easing:'ease-out'})};
 export function skyGuide(sky,profile,preview=false){
  const {natal,rel,solar,places,events}=sky, birth=natal[1];
  const own=[profile.home,profile.base,profile.other].filter(s=>s?.names);
@@ -81,24 +83,39 @@ export function skyGuide(sky,profile,preview=false){
   const group=(title,past)=>{const list=solar.map((ch,i)=>years[i].past===past?option(ch,i):'').join('');return list&&`<optgroup label="${title}">${list}</optgroup>`};
   const row=(ch,i)=>`<button data-year="${i}"${years[i].mark?' class="mark"':''}><b>${ch.year} · ${ch.age}</b><span>${years[i].title}</span></button>`;
   const rows=past=>solar.map((ch,i)=>years[i].past===past?row(ch,i):'').join('');
-  $('returns').innerHTML=`<div class="skytools one"><label>${t('Yıl','Year')}<select id="year">${group(t('Bu yıl ve sonrası','This year and later'),false)+group(t('Yaşadığın yıllar','Years you have lived'),true)}</select></label></div><div id="yearText"></div>
+  const chip=(ch,i)=>`<button type="button" data-pick="${i}" title="${years[i].title}" class="${(years[i].past?'gone':'')+(years[i].mark?' mark':'')}"><b>${ch.year}</b><span>${ch.age}${t(' yaş','')}</span></button>`;
+  $('returns').innerHTML=`<div class="skytools yearpick"><button type="button" class="round" id="yearBack" aria-label="${t('Önceki yıl','Previous year')}">${arrow('m15 5-7 7 7 7')}</button><label><span class="unseen">${t('Yıl','Year')}</span><select id="year">${group(t('Bu yıl ve sonrası','This year and later'),false)+group(t('Yaşadığın yıllar','Years you have lived'),true)}</select></label><button type="button" class="round" id="yearOn" aria-label="${t('Sonraki yıl','Next year')}">${arrow('m9 5 7 7-7 7')}</button><div class="yearstrip">${solar.map(chip).join('')}</div></div><div id="yearText"></div>
   <details class="more"><summary>${t('Önündeki yılları bir arada gör','See the years ahead together')}</summary><div class="rows">${rows(false)}</div></details>${present?`
   <details class="more"><summary>${t('Yaşadığın yılları bir arada gör','See the years you have lived')}</summary><div class="rows">${rows(true)}</div></details>`:''}`;
   $('year').value=kept;$('year').onchange=renderYear;renderYear();
+  for(const [id,step] of [['yearBack',-1],['yearOn',1]])$(id).onclick=()=>pickYear(+$('year').value+step);
  }
+ const arrow=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+ function pickYear(i){if(!solar[i])return;$('year').value=i;renderYear();soften($('yearText'))}
  function renderYear(){
-  const i=+$('year').value,ch=solar[i];
+  const i=+$('year').value,ch=solar[i],strip=$('returns').querySelector('.yearstrip'),chip=strip.children[i];
+  for(const b of strip.children)b.setAttribute('aria-pressed',b===chip);
+  strip.scrollTo({left:chip.offsetLeft-(strip.clientWidth-chip.offsetWidth)/2});
+  $('yearBack').disabled=!i;$('yearOn').disabled=i===solar.length-1;
   $('yearText').innerHTML=years[i].html+`<details class="more"><summary>${ch.year} ${t('yılının haritası','chart')}</summary>${wheel(ch,0)}<small>${display(ch.city)} · ${date(ch.date)} · ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}</small></details>`;
  }
  $('returns').onclick=e=>{
-  const r=e.target.closest('[data-year]'),go=e.target.closest('[data-goto]');
+  const r=e.target.closest('[data-year]'),chip=e.target.closest('[data-pick]');
+  if(chip)pickYear(+chip.dataset.pick);
   if(r){$('year').value=r.dataset.year;renderYear();$('yillar').scrollIntoView();$('year').focus({preventScroll:true})}
-  if(go){
-   const el=document.querySelector(`[data-turn="${go.dataset.goto}"]`);
-   for(let box=el;box;box=box.parentElement)if(box.tagName==='DETAILS')box.open=true;
-   el?.scrollIntoView({block:'start'});
-  }
+  visit(e);
  };
+ // Opens the turning point a button names and marks it for a moment, so the eye finds it after the jump.
+ function visit(e){
+  const go=e.target.closest('[data-goto]'),el=go&&document.querySelector(`[data-turn="${go.dataset.goto}"]`);
+  if(!el)return;
+  for(let box=el;box;box=box.parentElement)if(box.tagName==='DETAILS')box.open=true;
+  el.scrollIntoView({block:'start'});
+  for(const old of document.querySelectorAll('.found'))old.classList.remove('found');
+  void el.offsetWidth;el.classList.add('found');
+  const goal=el.tagName==='DETAILS'?el.firstElementChild:el;if(goal===el)el.tabIndex=-1;goal.focus({preventScroll:true});
+ }
+ $('lifeline').onclick=visit;
 
  const ageAt=d=>moment.tz(d,'YYYY-MM-DD HH.mm',profile.base.zone).tz(profile.home.zone).diff(moment.tz(profile.ms,profile.home.zone),'years');
  drawYears();
@@ -156,6 +173,7 @@ export function skyGuide(sky,profile,preview=false){
   const rows=periodRows(list,turns,birth,ageAt,context,{today:alive?today:'',from:profile.start});
   $('windows').innerHTML=rows.windows;
   $('timeline').innerHTML=rows.timeline;
+  lifeLine($('lifeline'),rows.marks,ageAt,alive?ageAt(today+' 12.00'):0,t);
   drawYears(turns,rows.marks);
  };
  // The page restores the same reading after a change of language.

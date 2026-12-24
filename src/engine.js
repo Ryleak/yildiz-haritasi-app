@@ -38,8 +38,8 @@ export function calculate(s,{jd,home,base,locations,birthYear,start}){
  const natal=[-10,0,10].map(m=>chart(s,jd+m/1440,home));
  const b=natal[1];
  b.light=s.pheno_ut(jd,1,4)[1];
- // Year readings speak of work and love, so they begin at eighteen and stop at a hundred. Lived years stay in the list.
- const first=birthYear+18,last=Math.min(Math.max(start,first)+30,birthYear+100);
+ // Readings of the years ahead speak of work and love, so they begin at eighteen and stop at a hundred. An adult also looks back to fifteen.
+ const first=birthYear+(start-birthYear>=18?15:18),last=Math.min(Math.max(start,first)+30,birthYear+100);
  const solar=Array.from({length:last-first+1},(_,i)=>{
   const year=first+i,age=year-birthYear;
   // One full revolution per tropical year, including New Year and leap day birthdays.
@@ -94,11 +94,16 @@ function crossings(pos,goals,begin,end){
  return list;
 }
 const search=(s,b,rows,until)=>[...new Set(rows.map(r=>r[0]))].flatMap(p=>crossings(t=>s.calc_ut(t,planets[p<11?p:p-1],4)[0],
- rows.filter(r=>r[0]===p).flatMap(([,k,ang])=>(ang%180?[ang,360-ang]:[ang]).filter(off=>p!==k||off<=180).map(off=>[wrap(b.x[k]+off),[p,k,ang]])),
+ rows.filter(r=>r[0]===p).flatMap(([,k,ang])=>(ang%180?[ang,360-ang]:[ang]).filter(off=>p!==k||off<=180||p===6||p===7).map(off=>[wrap(b.x[k]+off),[p,k,ang]])),
  b.t+12*365.2422,b.t+until*365.2422)).sort((a,b)=>a[0]-b[0]);
 // Thresholds everyone crosses at about the same age: a planet, its own natal place, the angle reached.
-const cycles=[[6,6,0],[6,6,180],[7,7,180],[7,7,0],[8,8,90],[9,9,90],[12,12,0],[10,10,0]];
-export const thresholds=(s,b)=>search(s,b,cycles,91);
+const cycles=[[7,7,90],[5,5,0],[6,6,90],[6,6,0],[6,6,180],[7,7,180],[7,7,0],[8,8,90],[9,9,90],[12,12,0],[10,10,0]];
+export function thresholds(s,b){
+ const list=search(s,b,cycles,91),moon=d=>diff(s.calc_ut(b.t+d,1,4)[0],b.x[1]);
+ // One day after birth stands for one year. The Moon comes back to its own place once, near twenty-seven.
+ let lo=26,hi=29;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(moon(m)<0)lo=m;else hi=m}
+ return [...list,[b.t+lo*365.2422,1,1,0]].sort((a,z)=>a[0]-z[0]);
+}
 // Slow planets meeting the seven most personal points of the chart. Their dates differ from person to person.
 const contacts=[5,6,7,8,9].flatMap(p=>[0,1,2,3,4,16,17].flatMap(k=>(k>15?[0,180]:[0,90,180,120]).map(ang=>[p,k,ang])));
 export const encounters=(s,b)=>search(s,b,contacts,101);

@@ -17,9 +17,9 @@
 <body>
 <header id="baslangic">
 <button id="menu" class="round" hidden aria-label="Bölümler" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-<a class="brand" href="#baslangic"><img src="./star.svg" width="35" height="35" alt="">Yıldız Haritası</a>
+<a class="brand" href="#baslangic"><img src="./star.svg" width="35" height="35" alt="">Yıldız Haritası</a><span id="here" aria-hidden="true"></span>
 <div class="spacer"></div><button id="language" type="button">EN</button>
-<button id="edit" hidden>Bilgileri düzenle</button><button id="reset" hidden>Yeni harita</button><button id="info">Nasıl çalışır?</button>
+<button id="info">Nasıl çalışır?</button>
 <button class="round" id="theme" aria-label="Koyu tema" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.4a9 9 0 1 0 10.5 10.6Z"/></svg></button>
 </header>
 <main id="entry">
@@ -48,8 +48,8 @@
 <div id="example"><div id="sampleChart" aria-hidden="true"></div><button id="demo" disabled>Örnek haritayı incele <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button><strong>Mustafa Kemal Atatürk</strong><small>4 Ocak 1881 · 11.33 · Selanik</small><small>Kesin doğum kaydı yok. Tarih ve saat varsayılmıştır.</small></div>
 </main>
 <div id="output" hidden>
-<button id="veil" aria-label="Menüyü kapat" hidden></button>
-<aside id="rail"><nav id="links" aria-label="Harita bölümleri"></nav><a href="#harita" class="up">Haritaya dön ↑</a></aside>
+<button id="veil" aria-label="Menüyü kapat"></button>
+<aside id="rail"><nav id="links" aria-label="Harita bölümleri"></nav><div class="railtools"><button id="edit">Bilgileri düzenle</button><button id="reset">Yeni harita</button></div></aside>
 <main class="sky-mode" id="harita">
 <article id="text">
 <h1 id="chartTitle" tabindex="-1"></h1>
@@ -65,7 +65,7 @@
 <h2 id="evler">Hayatının on iki alanı</h2><div id="houses" class="folds"></div>
 <h2 id="acilar">İçindeki uyum ve çatışmalar</h2><div id="aspectNotes"></div><div id="shapeNotes"></div>
 <h2 id="dugumler">Özel noktaların</h2><div id="extra" class="folds"></div>
-<h2 id="gecisler">Yaş dönemlerin</h2><p id="period"></p><div id="timeline"></div><div id="windows"></div>
+<h2 id="gecisler">Yaş dönemlerin</h2><p id="period"></p><div id="lifeline"></div><div id="timeline"></div><div id="windows"></div>
 <h2 id="yillar">Yıl yıl hayatın</h2><p id="yearIntro"></p><div id="returns"></div>
 <h2 id="dunya">Şehirlerin</h2><p id="citiesInfo"></p><div id="themes"></div><div id="atlas"></div>
 <h2 id="yontem">Hesap ve yöntem</h2><details class="tech"><summary>Hesap ayrıntısı</summary><p id="coordinates"></p><div id="calculation"></div><h3>Bütün geçişlerin takvimi</h3><div id="trRows"></div><div id="references"></div></details>

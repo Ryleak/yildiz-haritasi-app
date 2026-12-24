@@ -33,8 +33,8 @@ Doğum tarihini, saatini ve yerini gir. Uygulama haritanı tarayıcında hesapla
 | **Kişiliğin** | Güneş, Ay ve Yükselen burcun; nasıl biri olduğun ve insanların seni nasıl gördüğü. |
 | **Aşk, iş, para ve eğitim** | Hayatın dört büyük konusunda neye yatkın olduğun ve nerede zorlandığın. |
 | **Gezegenler, evler ve açılar** | On gezegen, hayatının on iki alanı, içindeki uyum ve çatışmalar. |
-| **Yaş dönemlerin** | Yalnız sana ait kırılmalar, herkesin geçtiği yaş eşikleri, şu an nerede olduğun ve kapıların açıldığı yaşlar. |
-| **Yıl yıl hayatın** | Önündeki yılların ana konusu, tarihli olayları ve duyguları; on sekiz yaşından bugüne yaşadığın yıllar ve kırılmaları. |
+| **Yaş dönemlerin** | Hayatını tek çizgide gösteren yaşam çizgisi, yalnız sana ait kırılmalar, herkesin geçtiği yaş eşikleri, şu an nerede olduğun ve kapıların açıldığı yaşlar. |
+| **Yıl yıl hayatın** | Önündeki yılların ana konusu, tarihli olayları ve duyguları; on beş yaşından bugüne yaşadığın yıllar ve kırılmaları. |
 | **Şehirlerin** | 30 şehir arasından aşk, kariyer, eğitim ve yuva için sana en uygun olanlar. |
 
 Yorumlar dolu paragraflar hâlindedir. Dereceler ve hesaplar rapor sonundaki “Hesap ayrıntısı” bölümündedir.

@@ -44,7 +44,7 @@ test('On iki burç, yüksek enlem ve iki yarımküre',()=>{
 test('Dönüşler, yer değişimi, geçiş anı ve artık gün',()=>{
  const input={jd:s.julday(2000,2,29,10),home:ist,base:ist,locations:[ist,{lat:-33,lon:-59,city:'Örnek'}],start:2025,birthYear:2000};
  const sky=calculate(s,input),b=sky.natal[1];
- assert.deepEqual([sky.solar[0].age,sky.solar.at(-1).age],[18,55]);
+ assert.deepEqual([sky.solar[0].age,sky.solar.at(-1).age],[15,55]);
  for(const c of sky.solar)near(c.x[0],b.x[0],.00001);
  assert.deepEqual(sky.rel[1].x.slice(0,14),b.x.slice(0,14));
  const events=scan(s,b,input.start);
@@ -56,19 +56,19 @@ test('Dizin yerel ve geçerli',()=>{
  assert.ok(rows.length>30000);
  assert.ok(rows.every(([n,,,x])=>n&&!/[<>]/.test(n)&&Math.abs(x)<=180));
 });
-test('Yıl listesi on sekizden başlar, yaşanmış yılları da içerir, yüz yaşında biter',()=>{
+test('Yıl listesi yetişkinde on beşten, çocukta on sekizden başlar, yüz yaşında biter',()=>{
  const run=(y,start)=>calculate(s,{jd:s.julday(y,6,10,9),home:ist,base:ist,locations:[ist],start,birthYear:y}).solar.map(c=>c.age);
  const ends=(y,start)=>{const list=run(y,start);assert.deepEqual(list,list.map((_,i)=>list[0]+i));return [list[0],list.at(-1)]};
  assert.deepEqual(ends(2020,2026),[18,48]);
- assert.deepEqual(ends(1931,2026),[18,100]);
- assert.deepEqual(ends(1990,2025),[18,65]);
+ assert.deepEqual(ends(1931,2026),[15,100]);
+ assert.deepEqual(ends(1990,2025),[15,65]);
 });
-test('14, 18 ve 29 herkeste aynı yaştadır, kişisel kırılmalar değildir',()=>{
+test('14, 18, 22, 24 ve 29 herkeste aynı yaştadır, kişisel kırılmalar değildir',()=>{
  const at=new Map(),ages=[];
  for(let n=0;n<14;n++){
   const jd=s.julday(1993,1+n%12,3+n,(n*7)%24),b=chart(s,jd,ist),age=t=>(t-jd)/365.2422;
-  for(const [key,p,ang,a,z] of [['14',6,180,12.7,16.4],['18',10,0,18.4,18.9],['29',6,0,28.3,30]]){
-   const hits=thresholds(s,b).filter(r=>r[1]===p&&r[3]===ang).map(r=>age(r[0])).filter(v=>v<31);
+  for(const [key,p,ang,a,z] of [['14',6,180,12.7,16.4],['18',10,0,18.4,18.9],['21',7,90,18,24],['22',6,90,20.5,23.5],['27',1,0,27.2,27.6],['24',5,0,23,24.7],['29',6,0,28.3,30]]){
+   const hits=thresholds(s,b).filter(r=>r[1]===p&&r[3]===ang).map(r=>age(r[0])).filter(v=>v>(p===5?13:12)&&v<31);
    assert.ok(hits.length&&hits.every(v=>v>=a&&v<=z),key+' '+hits);
   }
   const own=encounters(s,b).filter(([,p,k,ang])=>p>6&&(k<2||k>15)&&ang!==120).map(r=>Math.floor(age(r[0])));
@@ -81,7 +81,7 @@ test('14, 18 ve 29 herkeste aynı yaştadır, kişisel kırılmalar değildir',(
  assert.ok(new Set(ages.map(l=>Math.floor(l[0]))).size>6);
 });
 test('Ortak eşikler her kuşakta beklenen yaşta gelir',()=>{
- const range={'6,0':[[28,31],[57,61],[86,91]],'6,180':[[12,17],[42,47],[71,77]],'7,180':[[37,45]],'7,0':[[82,86]],'8,90':[[38,44]],'9,90':[[34,66]],'12,0':[[48,52]],'10,0':[[17,20],[36,39],[54,57],[73,76]]};
+ const range={'7,90':[[17.5,24.5],[59,67]],'1,0':[[27,28]],'5,0':[[11,12.6],[23,25],[35,37],[46,49],[58,61],[70,73],[82,85]],'6,90':[[20,24],[34,39],[49,54],[63,69],[78,84]],'6,0':[[28,31],[57,61],[86,91]],'6,180':[[12,17],[42,47],[71,77]],'7,180':[[37,45]],'7,0':[[82,86]],'8,90':[[38,44]],'9,90':[[34,66]],'12,0':[[48,52]],'10,0':[[17,20],[36,39],[54,57],[73,76]]};
  for(let n=0;n<16;n++){
   const jd=s.julday(1945+n*4,1+n%12,9,10),list=thresholds(s,chart(s,jd,ist)),seen=new Set();
   assert.deepEqual(list.map(r=>r[0]),list.map(r=>r[0]).sort((a,b)=>a-b));
@@ -89,7 +89,7 @@ test('Ortak eşikler her kuşakta beklenen yaşta gelir',()=>{
    const age=(t-jd)/365.2422,r=range[p+','+ang];seen.add(p+','+ang);
    if(age>=12)assert.ok(r&&r.some(([a,z])=>age>=a&&age<=z),[p,ang,age].join(' '));
   }
-  for(const key of ['6,0','6,180','7,180','8,90','10,0','12,0'])assert.ok(seen.has(key),key);
+  for(const key of ['1,0','7,90','5,0','6,90','6,0','6,180','7,180','8,90','10,0','12,0'])assert.ok(seen.has(key),key);
  }
 });
 test('Her temas gerçekten o açıdadır',()=>{

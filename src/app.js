@@ -100,12 +100,39 @@ function reset(){
 function entry(){
  document.body.classList.remove('report');closeMenu();
  $('entry').hidden=false;$('output').hidden=true;
- for(const key of ['menu','edit','reset'])$(key).hidden=true;
+ $('menu').hidden=true;$('here').textContent='';
  $('info').hidden=false;history.replaceState(null,'',route());window.scrollTo(0,0);
 }
-function closeMenu(){$('rail').classList.remove('open');$('menu').setAttribute('aria-expanded','false');$('veil').hidden=true}
+// The drawer follows the finger and goes where the movement was heading. Its open and closed states live in the style sheet.
+function setMenu(open){
+ $('rail').style.transform=$('veil').style.opacity='';$('rail').classList.remove('held');
+ $('rail').classList.toggle('open',open);$('veil').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',open);
+}
+const closeMenu=()=>setMenu(false);
+{
+ const rail=$('rail');let from=null,trail=[];
+ rail.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&rail.classList.contains('open')){from={x:e.clientX,y:e.clientY,on:false};trail=[]}});
+ rail.addEventListener('pointermove',e=>{
+  if(!from)return;
+  const dx=e.clientX-from.x;
+  if(!from.on){
+   if(Math.abs(e.clientY-from.y)>10&&Math.abs(e.clientY-from.y)>Math.abs(dx)){from=null;return}
+   if(Math.abs(dx)<10)return;
+   from.on=true;from.x=e.clientX;rail.setPointerCapture(e.pointerId);rail.classList.add('held');return;
+  }
+  const w=rail.offsetWidth,x=dx>0?dx*w*.55/(w+.55*dx)*.4:dx;
+  rail.style.transform=`translateX(${x}px)`;$('veil').style.opacity=Math.max(0,1+Math.min(0,x)/w);
+  trail=[...trail.slice(-4),[e.timeStamp,e.clientX]];
+ });
+ const release=e=>{
+  if(!from?.on){from=null;return}
+  const [t0,x0]=trail[0]||[0,0],[t1,x1]=trail.at(-1)||[1,0],speed=t1>t0&&e.timeStamp-t1<80?(x1-x0)/(t1-t0):0,end=e.clientX-from.x+speed*99;
+  from=null;setMenu(e.type==='pointercancel'||end>-rail.offsetWidth/2);
+ };
+ rail.addEventListener('pointerup',release);rail.addEventListener('pointercancel',release);
+}
 $('veil').onclick=closeMenu;
-$('menu').onclick=()=>{if($('rail').classList.contains('open'))return closeMenu();$('rail').classList.add('open');$('veil').hidden=false;$('menu').setAttribute('aria-expanded','true')};
+$('menu').onclick=()=>setMenu(!$('rail').classList.contains('open'));
 $('rail').onclick=e=>{if(e.target.closest('a'))closeMenu()};
 $('reset').onclick=reset;$('edit').onclick=()=>{history.pushState(null,'',route());entry()};
 document.querySelector('.brand').onclick=e=>{e.preventDefault();if(rendered)entry();else window.scrollTo(0,0)};
@@ -153,7 +180,7 @@ function navigate(){
   if($('output').hidden)return;
   const id=links.filter(([id])=>$(id).getBoundingClientRect().top<145).at(-1)?.[0]||'harita';
   if(id===lastHash)return;
-  lastHash=id;
+  lastHash=id;$('here').textContent=links.find(l=>l[0]===id)[1];
   for(const a of $('links').children)if(a.tagName==='A'){if(a.hash==='#'+id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
  }
  lastHash='';window.onscroll=track;track();
@@ -161,7 +188,7 @@ function navigate(){
 function reveal(){
  document.body.classList.add('report');
  $('entry').hidden=true;$('output').hidden=false;$('info').hidden=true;
- for(const key of ['menu','edit','reset'])$(key).hidden=false;
+ $('menu').hidden=false;
 }
 // Back from the form returns to the section of the report the reader came from.
 window.addEventListener('popstate',()=>{

@@ -45,7 +45,7 @@ function decorate(){
  for(const el of document.querySelectorAll('#text :is('+blocks+')')){
   if(el.id==='overview'||el.querySelector(':scope>.share')||!el.querySelector('p'))continue;
   const b=document.createElement('button');
-  b.type='button';b.className='share';b.innerHTML=icon+T('Kartını paylaş','Share as a card');
+  b.type='button';b.className='share';b.innerHTML=icon;b.title=T('Kartını paylaş','Share as a card');
   b.setAttribute('aria-label',T('Kartını paylaş: ','Share as a card: ')+clean((el.querySelector('summary')||el.querySelector('h3,h4')).textContent));
   el.append(b);
  }
