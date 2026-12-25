@@ -1,12 +1,12 @@
-import {love,work,money,study} from './life.js';
+import {love,money,workPath} from './life.js';
 import {sign} from './evidence.js';
 import {pointReading} from './points.js';
-// Each subject is read from the house of the planet that rules it.
-const subjects=[
- ['love','Aşk ve evlilik|Love and marriage',love,6],['work','İş ve kariyer|Work and career',work,9],
- ['money','Para|Money',money,1],['study','Eğitim ve yurt dışı|Study and life abroad',study,8]
-];
+// Love, career and money: each subject appears once, without repeating or contradicting itself.
 export function topics(b,paths,c){
  const say=v=>v.split('|')[+c.en];
- return subjects.map(([id,title,list,house])=>({id,title:say(title),text:[say(list[paths[house]]),...(id==='work'?[pointReading(17,sign(b.x[17]),b.h[17],c)]:[])]}));
+ return [
+  {id:'love',title:say('Aşk ve evlilik|Love and marriage'),text:[say(love[paths[6]])]},
+  {id:'work',title:say('İş ve kariyer|Work and career'),text:[pointReading(17,sign(b.x[17]),c)+' '+say(workPath[paths[9]])]},
+  {id:'money',title:say('Para|Money'),text:[say(money[paths[1]])]}
+ ];
 }

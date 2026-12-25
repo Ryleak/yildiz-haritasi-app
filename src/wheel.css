@@ -4,10 +4,14 @@
 .sky-mode #text>h1+p{color:var(--muted);font-size:.9rem}
 .sky-mode #text>h2{margin-top:4.2rem}
 #bigThree{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 10px}
-#bigThree a{color:inherit;text-decoration:none;border-radius:16px;background:var(--wash);display:grid;justify-content:start;justify-items:start;line-height:1.3;text-align:left;padding:14px 16px;gap:3px;transition:transform .22s var(--ease)}#bigThree a:active{transform:scale(.97);transition-duration:.08s}
+#bigThree a{position:relative;overflow:hidden;color:inherit;text-decoration:none;border-radius:16px;background:var(--wash);border:1px solid color-mix(in srgb,var(--line),transparent 25%);display:grid;justify-content:start;justify-items:start;line-height:1.3;text-align:left;padding:14px 16px;gap:3px;transition:transform .22s var(--ease),border-color .18s}#bigThree a:active{transform:scale(.97);transition-duration:.08s}
+@media(hover:hover){#bigThree a:hover{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}}
+#bigThree .miniStar{position:absolute;top:10px;right:12px;width:34px;height:34px;color:var(--gold);opacity:.65;pointer-events:none}
+#bigThree .miniStar line{stroke:currentColor;stroke-width:3;stroke-linecap:round;opacity:.55}
+#bigThree .miniStar circle{fill:currentColor}
 #bigThree a span{color:var(--muted);font-size:.8rem}
 #bigThree b{font-size:1.55rem}
-@container (max-width:460px){#bigThree{gap:7px}#bigThree a{padding:11px 10px;border-radius:13px}#bigThree b{font-size:1.22rem}#bigThree span{font-size:.74rem}}
+@container (max-width:460px){#bigThree{gap:7px}#bigThree a{padding:11px 10px;border-radius:13px}#bigThree b{font-size:1.22rem}#bigThree span{font-size:.74rem}#bigThree .miniStar{width:24px;height:24px;top:8px;right:8px}}
 .skylinks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 30px}
 .skylinks a{display:flex;align-items:center;min-height:54px;padding:10px 16px;border:1px solid color-mix(in srgb,var(--line),var(--muted) 22%);border-radius:14px;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.25;transition:transform .22s var(--ease),background-color .15s}.skylinks a:active{transform:scale(.97);background:var(--wash)}
 @media(hover:hover){.skylinks a:hover{background:var(--wash)}}

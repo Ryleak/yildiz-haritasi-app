@@ -1,13 +1,14 @@
 import Swiss from './vendor/src/swisseph.js';
-import {calculate,scan,thresholds,encounters,progressed} from './engine.js';
+import {calculate,chart,scan,encounters,progressed} from './engine.js';
 const swe=new Swiss();
 const ready=swe.initSwissEph();
 self.onmessage=async ({data})=>{
  try{
   await ready;
+  if(data.mode==='chart'){postMessage({single:chart(swe,data.jd,data.home)});return}
   const sky=calculate(swe,data);
   postMessage({sky});
   const b=sky.natal[1];
-  postMessage({events:scan(swe,b,data.start),turns:{shared:thresholds(swe,b),own:encounters(swe,b),chapters:progressed(swe,b)}});
+  postMessage({events:scan(swe,b,data.start),turns:{own:encounters(swe,b),chapters:progressed(swe,b)}});
  }catch(e){console.error(e.message);postMessage({failed:true})}
 };

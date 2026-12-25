@@ -158,15 +158,15 @@ controls();
 $('language').onclick=()=>{
  const active=document.body.classList.contains('report');
  const target=lastHash;
- const state=active?[...$('text').querySelectorAll('select')].map(s=>s.value):[];
+ const state=active?[...$('text').querySelectorAll('select:not(#synastryForm select)')].map(s=>s.value):[];
  swap();controls();for(const [id,f] of Object.entries(fields))if(f.site&&f.row)$(id).value=label(f.row);history.replaceState(null,'',route());
  if(sample)$('sampleChart').innerHTML=skyGuide(sample.sky,sample.profile,true);
  if(active&&latest){
   const {sky,profile,list,turns}=latest;
-  const city=latest.fill.city();
-  const callback=draw(sky,profile);latest.fill=callback;
+  const city=latest.fill.city(),saved=latest.fill.state?.()||{};
+  const callback=draw(sky,profile,saved);latest.fill=callback;
   if(list)callback(list,turns);
-  [...$('text').querySelectorAll('select')].forEach((el,i)=>{
+  [...$('text').querySelectorAll('select:not(#synastryForm select)')].forEach((el,i)=>{
    if(state[i]!==undefined&&Array.from(el.options).some(o=>o.value===state[i])){
     el.value=state[i];el.dispatchEvent(new Event('change',{bubbles:true}));
    }
@@ -206,12 +206,47 @@ window.addEventListener('popstate',()=>{
 let unfolded=[];
 window.addEventListener('beforeprint',()=>{unfolded=[...$('text').querySelectorAll('details:not([open]):not(.tech)')];for(const el of unfolded)el.open=true});
 window.addEventListener('afterprint',()=>{for(const el of unfolded)el.open=false;unfolded=[]});
-function draw(sky,profile){
+function bindCity(input,list,onPick){
+ let active=0,results=[];
+ const close=()=>{list.hidden=true};
+ const show=()=>{
+  const t=fold(input.value),q=Object.hasOwn(alias,t)?alias[t]:t;
+  results=(q?rows.filter(r=>r.key.startsWith(q)||r.province.startsWith(q)).sort((a,b)=>(b.key===q)-(a.key===q)||(b[1]==='TR')-(a[1]==='TR')):rows.filter(r=>r[1]==='TR')).slice(0,10);
+  list.replaceChildren();active=0;
+  for(const [i,r] of results.entries()){
+   const el=document.createElement('div');el.textContent=label(r);
+   el.onmousedown=e=>e.preventDefault();
+   el.onclick=()=>{input.value=label(r);onPick(rowSite(r));close()};
+   list.append(el);
+  }
+  if(!results.length)list.textContent=T('Yer bulunamadı.','No match.');
+  list.hidden=false;
+ };
+ input.oninput=()=>{onPick(null);show()};
+ input.onfocus=show;input.onblur=()=>setTimeout(close,150);
+ input.onkeydown=e=>{
+  if(e.key==='Escape')close();
+  if(!list.hidden&&results.length&&e.key==='Enter'){e.preventDefault();input.value=label(results[active]);onPick(rowSite(results[active]));close()}
+ };
+}
+function computePartner({day:dayStr,time:timeStr,site}){
+ const times=localTimes(moment,dayStr,timeStr,site.zone);
+ if(!times.length)return Promise.reject(Error(T('Bu saat o gün saat değişimi yüzünden yaşanmadı.','The clock skipped this local time on that day.')));
+ const ms=times[0];
+ if(ms>Date.now())return Promise.reject(Error(T('Doğum anı gelecekte olamaz.','Birth time cannot be in the future.')));
+ return new Promise((resolve,reject)=>{
+  const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+  w.onerror=()=>{w.terminate();reject(Error(T('Hesap tamamlanamadı.','Calculation failed.')))};
+  w.onmessage=e=>{w.terminate();if(e.data?.single)resolve(e.data.single);else reject(Error(T('Hesap tamamlanamadı.','Calculation failed.')))};
+  w.postMessage({mode:'chart',jd:ms/86400000+2440587.5,home:site});
+ });
+}
+function draw(sky,profile,saved={}){
  $('text').innerHTML=template;translate($('text'));
  $('references').innerHTML=library();
  $('chartTitle').textContent=profile.who||T('Doğum haritan','Natal chart');
  $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+cityOf(profile.home,en)+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
- const fill=skyGuide({...sky,events:[]},profile);
+ const fill=skyGuide({...sky,events:[]},profile,false,{bindCity,computePartner,...saved});
  $('copy').onclick=async()=>{
   const summary=$('overview').querySelector('h2').textContent+'. '+$('overview').querySelector('p').textContent+' '+location.origin+route();
   try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Özet ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}

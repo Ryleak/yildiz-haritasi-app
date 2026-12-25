@@ -7,8 +7,8 @@ const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 const site=()=>location.host+location.pathname.replace(/\/(index\.html)?$/,'');
 const link=()=>location.origin+location.pathname+(en?'?lang=en':'');
 const brand=()=>T('Yıldız Haritası','Natal Chart');
-const blocks='#overview,.portrait,.period,#cityReading,#houses>details,#extra>details,#timeline .folds>details,#allplanets .folds>details,#windows .folds>details';
-const subjects={love:['heart','love','love'],work:['peak','earth','brave'],money:['gem','gold','wow'],study:['plane','air','happy']};
+const blocks='#overview,.portrait,.period,#cityReading,#timeline .folds>details,#windows .folds>details,#askAnswer,.syncTop';
+const subjects={love:['heart','love','love'],work:['peak','earth','brave'],money:['gem','gold','wow']};
 const doors={18:['heart','love','love'],17:['peak','earth','brave'],3:['heart','love','wink'],20:['home','gold','happy'],19:['plane','air','happy'],5:['sprout','earth','happy']};
 const planetMoods={0:'happy',1:'sleepy',2:'wink',3:'love',4:'brave',5:'wow',6:'brave',7:'wink',8:'sleepy',9:'wow',16:'smile'};
 // What the card of one block of the report shows.
@@ -35,9 +35,8 @@ export function describe(el,birth){
   if(event)kicker=year+' · '+small.split(' · ')[0];else{kicker=year+' · '+title;title=small.split(' · ')[0]}
  }
  else if(el.id==='cityReading'){figure='pin';tone='air';mood='wow';kicker=T('Bana iyi gelen şehirler','Cities and me')}
- else if(el.closest('#houses')){figure='home';tone='earth'}
- else if(el.closest('#extra')){look(10+[...el.parentNode.children].indexOf(el));mood='wink'}
- else if(el.matches('#signature>:nth-child(4)')){figure='moon';tone='water';mood='sleepy'}
+ else if(el.id==='askAnswer'){figure=el.dataset.figure||'star';tone=el.dataset.tone||'night';mood=el.dataset.mood||'smile';kicker=el.dataset.kicker||T('Haritama sordum','I asked my chart');const raw=el.dataset.share;if(raw)return {title,kicker,text:excerpt(raw),figure,tone,mood}}
+ else if(el.classList.contains('syncTop')){figure='heart';tone='love';mood='love';kicker=el.dataset.kicker||T('Harita uyumu','Chart compatibility')}
  return {title,kicker,text,figure,tone,mood};
 }
 const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>';
@@ -93,14 +92,17 @@ function open(kind){
  $('shareHint').textContent=kind==='card'?T('Kartta doğum tarihin, saatin ve yerin yazmaz.','Your birth date, time and place are not on the card.'):T('Dosyada doğum tarihin, saatin ve yerin de yazar. Paylaşırken bunu göz önünde tut.','The file also contains your birth date, time and place. Keep this in mind when you share it.');
  if(!$('share').open)$('share').showModal();
 }
-export function openCard(el){
- card=describe(el,latest().sky.natal[1]);
- $('shareNameRow').hidden=!latest().profile.who;
+export function openCustomCard(data){
+ card={title:data.title,kicker:data.kicker,text:excerpt(data.text),figure:data.figure||'star',tone:data.tone||'night',mood:data.mood||'happy'};
+ $('shareNameRow').hidden=!latest()?.profile?.who;
  const text=card.title+'. '+T('Benim haritam böyle diyor. Seninki ne diyor?','That is what my chart says. What does yours say?');
  $('shareWhatsapp').href='https://wa.me/?text='+encodeURIComponent(text+' '+link());
  $('shareX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(link());
  $('shareLinkedin').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(link());
  open('card');return paint();
+}
+export function openCard(el){
+ return openCustomCard(describe(el,latest().sky.natal[1]));
 }
 export async function openPdf(){
  const turn=++ticket,{profile,sky,turns}=latest();
@@ -110,7 +112,7 @@ export async function openPdf(){
  try{
   const name=$('chartTitle').textContent,plain=T('Doğum haritan','Natal chart'),title=name===plain?name:name+T(' · Doğum haritası',' · Natal chart'),blob=await makePdf($('text'),{
    title,info:$('birthInfo').textContent,brand:brand(),site:site(),link:link(),look:zodiacLook(sign(sky.natal[1].x[0])),
-   three:[...$('bigThree').children].map(a=>[...a.children].map(x=>x.textContent)),
+   three:[...$('bigThree').children].map(a=>['span','b'].map(q=>a.querySelector(q).textContent)),
    note:T('Bu rapor eğlence ve kendini tanıma içindir. Sağlık, hukuk ve para konusunda karar vermek için kullanılmaz.','This report is for enjoyment and self-knowledge. Do not use it to decide on health, legal or money matters.')
   },n=>{if(turn!==ticket)throw Error('cancelled');say(T(`PDF hazırlanıyor… ${n}. sayfa`,`Preparing the PDF… page ${n}`))});
   if(turn!==ticket)return;

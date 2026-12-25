@@ -60,7 +60,7 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
  solar.forEach((ch,i)=>{const text=yearMain(b,ch,en);if(ch.year>=start&&!mains.has(text))mains.set(text,i)});
  return solar.map((ch,i)=>{
   const past=ch.year<start,end=solar[i+1]?.date||String(ch.year+1)+ch.date.slice(4);
-  const here=marks.filter(m=>m.dates.some(d=>d>=ch.date&&d<end)).filter((m,n,v)=>v.findIndex(x=>x.id===m.id)===n),breaks=here.filter(m=>m.own),shared=here.filter(m=>!m.door&&!m.own);
+  const here=marks.filter(m=>m.dates.some(d=>d>=ch.date&&d<end)).filter((m,n,v)=>v.findIndex(x=>x.id===m.id)===n),breaks=here.filter(m=>m.own);
   const link=list=>list.map(m=>`<button type="button" data-goto="${m.id}">${past&&m.was||m.title}</button>`).join('');
   const block=(head,links)=>links&&`<div class="breaks"><p><b>${head}</b></p>${links}</div>`;
   const area=capital(areas[ch.h[0]-1]),mood=capital(areas[ch.h[1]-1]);
@@ -74,7 +74,6 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
   const feels=!past&&felt.get(feeling)===i?part(t('Duyguların','Your feelings'),mood,feeling):'';
   return {past,mark:breaks.length>0,title:names[i],
    html:block(past?t('O yıl bir kırılma yaşadın','You lived a turning point that year'):t('Bu yıl bir kırılma yılıdır','This is a year of a turning point'),link(breaks))+
-    block(past?t('Yaşıtlarınla birlikte geçtiğin eşik','A threshold you crossed with everyone your age'):t('Yaşıtlarınla birlikte geçtiğin eşik','A threshold you cross with everyone your age'),link(shared))+
     block(t('Bu yıl açılan kapı','A door that opens this year'),link(here.filter(m=>m.door)))+
     (past?`<p class="look">${ch.age<18?'':t(`O yıl gündeminin ilk sırasında şu konu vardı: ${areas[ch.h[0]-1]}.`,`That year this subject came first for you: ${areas[ch.h[0]-1]}.`)}${fresh.length?' '+t('Aşağıdakileri o günlerde yaşadıklarınla karşılaştır.','Compare what follows with what you lived in those days.'):''}</p>`+events.join(''):
      (mains.get(main)!==i?'':part(t('Yılın ana konusu','The main subject of the year'),area+' · '+t('Yılın gezegeni: ','Planet of the year: ')+name[rulerOfYear(b,ch.age)],main))+events.join('')+feels)+
