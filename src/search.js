@@ -3,13 +3,21 @@ export const fold=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('N
 const flat=s=>' '+fold(s).replace(/[^a-z0-9]+/g,' ').trim()+' ';
 // Words people type that the title itself does not contain.
 export const extra={
- uclu:'kişilik karakter character',gezegenler:'gezegen planet',evler:'ev evler on iki ev house',acilar:'açı kare üçgen kavuşum karşıt aspect',dugumler:'düğüm kiron lilith şans node',gecisler:'yaş kırılma dönem period turning point',yillar:'yıl year',dunya:'şehir ülke taşınma yurt dışı city country',yontem:'derece hesap method',
- love:'aşk sevgi sevgili evlilik eş partner ilişki flört ayrılık love marriage partner relationship dating',
+ uclu:'kişilik karakter character',gezegenler:'gezegen planet',acilar:'açı kare üçgen kavuşum karşıt aspect',gecisler:'yaş kırılma dönem period turning point',yillar:'yıl year',dunya:'şehir ülke taşınma yurt dışı city country',uyum:'uyum sinastri sevgili eş arkadaş ilişki uyumu compatibility synastry partner match',yontem:'derece hesap method',
+ love:'aşk sevgi sevgili evlilik evlen evlenme eş partner ilişki flört ayrılık boşanma love marriage partner relationship dating breakup divorce',
  work:'iş meslek kariyer patron yönetici çalışma job career boss profession',
  money:'para maaş borç kazanç gelir harcama money salary debt income',
- study:'eğitim okul üniversite sınav ders bölüm education school university exam study',
- p0:'kimlik öz identity',p1:'duygu ihtiyaç feelings mood',p2:'konuşma iletişim zihin talk mind',p3:'zevk beğeni aşk taste love',p4:'öfke kavga istek cesaret anger courage',p5:'şans büyüme luck growth',p6:'sorumluluk sabır duty patience',p7:'özgürlük değişim freedom change',p8:'hayal sezgi dream intuition',p9:'güç dönüşüm power',p16:'dış görünüş ilk izlenim appearance first impression'
+ p0:'kimlik öz identity',p1:'duygu ihtiyaç aile yuva anne feelings mood family home',p2:'konuşma iletişim zihin talk mind',p3:'zevk beğeni aşk taste love',p4:'öfke kavga istek cesaret anger courage',p6:'sorumluluk sabır duty patience',p16:'dış görünüş ilk izlenim appearance first impression'
 };
+// Sensitive topics that birth charts cannot predict: death, lifespan, illness, pregnancy or exact child counts.
+export function boundary(query){
+ const q=flat(query);
+ if(!q.trim())return null;
+ if(/\b(olum\w*|olecek\w*|oleceg\w*|omur\w*|omru\w*|ne zaman olur\w*|death|die|lifespan)\b/.test(q))return 'life';
+ if(/\b(kac cocu\w*|hamile\w*|bebek ne zaman|dogurgan\w*|pregnant|pregnancy|how many children|how many kids)\b/.test(q))return 'family';
+ if(/\b(hastali\w*|kanser\w*|ameliyat\w*|tedavi\w*|illness|disease|cancer|surgery)\b/.test(q))return 'health';
+ return null;
+}
 const filler=new Set(['yas','yasi','yasinda','yasim','yili','yilinda','age','year','ve','ile','and','the','my']);
 // A Turkish word carries its endings, so the end may fall away while the stem has to stay.
 function forms(word){

@@ -139,28 +139,3 @@ export const chapters={
   'Ciddileştin, kalıcı iş kurdun|You got serious and built','Herkese uymayı bıraktın|You stopped fitting in','Yumuşadın, insanları anladın|You softened and understood people'
  ]
 };
-export const thresholds={
- 'kare-1':'Yetişkinliğin faturası sana geldi|The bill for adult life came to you',
- 'kare-2':'Kurduğun düzenin açıkları göründü|The gaps in your set-up showed',
- 'kare-3':'Neyin peşini bırakacağını seçtin|You chose what to stop chasing',
- 'jupiter-1':'Çocukluğun bitti, dünyan büyüdü|Childhood ended and your world grew',
- 'jupiter-2':'Bildiğini doğru yerde kullandın|You used what you knew in the right place',
- 'jupiter-3':'Bildiklerin başkasına iyi geldi|What you knew did others good',
- 'ay-1':'Kendinle barıştın|You made peace with yourself',
- 'uranus-k1':'Ailenden ayrı bir insan oldun|You became a person apart from your family',
- 'uranus-k2':'Görevini bıraktın, merakına döndün|You left the duty and returned to your curiosity',
- 'saturn-1':'Gençliğin bitti, kendi hayatın başladı|Youth ended and your own life began',
- 'saturn-2':'Yükü bıraktın, kendine döndün|You put down the load and returned to yourself',
- 'saturn-3':'Hayatının özetini eline aldın|You held the summary of your life',
- 'karsi-1':'Büyüklere ilk kez karşı çıktın|You stood up to adults for the first time',
- 'karsi-2':'Kurduğun hayatı sınadın|You put the life you had built to the test',
- 'karsi-3':'Bilgini devrettin|You handed on what you knew',
- 'dugum-1':'İlk büyük yol ayrımın geldi|Your first great fork in the road arrived',
- 'dugum-2':'Kader sana ikinci şansı verdi|Fate gave you a second chance',
- 'dugum-3':'Yolun yeniden yazıldı|Your road was written again',
- 'pluton':'Eski hâlin sana dar geldi|Your old self no longer fitted',
- 'neptun':'Eski hayallerin anlamını yitirdi|Your old dreams lost their meaning',
- 'uranus':'Hayatını yerinden oynattın|You shook your life loose',
- 'kiron':'Eski yaran gücüne dönüştü|Your old wound became your strength',
- 'uranus-2':'Kimseye benzemeden yaşadın|You lived like nobody else'
-};

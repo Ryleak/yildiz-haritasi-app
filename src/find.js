@@ -1,6 +1,6 @@
 // The search window. It reads the page itself, so whatever is in the report can be found.
 import {T} from './language.js';
-import {extra,glimpse,prepare,rank} from './search.js';
+import {boundary,extra,glimpse,prepare,rank} from './search.js';
 const $=id=>document.getElementById(id);
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 let items=[];
@@ -23,6 +23,11 @@ function gather(){
   const small=clean((summary||el).querySelector('small')?.textContent);
   list.push({title:clean([...head.childNodes].filter(n=>n.nodeName!=='SMALL').map(n=>n.textContent).join('')),page:section,words:(extra[el.id]||'')+' '+small,when:clean(el.querySelector('.when')?.textContent),text:clean([...el.querySelectorAll('p:not(.inside)')].map(p=>p.textContent).join(' ')),go:()=>reach(el)});
  }
+ for(const btn of document.querySelectorAll('#ask [data-ask]')){
+  const id=btn.dataset.ask;
+  const words={marriage:'ne zaman evlenirim evlilik eş ortaklık marriage wedding spouse',love:'aradığım aşk ne zaman sevgili ilişki flört love romance partner',breakup:'boşanma ayrılık kriz sınav ilişki breakup divorce crisis',family:'çocuk aile yuva ebeveynlik ev children family home parenting',career:'iş kariyer para kazanç terfi sıçrama career money promotion',cities:'şehir ülke taşınma astrokartografi city move abroad'}[id]||'';
+  list.push({title:clean(btn.textContent),page:T('Haritana hızlı sor','Quick questions'),words,text:clean(btn.textContent),go:()=>{btn.click();reach($('ask'))}});
+ }
  for(const row of document.querySelectorAll('#returns [data-year]')){
   const [when,title]=[...row.children].map(x=>clean(x.textContent)),[year,age]=when.split(' · ');
   list.push({title:T(`${year}, ${age} yaş`,`${year}, age ${age}`),page:$('yillar').textContent,words:title,text:title,go:()=>row.click()});
@@ -31,16 +36,34 @@ function gather(){
  return list.map(prepare);
 }
 function show(){
- const q=$('findText').value,found=rank(items,q);
- $('findList').replaceChildren(...found.map(x=>{
+ const q=$('findText').value,guard=boundary(q),found=rank(items,q);
+ const nodes=found.map(x=>{
   const b=document.createElement('button'),name=document.createElement('b'),line=document.createElement('span');
   b.type='button';name.textContent=x.title;line.textContent=x.text?glimpse(x.text,q):x.page||'';
   b.append(name);if(line.textContent)b.append(line);
   b.onclick=()=>{$('finder').close();x.go()};
   return b;
- }));
+ });
+ if(guard){
+  const box=document.createElement('div');box.className='findGuard';
+  const copy={
+   life:T('Doğum haritası ölüm ya da yaşam süresi hakkında öngörü vermez. Bunun yerine hayatındaki gerçek dönüşüm ve kırılma yıllarına bakabilirsin.','A birth chart never predicts death or lifespan. Instead, you can explore the real turning points and chapters of your life.'),
+   family:T('Doğum haritası kaç çocuğun olacağını ya da hamilelik tarihini belirlemez. Bunun yerine yuva kurma, aile sıcaklığı ve ebeveynlik dönemlerine bakabilirsin.','A birth chart never fixes a child count or predicts pregnancy. Instead, you can read your home, family and parenting windows.'),
+   health:T('Doğum haritası tıbbi tanı koymaz ve hastalık öngörüsü vermez. Sağlık kararları için hekime danış; haritanda ise yoğun çalışma ve dinlenme dönemlerini inceleyebilirsin.','A birth chart is not medical advice and does not predict illness. Consult a doctor for health matters, and use your chart for personal timing.')
+  }[guard];
+  box.innerHTML=`<p>${copy}</p><div class="askChips"></div>`;
+  const chips=box.querySelector('.askChips');
+  const jump=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{$('finder').close();fn()};chips.append(b)};
+  if(guard==='family'){
+   jump(T('Yuva, aile ve çocuk teması →','Home, family and children →'),()=>{document.querySelector('#ask [data-ask="family"]')?.click();reach($('ask'))});
+  }else{
+   jump(T('Yaş dönemlerine git →','Go to life periods →'),()=>reach($('gecisler')));
+  }
+  nodes.unshift(box);
+ }
+ $('findList').replaceChildren(...nodes);
  $('findList').scrollTop=0;
- $('findNote').textContent=!q.trim()?T('Bir konu, yaş, yıl ya da şehir yaz.','Type a topic, an age, a year or a city.'):found.length?T(found.length+' sonuç',found.length+(found.length>1?' results':' result')):T('Bunu bulamadım. Daha kısa bir sözcük yaz.','I could not find that. Type a shorter word.');
+ $('findNote').textContent=!q.trim()?T('Bir konu, yaş, yıl ya da şehir yaz.','Type a topic, an age, a year or a city.'):found.length?T(found.length+' sonuç',found.length+(found.length>1?' results':' result')):guard?T('Sınır notu','Note'):T('Bunu bulamadım. Daha kısa bir sözcük yaz.','I could not find that. Type a shorter word.');
 }
 export function setupFinder(){
  $('find').onclick=()=>{
