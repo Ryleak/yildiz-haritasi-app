@@ -1,11 +1,16 @@
-// Measurement-free filterable Signs, Rising & Compatibility Guide (#guideView).
-// Lets anyone explore 12 signs × 12 rising signs × Women/Men/General + all 78 Sun-sign pairs instantly.
+// Measurement-free filterable Signs, Moon, Rising & Deep Compatibility Guide (#guideView).
+// Lets anyone explore 12 Sun × 12 Moon × 12 Rising × Women/Men/General + all 78 Sun pairs deeply without endless scrolling.
 import {en,T} from './language.js';
 import {terms} from './evidence.js';
 import {figures,zodiacLook} from './card.js';
 import {openCustomCard} from './share.js';
-import {pairCompatibility} from './synastry.js';
-import {loveGeneral,loveMen,loveWomen,risingMask,signCharacter,sunInRising,workMoney} from './catalog-data.js';
+import {signRelation} from './synastry.js';
+import {
+ hobbiesLife,loveDynamics,loveGeneral,loveMen,loveWomen,moneyStyle,moonGuide,
+ risingMask,signCareers,signCharacter,signFacts,signHobbies,signStrengths,
+ signTemperament,signWatchouts,sunInRising,sunMoonBlend,workMoney
+} from './catalog-data.js';
+import {deepPairMatch} from './catalog-match.js';
 
 const say=(v,e)=>v.split('|')[+e];
 const miniStar=s=>{
@@ -17,120 +22,390 @@ const miniStar=s=>{
 };
 const elemNames=['Ateş|Fire','Toprak|Earth','Hava|Air','Su|Water'];
 const modNames=['Öncü|Cardinal','Sabit|Fixed','Değişken|Mutable'];
-
-// Best natural matches for a sign: same element (2), opposite magnet (1), complementary sextiles (2).
 const topMatches=s=>[(s+4)%12,(s+8)%12,(s+6)%12,(s+2)%12,(s+10)%12];
 
 export function setupCatalog(host,onBackToForm){
- const state={tab:'sign',sun:1,rising:2,lens:'woman',topic:'all',aSun:8,aRising:-1,aLens:'man',bSun:2,bRising:-1,bLens:'woman'};
+ const state={
+  tab:'sign',
+  sun:8,
+  moon:-1,
+  rising:-1,
+  lens:'general',
+  signSection:'character',
+  aSun:8,aMoon:-1,aRising:-1,aLens:'man',
+  bSun:4,bMoon:-1,bRising:-1,bLens:'woman',
+  matchSection:'overview'
+ };
 
  const loveBy=(s,lens)=>say((lens==='woman'?loveWomen:lens==='man'?loveMen:loveGeneral)[s],en);
  const lensTag=lens=>lens==='woman'?T('Kadın','Woman'):lens==='man'?T('Erkek','Man'):T('Genel','General');
 
  function render(){
   const c=terms(en),{zodiac,t}=c;
-  const opts=(sel,allowNone)=>
-   (allowNone?`<option value="-1"${sel===-1?' selected':''}>${t('Yükselen seçme (isteğe bağlı)','No rising sign (optional)')}</option>`:'')+
-   zodiac.map((z,i)=>`<option value="${i}"${sel===i?' selected':''}>${z}</option>`).join('');
+  const opts=(sel,noneLabel)=>
+   (noneLabel?`<option value="-1"${sel===-1?' selected':''}>${noneLabel}</option>`:'')+
+   zodiac.map((z,i)=>`<option value="${i}"${sel===i?' selected':''}>${signFacts[i].sym} ${z}</option>`).join('');
+  const segLens=(attr,cur)=>[
+   ['general',t('Genel','General')],
+   ['woman',t('Kadın','Woman')],
+   ['man',t('Erkek','Man')]
+  ].map(([k,lbl])=>`<button type="button" ${attr}="${k}" aria-pressed="${cur===k}">${lbl}</button>`).join('');
 
   const head=`<div class="catHead">
    <button type="button" class="catBack" id="catBack">← ${t('Doğum haritasına dön','Back to birth chart')}</button>
-   <h1>${t('Burç, Yükselen ve Uyum Rehberi','Signs, Rising & Compatibility Guide')}</h1>
-   <p>${t('Doğum saati ya da hesaplama gerekmeden bütün burç ve yükselen kombinasyonlarını, kadın–erkek ilişkide davranış tarzlarını, kariyer eğilimlerini ve burçlar arası uyumu filtreleyerek incele.','Explore every Sun and Rising sign combination, love and relationship styles, career tendencies and sign-by-sign compatibility—no birth chart calculation needed.')}</p>
+   <h1>${t('Burç, Ay, Yükselen ve Uyum Rehberi','Signs, Moon, Rising & Compatibility Guide')}</h1>
+   <p>${t('Doğum saati ya da hesaplama gerekmeden 12 burcun huyunu, aşkını, işini, hobilerini, isteğe bağlı Ay ve Yükselen birleşimlerini ve derin çift uyumunu sekmelerle incele.','Explore all 12 signs across character, love, career, hobbies, optional Moon and Rising blends, and deep two-person compatibility in compact tabs.')}</p>
    <div class="catTabs" role="tablist">
-    <button type="button" role="tab" data-tab="sign" aria-selected="${state.tab==='sign'}">${t('Burç & Yükselen Rehberi','Signs & Rising Guide')}</button>
+    <button type="button" role="tab" data-tab="sign" aria-selected="${state.tab==='sign'}">${t('Burç, Ay & Yükselen','Signs, Moon & Rising')}</button>
     <button type="button" role="tab" data-tab="match" aria-selected="${state.tab==='match'}">${t('Burçlar Arası Uyum','Sign Compatibility')}</button>
    </div>
   </div>`;
 
   let body='';
   if(state.tab==='sign'){
-   const s=state.sun,r=state.rising,hasR=r>=0;
-   const title=hasR
-    ?`${zodiac[s]} ${t('Burcu','Sun')} · ${zodiac[r]} ${t('Yükselen','Rising')}${state.lens==='general'?'':' ('+lensTag(state.lens)+')'}`
-    :`${zodiac[s]} ${t('Burcu','Sign')}${state.lens==='general'?'':' ('+lensTag(state.lens)+')'}`;
-   const meta=`${say(elemNames[s%4],en)} · ${say(modNames[s%3],en)}`+(hasR?` · ${t('Karşıt eş burcu:','Opposite marriage sign:')} ${zodiac[(r+6)%12]}`:` · ${t('Karşıt burç:','Opposite sign:')} ${zodiac[(s+6)%12]}`);
-   const charText=say(signCharacter[s],en);
-   const comboText=hasR?say(sunInRising[(s-r+12)%12],en):'';
-   const loveText=loveBy(s,state.lens);
-   const workText=say(workMoney[s],en);
-   const risingText=hasR?say(risingMask[r],en):say(risingMask[s],en);
-   const show=k=>state.topic==='all'||state.topic===k;
-   const chips=zodiac.map((z,i)=>`<button type="button" data-sun="${i}" aria-pressed="${s===i}">${z}</button>`).join('');
-   const topics=[
-    ['all',t('Tümü','All')],
-    ['character',t('Karakter','Character')],
-    ['love',t('Aşk ve evlilik','Love & marriage')],
-    ['work',t('İş ve meslek','Work & career')],
-    ['rising',t('Yükselen ve eş','Rising & partner')]
-   ].map(([k,lbl])=>`<button type="button" data-topic="${k}" aria-pressed="${state.topic===k}">${lbl}</button>`).join('');
-   const lensButtons=[
-    ['general',t('Genel','General')],
-    ['woman',t('Kadın','Women')],
-    ['man',t('Erkek','Men')]
-   ].map(([k,lbl])=>`<button type="button" data-lens="${k}" aria-pressed="${state.lens===k}">${lbl}</button>`).join('');
-   const matches=topMatches(s).map(m=>`<button type="button" data-pair="${m}">${zodiac[s]} – ${zodiac[m]} →</button>`).join('');
+   const s=state.sun,m=state.moon,r=state.rising,hasM=m>=0,hasR=r>=0;
+   const fact=signFacts[s];
+   const layers=[`${zodiac[s]} ${t('Burcu','Sun')}`];
+   if(hasM)layers.push(`${zodiac[m]} ${t('Ay','Moon')}`);
+   if(hasR)layers.push(`${zodiac[r]} ${t('Yükselen','Rising')}`);
+   const title=layers.join(' · ')+(state.lens==='general'?'':' ('+lensTag(state.lens)+')');
 
-   body=`<div class="catFilters">
-    <div class="catRow"><span>${t('Burç seç','Choose sign')}</span><div class="askChips">${chips}</div></div>
-    <div class="catGrid">
-     <label>${t('Yükselen burç (144 kombinasyon)','Rising sign (144 combinations)')}<select id="catRising">${opts(r,true)}</select></label>
-     <div class="catRow"><span>${t('Bakış açısı','Perspective')}</span><div class="askChips">${lensButtons}</div></div>
+   const signTiles=zodiac.map((z,i)=>{
+    const f=signFacts[i];
+    return `<button type="button" class="signTile elem${i%4}" data-sun="${i}" aria-pressed="${s===i}">
+     <span class="signSym" aria-hidden="true">${f.sym}</span>
+     <span class="signName">${z}</span>
+     <small>${say(f.dates,en)}</small>
+    </button>`;
+   }).join('');
+
+   const activeLayers=1+(hasM?1:0)+(hasR?1:0);
+   const filterBar=`<div class="catFilters">
+    <div class="catFilterHead">
+     <span>${t('Güneş burcunu seç','Choose your Sun sign')}</span>
+     <small>${say(elemNames[s%4],en)} · ${say(modNames[s%3],en)}</small>
     </div>
-    <div class="catRow"><span>${t('Konu filtresi','Topic filter')}</span><div class="askChips">${topics}</div></div>
-   </div>
+    <div class="signGrid">${signTiles}</div>
+    <div class="catControlBar">
+     <label class="catField">
+      <span>${t('Ay burcu','Moon sign')} <em>${t('İsteğe bağlı','Optional')}</em></span>
+      <select id="catMoon">${opts(m,t('Ay burcu seçme','No Moon sign'))}</select>
+     </label>
+     <label class="catField">
+      <span>${t('Yükselen burç','Rising sign')} <em>${t('İsteğe bağlı','Optional')}</em></span>
+      <select id="catRising">${opts(r,t('Yükselen seçme','No Rising sign'))}</select>
+     </label>
+     <div class="catField">
+      <span>${t('Bakış açısı','Perspective')}</span>
+      <div class="catSeg" role="group" aria-label="${t('Bakış açısı','Perspective')}">${segLens('data-lens',state.lens)}</div>
+     </div>
+    </div>
+    ${activeLayers>1?`<div class="catActiveStrip"><span>${t(`${activeLayers} katman aktif · Kişiselleştirilmiş birleşim gösteriliyor`,`${activeLayers} layers active · Personalised blend shown`)}</span><button type="button" id="catClearOpt" class="catClearBtn">${t('İsteğe bağlı seçimleri temizle','Clear optional signs')}</button></div>`:''}
+   </div>`;
+
+   const factItems=[
+    [t('Tarih','Dates'),say(fact.dates,en)],
+    [t('Element','Element'),`${say(elemNames[s%4],en)} · ${say(modNames[s%3],en)}`],
+    [t('Yönetici','Ruler'),say(fact.ruler,en)],
+    [t('Karşıt burç','Opposite'),`${signFacts[(s+6)%12].sym} ${zodiac[(s+6)%12]}`],
+    [t('Doğal ev','Natural house'),say(fact.house,en)],
+    [t('Mizaç','Tone'),say(fact.tone,en)]
+   ].map(([k,v])=>`<div class="factItem"><small>${k}</small><strong>${v}</strong></div>`).join('');
+
+   const subTabs=[
+    ['character',t('Karakter ve Huy','Character & Quirks')],
+    ['love',t('Aşk ve İlişki','Love & Marriage')],
+    ['work',t('İş, Meslek ve Para','Work & Money')],
+    ['hobbies',t('Hobiler ve Yaşam','Hobbies & Life')],
+    ['moon',hasM?`${t('Ay','Moon')}: ${zodiac[m]}`:t('Ay Burcu','Moon Sign')],
+    ['rising',hasR?`${t('Yükselen','Rising')}: ${zodiac[r]}`:t('Yükselen','Rising Sign')]
+   ].map(([k,lbl])=>`<button type="button" role="tab" data-ssec="${k}" aria-selected="${state.signSection===k}">${lbl}</button>`).join('');
+
+   let panel='';
+   if(state.signSection==='character'){
+    const strChips=signStrengths[s].map(x=>`<li>${say(x,en)}</li>`).join('');
+    const watChips=signWatchouts[s].map(x=>`<li>${say(x,en)}</li>`).join('');
+    const smRel=hasM?signRelation(s,m):null;
+    const smText=hasM?say(sunMoonBlend[smRel],en):'';
+    const srText=hasR?say(sunInRising[(s-r+12)%12],en):'';
+    panel=`<section class="portrait">
+     <h3>${t('Karakter ve temel duruş','Character and core nature')}</h3>
+     <p>${say(signCharacter[s],en)}</p>
+    </section>
+    <section class="portrait">
+     <h3>${t('Huyu, suyu, tuzu ve günlük hâli','Everyday temperament, quirks and habits')}</h3>
+     <p>${say(signTemperament[s],en)}</p>
+    </section>
+    <div class="catTwoCol traitPair">
+     <div class="traitBox goodBox"><h4>${t('Güçlü yanları','Core strengths')}</h4><ul>${strChips}</ul></div>
+     <div class="traitBox warnBox"><h4>${t('Zorlandığı alışkanlıklar','Everyday blind spots')}</h4><ul>${watChips}</ul></div>
+    </div>
+    ${hasM?`<section class="portrait blendCard"><h3>${t(`${zodiac[s]} Güneş + ${zodiac[m]} Ay iç dengesi`,`${zodiac[s]} Sun + ${zodiac[m]} Moon inner balance`)}</h3><p>${smText}</p></section>`:''}
+    ${hasR?`<section class="portrait blendCard"><h3>${t(`${zodiac[s]} Güneş + ${zodiac[r]} Yükselen birleşimi`,`${zodiac[s]} Sun + ${zodiac[r]} Rising blend`)}</h3><p>${srText}</p></section>`:''}`;
+   }else if(state.signSection==='love'){
+    const matches=topMatches(s).map((mIdx,idx)=>{
+     const tag=idx<2?t('Aynı element','Same element'):idx===2?t('Karşıt çekim','Opposite pull'):t('Uyumlu bağ','Lively match');
+     return `<button type="button" class="matchChip" data-pair="${mIdx}"><span>${signFacts[mIdx].sym} ${zodiac[s]} – ${zodiac[mIdx]}</span><small>${tag} →</small></button>`;
+    }).join('');
+    panel=`<section class="portrait">
+     <h3>${t('Aşk, ilişki ve evlilikte nasıl davranır?','In love, relationships and marriage')}</h3>
+     <small>${zodiac[s]} · ${lensTag(state.lens)}</small>
+     <p>${loveBy(s,state.lens)}</p>
+    </section>
+    <section class="portrait">
+     <h3>${t('Flört, kıskançlık, tartışma ve barışma tarzı','Flirting, jealousy, conflict and making up')}</h3>
+     <p>${say(loveDynamics[s],en)}</p>
+    </section>
+    <div class="catMatchBar">
+     <h3>${t(`${zodiac[s]} burcunun en dikkat çeken uyumları`,`Standout matches for ${zodiac[s]}`)}</h3>
+     <p>${t('Bir çifte dokun; evlilik, huy, anlaşma ve zıtlaşma analizini hemen aç.','Tap any pair to open their deep marriage, temperament and compatibility breakdown.')}</p>
+     <div class="matchChipGrid">${matches}</div>
+    </div>`;
+   }else if(state.signSection==='work'){
+    const jobs=signCareers[s].map(x=>`<span class="tagPill">${say(x,en)}</span>`).join('');
+    panel=`<section class="portrait">
+     <h3>${t('İş hayatı, liderlik ve kariyer eğilimi','Work style, leadership and career path')}</h3>
+     <p>${say(workMoney[s],en)}</p>
+    </section>
+    <section class="portrait">
+     <h3>${t('Para, harcama ve birikim alışkanlığı','Money, spending and saving habits')}</h3>
+     <p>${say(moneyStyle[s],en)}</p>
+    </section>
+    <section class="tagSection">
+     <h4>${t('En çok yakışan meslek ve alanlar','Best-fitting professions and fields')}</h4>
+     <div class="tagCloud">${jobs}</div>
+    </section>`;
+   }else if(state.signSection==='hobbies'){
+    const hobs=signHobbies[s].map(x=>`<span class="tagPill">${say(x,en)}</span>`).join('');
+    panel=`<section class="portrait">
+     <h3>${t('Hobiler, tatil tarzı, ev düzeni ve arkadaşlık','Hobbies, travel style, home and friendship')}</h3>
+     <p>${say(hobbiesLife[s],en)}</p>
+    </section>
+    <section class="tagSection">
+     <h4>${t('Öne çıkan hobi ve ilgi alanları','Standout hobbies and pastimes')}</h4>
+     <div class="tagCloud">${hobs}</div>
+    </section>`;
+   }else if(state.signSection==='moon'){
+    const targetM=hasM?m:s;
+    const smRel=hasM?signRelation(s,m):'same';
+    panel=`${!hasM?`<div class="inlinePick">
+     <div><strong>${t('Ay burcunu seçerek kişiselleştir','Select a Moon sign to personalise')}</strong><small>${t(`Şu an ${zodiac[s]} burcunun Ay konumundaki hâlini okuyorsun. Kendi Ay burcunu seçersen ${zodiac[s]} Güneş ile iç dengesini de görürsün.`,`Currently viewing ${zodiac[s]} as a Moon sign. Pick your Moon sign to see how it blends with ${zodiac[s]} Sun.`)}</small></div>
+     <select id="catMoonInline" aria-label="${t('Ay burcu','Moon sign')}">${opts(m,t('Ay burcu seç...','Choose Moon sign...'))}</select>
+    </div>`:''}
+    <section class="portrait">
+     <h3>${t(`${signFacts[targetM].sym} ${zodiac[targetM]} Ay burcu · Duygu dünyası ve ev içi huyu`,`${signFacts[targetM].sym} ${zodiac[targetM]} Moon · Emotional world and home habits`)}</h3>
+     <p>${say(moonGuide[targetM],en)}</p>
+    </section>
+    <section class="portrait blendCard">
+     <h3>${hasM?t(`${zodiac[s]} Güneş + ${zodiac[m]} Ay birleşimi`,`${zodiac[s]} Sun + ${zodiac[m]} Moon blend`):t('Güneş ve Ay aynı burçta buluştuğunda','When Sun and Moon share the same sign')}</h3>
+     <p>${say(sunMoonBlend[smRel],en)}</p>
+    </section>`;
+   }else{
+    const targetR=hasR?r:s;
+    const partnerSign=(targetR+6)%12;
+    panel=`${!hasR?`<div class="inlinePick">
+     <div><strong>${t('Yükselen burcunu seçerek 144 kombinasyonu aç','Select a Rising sign to unlock 144 combinations')}</strong><small>${t(`Şu an ${zodiac[s]} burcunun Yükselen konumunu okuyorsun. Farklı bir Yükselen seçerek ilk izlenim ve Güneş birleşimini gör.`,`Currently viewing ${zodiac[s]} as a Rising sign. Pick any Rising sign to see its exact blend with ${zodiac[s]} Sun.`)}</small></div>
+     <select id="catRisingInline" aria-label="${t('Yükselen burç','Rising sign')}">${opts(r,t('Yükselen seç...','Choose Rising sign...'))}</select>
+    </div>`:''}
+    <section class="portrait">
+     <h3>${t(`${signFacts[targetR].sym} ${zodiac[targetR]} Yükselen · İlk izlenim ve çekildiği eş`,`${signFacts[targetR].sym} ${zodiac[targetR]} Rising · First impression and partner magnet`)}</h3>
+     <small>${t('7. Ev Karşıt Eş Ekseni:','7th-House Partner Axis:')} ${signFacts[partnerSign].sym} ${zodiac[partnerSign]}</small>
+     <p>${say(risingMask[targetR],en)}</p>
+    </section>
+    ${hasR?`<section class="portrait blendCard">
+     <h3>${t(`${zodiac[s]} Güneş + ${zodiac[r]} Yükselen birleşimi`,`${zodiac[s]} Sun + ${zodiac[r]} Rising blend`)}</h3>
+     <p>${say(sunInRising[(s-r+12)%12],en)}</p>
+    </section>`:''}`;
+   }
+
+   body=`${filterBar}
    <article class="catArticle">
     <div class="catBanner">
      ${miniStar(s)}
-     <div><small>${meta}</small><h2>${title}</h2></div>
+     <div class="catBannerMain">
+      <small>${say(elemNames[s%4],en)} · ${say(modNames[s%3],en)}${hasR?` · ${t('Eş ekseni:','Partner axis:')} ${zodiac[(r+6)%12]}`:''}</small>
+      <h2><span class="bannerSym" aria-hidden="true">${fact.sym}</span> ${title}</h2>
+     </div>
      <button type="button" id="catShare" class="shareCities">${t('Kartını paylaş','Share card')}</button>
     </div>
-    ${show('character')?`<section class="portrait"><h3>${t('Karakter ve temel duruş','Character and core nature')}</h3><p>${charText}</p>${comboText?`<h4>${t(`${zodiac[s]} burcu + ${zodiac[r]} yükselen birleşimi`,`${zodiac[s]} Sun + ${zodiac[r]} Rising blend`)}</h4><p>${comboText}</p>`:''}</section>`:''}
-    ${show('love')?`<section class="portrait"><h3>${t('Aşk, ilişki ve evlilikte nasıl davranır?','In love, relationships and marriage')}</h3><small>${zodiac[s]} · ${lensTag(state.lens)}</small><p>${loveText}</p></section>`:''}
-    ${show('work')?`<section class="portrait"><h3>${t('İş, meslek ve para yaklaşımı','Work, career and money')}</h3><p>${workText}</p></section>`:''}
-    ${show('rising')?`<section class="portrait"><h3>${hasR?t(`${zodiac[r]} yükselenin ilk izlenimi ve çekildiği eş`,`${zodiac[r]} Rising impression and partner magnet`):t(`${zodiac[s]} yükselen olsaydı nasıl görünürdü?`,`If ${zodiac[s]} were the Rising sign`)}</h3><p>${risingText}</p></section>`:''}
-    <div class="catMatchBar">
-     <h3>${t(`${zodiac[s]} burcunun en dikkat çeken uyumları`,`Standout matches for ${zodiac[s]}`)}</h3>
-     <p>${t('Bir çifte dokun; aralarındaki uyumu, ilişkide nasıl davrandıklarını ve ortak paydada ne yaptıklarını anında gör.','Tap any pair to read their exact match, love styles and shared rhythm.')}</p>
-     <div class="askChips">${matches}</div>
-    </div>
+    <div class="factStrip">${factItems}</div>
+    <div class="catSubNav" role="tablist" aria-label="${t('Burç bölümleri','Sign sections')}">${subTabs}</div>
+    <div class="catPanel">${panel}</div>
    </article>`;
   }else{
-   const aS=state.aSun,bS=state.bSun,aR=state.aRising,bR=state.bRising;
-   const res=pairCompatibility(aS,bS,aR>=0?aR:null,bR>=0?bR:null,c);
+   const aS=state.aSun,bS=state.bSun,aM=state.aMoon,bM=state.bMoon,aR=state.aRising,bR=state.bRising;
+   const res=deepPairMatch(aS,bS,aM>=0?aM:null,bM>=0?bM:null,aR>=0?aR:null,bR>=0?bR:null,c);
    const aName=`${zodiac[aS]}${state.aLens==='general'?'':' ('+lensTag(state.aLens)+')'}`;
    const bName=`${zodiac[bS]}${state.bLens==='general'?'':' ('+lensTag(state.bLens)+')'}`;
-   const lensOpts=sel=>`<option value="general"${sel==='general'?' selected':''}>${t('Genel','General')}</option><option value="woman"${sel==='woman'?' selected':''}>${t('Kadın','Woman')}</option><option value="man"${sel==='man'?' selected':''}>${t('Erkek','Man')}</option>`;
 
-   body=`<div class="catFilters">
-    <div class="catCompareGrid">
+   const extraTags=[];
+   if(aM>=0||bM>=0)extraTags.push(`${t('Ay:','Moon:')} ${aM>=0?zodiac[aM]:'—'} & ${bM>=0?zodiac[bM]:'—'}`);
+   if(aR>=0||bR>=0)extraTags.push(`${t('Yükselen:','Rising:')} ${aR>=0?zodiac[aR]:'—'} & ${bR>=0?zodiac[bR]:'—'}`);
+
+   const compareStudio=`<div class="catFilters">
+    <div class="catCompareWrap">
      <div class="catSide">
-      <strong>${t('1. Kişi','Person 1')}</strong>
-      <label>${t('Burç','Sun sign')}<select id="matchASun">${opts(aS,false)}</select></label>
-      <label>${t('Yükselen','Rising')}<select id="matchARising">${opts(aR,true)}</select></label>
-      <label>${t('Cinsiyet / Odak','Perspective')}<select id="matchALens">${lensOpts(state.aLens)}</select></label>
+      <div class="catSideHead"><span class="sideTag">${t('1. Kişi','Person 1')}</span><strong>${signFacts[aS].sym} ${zodiac[aS]}</strong></div>
+      <label class="catField"><span>${t('Güneş burcu','Sun sign')}</span><select id="matchASun">${opts(aS,'')}</select></label>
+      <div class="catOptRow">
+       <label class="catField"><span>${t('Ay','Moon')} <em>${t('Opsiyonel','Opt.')}</em></span><select id="matchAMoon">${opts(aM,t('Seçme','None'))}</select></label>
+       <label class="catField"><span>${t('Yükselen','Rising')} <em>${t('Opsiyonel','Opt.')}</em></span><select id="matchARising">${opts(aR,t('Seçme','None'))}</select></label>
+      </div>
+      <div class="catField"><span>${t('Bakış açısı','Perspective')}</span><div class="catSeg">${segLens('data-alens',state.aLens)}</div></div>
      </div>
+     <button type="button" id="catSwap" class="catSwapBtn" aria-label="${t('İki kişiyi yer değiştir','Swap Person 1 and Person 2')}" title="${t('Yer değiştir','Swap')}">⇄</button>
      <div class="catSide">
-      <strong>${t('2. Kişi','Person 2')}</strong>
-      <label>${t('Burç','Sun sign')}<select id="matchBSun">${opts(bS,false)}</select></label>
-      <label>${t('Yükselen','Rising')}<select id="matchBRising">${opts(bR,true)}</select></label>
-      <label>${t('Cinsiyet / Odak','Perspective')}<select id="matchBLens">${lensOpts(state.bLens)}</select></label>
+      <div class="catSideHead"><span class="sideTag">${t('2. Kişi','Person 2')}</span><strong>${signFacts[bS].sym} ${zodiac[bS]}</strong></div>
+      <label class="catField"><span>${t('Güneş burcu','Sun sign')}</span><select id="matchBSun">${opts(bS,'')}</select></label>
+      <div class="catOptRow">
+       <label class="catField"><span>${t('Ay','Moon')} <em>${t('Opsiyonel','Opt.')}</em></span><select id="matchBMoon">${opts(bM,t('Seçme','None'))}</select></label>
+       <label class="catField"><span>${t('Yükselen','Rising')} <em>${t('Opsiyonel','Opt.')}</em></span><select id="matchBRising">${opts(bR,t('Seçme','None'))}</select></label>
+      </div>
+      <div class="catField"><span>${t('Bakış açısı','Perspective')}</span><div class="catSeg">${segLens('data-blens',state.bLens)}</div></div>
      </div>
     </div>
-   </div>
+   </div>`;
+
+   const pillars=[
+    [t('Aşk ve çekim','Love & attraction'),res.scores.love],
+    [t('Evlilik ve uzun vade','Marriage & longevity'),res.scores.marriage],
+    [t('İletişim ve zihin','Communication & mind'),res.scores.talk],
+    [t('Huy ve günlük ritim','Temperament & rhythm'),res.scores.rhythm]
+   ].map(([lbl,val])=>`<div class="syncBar"><span><b>${lbl}</b><i>${en?val+'%':'%'+val}</i></span><div class="syncMeter"><i data-pct="${val}"></i></div></div>`).join('');
+
+   const mTabs=[
+    ['overview',t('Genel Bakış','Overview')],
+    ['love',t('Aşk ve İlişki','Love & Conflict')],
+    ['marriage',t('Evlilik ve Aile','Marriage & Home')],
+    ['layers',t('Huy, Ay & Yükselen','Moon & Rising')],
+    ['work',t('Arkadaşlık ve İş','Friends & Work')]
+   ].map(([k,lbl])=>`<button type="button" role="tab" data-msec="${k}" aria-selected="${state.matchSection===k}">${lbl}</button>`).join('');
+
+   let mPanel='';
+   if(state.matchSection==='overview'){
+    mPanel=`<section class="portrait">
+     <h3>${res.title} · ${t('Nasıl anlaşırlar?','How do they get along?')}</h3>
+     <small>${res.elemPair} · ${res.modPair}</small>
+     <p>${res.signText}</p>
+    </section>
+    <div class="catTwoCol compareCards">
+     <section class="cmpCard agreeCard">
+      <h4>${t('Huy olarak nerede anlaşırlar?','Where their temperaments click')}</h4>
+      <p>${res.agree}</p>
+     </section>
+     <section class="cmpCard clashCard">
+      <h4>${t('Huy olarak nerede zıtlaşırlar?','Where friction builds up')}</h4>
+      <p>${res.clash}</p>
+     </section>
+    </div>`;
+   }else if(state.matchSection==='love'){
+    mPanel=`<section class="portrait">
+     <h3>${t('Romantik çekim, flört ve tutku dinamiği','Romantic pull, flirting and passion')}</h3>
+     <small>${res.elemPair}</small>
+     <p>${res.chemistry}</p>
+    </section>
+    <section class="portrait">
+     <h3>${t('Tartışma, karar alma ve barışma ritmi','How they argue, decide and make up')}</h3>
+     <small>${res.modPair}</small>
+     <p>${res.conflict}</p>
+    </section>
+    <div class="catTwoCol sideProfileGrid">
+     <section class="portrait sideProfile">
+      <h3>${signFacts[aS].sym} ${aName} · ${t('İlişkide nasıl?','In a relationship')}</h3>
+      <p>${loveBy(aS,state.aLens)}</p>
+     </section>
+     <section class="portrait sideProfile">
+      <h3>${signFacts[bS].sym} ${bName} · ${t('İlişkide nasıl?','In a relationship')}</h3>
+      <p>${loveBy(bS,state.bLens)}</p>
+     </section>
+    </div>`;
+   }else if(state.matchSection==='marriage'){
+    mPanel=`<section class="portrait">
+     <h3>${t('Evlilikte ve aynı evde nasıl bir hayat kurarlar?','Marriage and life under one roof')}</h3>
+     <small>${res.relLabel}</small>
+     <p>${res.marriage}</p>
+    </section>
+    <section class="portrait">
+     <h3>${t('Ortak paydada ne yaparsınız?','What do you build together?')}</h3>
+     <small>${t('Ortak burç enerjisi: ','Shared midpoint sign: ')}${signFacts[res.midSign].sym} ${res.midName}</small>
+     <p>${res.sharedText}</p>
+    </section>
+    <section class="portrait">
+     <h3>${t('Ev düzeni, para ve sorumluluk paylaşımı','Home order, money and shared responsibility')}</h3>
+     <p>${res.moneyHome}</p>
+    </section>`;
+   }else if(state.matchSection==='layers'){
+    const needMoon=aM<0||bM<0;
+    const needRising=aR<0||bR<0;
+    mPanel=`${res.axisNote?`<section class="portrait axisCard"><h3>${t('7. Ev Evlilik Ekseni Çekimi','7th-House Marriage Axis Pull')}</h3><p>${res.axisNote}</p></section>`:''}
+    <section class="portrait">
+     <h3>${t('Ay Burçları · Duygusal ve ev içi uyum','Moon Signs · Emotional and domestic rhythm')}${res.moonTitle?` · ${res.moonTitle}`:''}</h3>
+     ${res.moonText
+      ?`<p>${res.moonText}</p>
+        <div class="catTwoCol sideProfileGrid">
+         <div class="sideProfile"><h4>${signFacts[aM].sym} ${t('1. Kişi Ay','Person 1 Moon')}: ${zodiac[aM]}</h4><p>${say(moonGuide[aM],en)}</p></div>
+         <div class="sideProfile"><h4>${signFacts[bM].sym} ${t('2. Kişi Ay','Person 2 Moon')}: ${zodiac[bM]}</h4><p>${say(moonGuide[bM],en)}</p></div>
+        </div>`
+      :`<div class="inlinePick stackPick">
+         <div><strong>${t('Ay burçlarını ekle, aynı evdeki duygu uyumunu gör','Add both Moon signs to unlock domestic emotional compatibility')}</strong><small>${t('Ay burçları seçildiğinde kırılma, şefkat ve ev içi huzur uyumu puanlara ve yoruma anında eklenir.','Selecting Moon signs updates your scores and unlocks how you handle stress, comfort and home life together.')}</small></div>
+         <div class="inlinePairSelects">
+          <select id="matchAMoonInline" aria-label="${t('1. Kişi Ay burcu','Person 1 Moon')}">${opts(aM,t('1. Kişi Ay...','Person 1 Moon...'))}</select>
+          <select id="matchBMoonInline" aria-label="${t('2. Kişi Ay burcu','Person 2 Moon')}">${opts(bM,t('2. Kişi Ay...','Person 2 Moon...'))}</select>
+         </div>
+        </div>`}
+    </section>
+    <section class="portrait">
+     <h3>${t('Yükselen Karşılaştırması · Dış tempo ve ilk izlenim','Rising Comparison · Lifestyle pace and first impression')}${res.risingTitle?` · ${res.risingTitle}`:''}</h3>
+     ${res.risingText
+      ?`<p>${res.risingText}</p>`
+      :`<div class="inlinePick stackPick">
+         <div><strong>${t('Yükselen burçları ekle, sosyal tempo ve eş eksenini gör','Add both Rising signs to check social pace and partner axis')}</strong><small>${t('Yükselen uyumu günlük yaşam hızınızı ve birbirinizin evlilik eksenine oturup oturmadığınızı gösterir.','Rising signs show how your lifestyles mesh and whether either sign hits the other’s marriage axis.')}</small></div>
+         <div class="inlinePairSelects">
+          <select id="matchARisingInline" aria-label="${t('1. Kişi Yükselen','Person 1 Rising')}">${opts(aR,t('1. Kişi Yükselen...','Person 1 Rising...'))}</select>
+          <select id="matchBRisingInline" aria-label="${t('2. Kişi Yükselen','Person 2 Rising')}">${opts(bR,t('2. Kişi Yükselen...','Person 2 Rising...'))}</select>
+         </div>
+        </div>`}
+    </section>
+    ${needMoon&&needRising?`<div class="catTwoCol sideProfileGrid">
+     <section class="sideProfile"><h4>${signFacts[aS].sym} ${zodiac[aS]} · ${t('Günlük huyu','Daily temperament')}</h4><p>${say(signTemperament[aS],en)}</p></section>
+     <section class="sideProfile"><h4>${signFacts[bS].sym} ${zodiac[bS]} · ${t('Günlük huyu','Daily temperament')}</h4><p>${say(signTemperament[bS],en)}</p></section>
+    </div>`:''}`;
+   }else{
+    mPanel=`<section class="portrait">
+     <h3>${t('Arkadaşlık ve iş ortaklığı uyumu','Friendship and business partnership')}</h3>
+     <small>${res.elemPair} · ${res.modPair}</small>
+     <p>${res.friendsWork}</p>
+    </section>
+    <div class="catTwoCol sideProfileGrid">
+     <section class="sideProfile">
+      <h4>${signFacts[aS].sym} ${zodiac[aS]} · ${t('İş ve çalışma tarzı','Work style')}</h4>
+      <p>${say(workMoney[aS],en)}</p>
+     </section>
+     <section class="sideProfile">
+      <h4>${signFacts[bS].sym} ${zodiac[bS]} · ${t('İş ve çalışma tarzı','Work style')}</h4>
+      <p>${say(workMoney[bS],en)}</p>
+     </section>
+    </div>`;
+   }
+
+   body=`${compareStudio}
    <article class="catArticle">
-    <div class="catBanner">
-     ${miniStar(aS)}
-     <div><small>${res.relLabel}</small><h2>${aName} & ${bName}</h2></div>
-     <button type="button" id="catShare" class="shareCities">${t('Uyum kartını paylaş','Share match card')}</button>
+    <div class="catMatchHero">
+     <div class="catMatchTop">
+      <div>
+       <small class="matchRelTag">${res.relLabel}</small>
+       <h2>${signFacts[aS].sym} ${aName} & ${signFacts[bS].sym} ${bName}</h2>
+       <p class="matchVerdict">${res.verdict}${extraTags.length?' · '+extraTags.join(' · '):''}</p>
+      </div>
+      <div class="matchScoreWrap">
+       <div class="matchScorePill"><strong>${en?res.scores.overall+'%':'%'+res.scores.overall}</strong><small>${t('Genel uyum','Overall')}</small></div>
+       <button type="button" id="catShare" class="shareCities">${t('Uyum kartını paylaş','Share match card')}</button>
+      </div>
+     </div>
+     <div class="syncBars">${pillars}</div>
     </div>
-    <section class="portrait"><h3>${res.title} · ${t('Nasıl anlaşırlar?','How do they get along?')}</h3><p>${res.signText}</p></section>
-    ${res.risingText?`<section class="portrait"><h3>${t('Yükselen karşılaştırması','Rising-sign comparison')} · ${res.risingTitle}</h3><p>${res.risingText}</p></section>`:''}
-    <section class="portrait"><h3>${t('Ortak paydada ne yaparsınız?','What do you build together?')}</h3><small>${t('Ortak burç enerjisi: ','Shared midpoint sign: ')+res.midName}</small><p>${res.sharedText}</p></section>
-    <div class="catTwoCol">
-     <section class="portrait"><h3>${aName} · ${t('İlişkide nasıl?','In a relationship')}</h3><p>${loveBy(aS,state.aLens)}</p></section>
-     <section class="portrait"><h3>${bName} · ${t('İlişkide nasıl?','In a relationship')}</h3><p>${loveBy(bS,state.bLens)}</p></section>
-    </div>
+    <div class="catSubNav" role="tablist" aria-label="${t('Uyum bölümleri','Compatibility sections')}">${mTabs}</div>
+    <div class="catPanel">${mPanel}</div>
     <div class="catCta">
      <p>${t('Doğum tarihi ve saatini biliyorsan, Venüs–Ay–Mars ve çapraz açılarla gerçek kişisel sinastri çıkarabilirsin.','If you know birth dates and times, run full astronomical synastry with Venus, Moon, Mars and cross-aspects.')}</p>
      <button type="button" id="catGoFull" class="primary">${t('Doğum haritası çıkar →','Create full birth chart →')}</button>
@@ -139,6 +414,7 @@ export function setupCatalog(host,onBackToForm){
   }
 
   host.innerHTML=head+body;
+  for(const el of host.querySelectorAll('[data-pct]'))el.style.width=el.dataset.pct+'%';
  }
 
  host.onclick=e=>{
@@ -147,26 +423,49 @@ export function setupCatalog(host,onBackToForm){
   if(tab){state.tab=tab.dataset.tab;render();return}
   const sun=e.target.closest('[data-sun]');
   if(sun){state.sun=+sun.dataset.sun;render();return}
-  const topic=e.target.closest('[data-topic]');
-  if(topic){state.topic=topic.dataset.topic;render();return}
+  const ssec=e.target.closest('[data-ssec]');
+  if(ssec){state.signSection=ssec.dataset.ssec;render();return}
+  const msec=e.target.closest('[data-msec]');
+  if(msec){state.matchSection=msec.dataset.msec;render();return}
   const lens=e.target.closest('[data-lens]');
   if(lens){state.lens=lens.dataset.lens;render();return}
+  const alens=e.target.closest('[data-alens]');
+  if(alens){state.aLens=alens.dataset.alens;render();return}
+  const blens=e.target.closest('[data-blens]');
+  if(blens){state.bLens=blens.dataset.blens;render();return}
+  if(e.target.closest('#catClearOpt')){state.moon=-1;state.rising=-1;render();return}
+  if(e.target.closest('#catSwap')){
+   [state.aSun,state.bSun]=[state.bSun,state.aSun];
+   [state.aMoon,state.bMoon]=[state.bMoon,state.aMoon];
+   [state.aRising,state.bRising]=[state.bRising,state.aRising];
+   [state.aLens,state.bLens]=[state.bLens,state.aLens];
+   render();return;
+  }
   const pair=e.target.closest('[data-pair]');
-  if(pair){state.aSun=state.sun;state.bSun=+pair.dataset.pair;state.aRising=state.rising;state.bRising=-1;state.tab='match';render();host.scrollIntoView({block:'start'});return}
+  if(pair){
+   state.aSun=state.sun;state.bSun=+pair.dataset.pair;
+   state.aMoon=state.moon;state.bMoon=-1;
+   state.aRising=state.rising;state.bRising=-1;
+   state.aLens=state.lens;state.matchSection='overview';
+   state.tab='match';render();host.scrollIntoView({block:'start'});return;
+  }
   if(e.target.closest('#catShare')){
    const c=terms(en),{zodiac,t}=c;
    if(state.tab==='sign'){
-    const s=state.sun,r=state.rising,look=zodiacLook(s);
+    const s=state.sun,m=state.moon,r=state.rising,look=zodiacLook(s);
+    const parts=[zodiac[s]];
+    if(m>=0)parts.push(`${zodiac[m]} ${t('Ay','Moon')}`);
+    if(r>=0)parts.push(`${zodiac[r]} ${t('Yükselen','Rising')}`);
     openCustomCard({
-     kicker:t('Burç & Yükselen Rehberi','Signs & Rising Guide'),
-     title:r>=0?`${zodiac[s]} · ${zodiac[r]} ${t('Yükselen','Rising')}`:zodiac[s],
-     text:loveBy(s,state.lens),
+     kicker:t('Burç, Ay & Yükselen Rehberi','Signs, Moon & Rising Guide'),
+     title:parts.join(' · '),
+     text:state.signSection==='hobbies'?say(hobbiesLife[s],en):state.signSection==='work'?say(workMoney[s],en):state.signSection==='moon'&&m>=0?say(moonGuide[m],en):loveBy(s,state.lens),
      figure:look.figure,tone:look.tone,mood:'happy'
     });
    }else{
-    const res=pairCompatibility(state.aSun,state.bSun,state.aRising>=0?state.aRising:null,state.bRising>=0?state.bRising:null,c);
+    const res=deepPairMatch(state.aSun,state.bSun,state.aMoon>=0?state.aMoon:null,state.bMoon>=0?state.bMoon:null,state.aRising>=0?state.aRising:null,state.bRising>=0?state.bRising:null,c);
     openCustomCard({
-     kicker:t('Burçlar Arası Uyum','Sign Compatibility')+' · '+res.relLabel,
+     kicker:`${t('Burçlar Arası Uyum','Sign Compatibility')} · %${res.scores.overall}`,
      title:res.title,
      text:res.signText,
      figure:'heart',tone:'love',mood:'love'
@@ -176,15 +475,16 @@ export function setupCatalog(host,onBackToForm){
  };
 
  host.onchange=e=>{
-  const id=e.target.id,v=e.target.value;
-  if(id==='catRising'){state.rising=+v;render()}
-  else if(id==='matchASun'){state.aSun=+v;render()}
-  else if(id==='matchBSun'){state.bSun=+v;render()}
-  else if(id==='matchARising'){state.aRising=+v;render()}
-  else if(id==='matchBRising'){state.bRising=+v;render()}
-  else if(id==='matchALens'){state.aLens=v;render()}
-  else if(id==='matchBLens'){state.bLens=v;render()}
+  const id=e.target.id,v=+e.target.value;
+  if(id==='catMoon'||id==='catMoonInline'){state.moon=v;render()}
+  else if(id==='catRising'||id==='catRisingInline'){state.rising=v;render()}
+  else if(id==='matchASun'){state.aSun=v;render()}
+  else if(id==='matchBSun'){state.bSun=v;render()}
+  else if(id==='matchAMoon'||id==='matchAMoonInline'){state.aMoon=v;render()}
+  else if(id==='matchBMoon'||id==='matchBMoonInline'){state.bMoon=v;render()}
+  else if(id==='matchARising'||id==='matchARisingInline'){state.aRising=v;render()}
+  else if(id==='matchBRising'||id==='matchBRisingInline'){state.bRising=v;render()}
  };
 
- return {render,openPair(a,b){state.aSun=a;state.bSun=b;state.tab='match';render()}};
+ return {render,openPair(a,b){state.aSun=a;state.bSun=b;state.matchSection='overview';state.tab='match';render()}};
 }
