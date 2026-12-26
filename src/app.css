@@ -436,4 +436,31 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 .yrTabs button[aria-selected=true]{background:var(--paper);color:var(--red);box-shadow:0 2px 6px #0e223218}
 .turnSynth{margin:10px 0 0!important;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--rose) 62%,var(--paper));border-left:3px solid var(--red);font-size:.92rem;line-height:1.58}
 .turnSynth b{color:var(--red);font-weight:660}
-@media(max-width:600px){.yrGrid{grid-template-columns:1fr}}
+.lunationBox{margin:20px 0 18px;padding:16px 18px;border-radius:16px;background:var(--wash);border:1px solid var(--line);max-width:74ch}
+.lunationHead{display:grid;gap:3px;margin-bottom:12px}
+.lunationHead h4{margin:0;font-size:1.02rem;font-weight:700;color:var(--ink)}
+.lunationHead small{font-size:.82rem;color:var(--muted);line-height:1.4}
+.lunationList{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.lunationItem{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:12px 14px;display:grid;gap:4px}
+.lunationItem.isNow{border-color:color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--rose) 48%,var(--paper))}
+.lunationItem.isGone{opacity:.86}
+.lunTop{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:.86rem}
+.lunTop strong{color:var(--ink);font-weight:680}
+.lunTop small{color:var(--muted);font-size:.82rem}
+.phasePill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:700;letter-spacing:.01em}
+.phase-new{background:color-mix(in srgb,var(--red) 14%,var(--paper));color:var(--red)}
+.phase-first{background:color-mix(in srgb,var(--gold) 18%,var(--paper));color:var(--gold)}
+.phase-full{background:color-mix(in srgb,var(--good) 16%,var(--paper));color:var(--good)}
+.phase-last{background:color-mix(in srgb,var(--ink) 10%,var(--paper));color:var(--ink)}
+.lunState{margin-left:auto;font-size:.73rem;font-weight:650;padding:2px 8px;border-radius:999px}
+.lunState.now{background:var(--red);color:#fff}
+.lunState.next{background:color-mix(in srgb,var(--gold) 15%,var(--paper));color:var(--gold)}
+.lunState.gone{background:var(--wash);color:var(--muted)}
+.lunWhere{font-size:.86rem;font-weight:620;color:var(--ink)}
+.lunTransits{font-size:.82rem;color:var(--muted);line-height:1.4}
+.lunTransits small{font-weight:640;color:var(--red)}
+.lunVerdict{font-size:.88rem;line-height:1.52;color:var(--ink);margin-top:2px}
+.lunMore{margin-top:10px!important}
+.lunMore .lunationList{margin-top:10px}
+.lunationHit{padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--rose) 58%,var(--paper));border:1px solid color-mix(in srgb,var(--red) 32%,var(--line));border-left:3.5px solid var(--red)}
+@media(max-width:600px){.yrGrid{grid-template-columns:1fr}.lunationBox{padding:13px 14px}}

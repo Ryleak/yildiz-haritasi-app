@@ -8,8 +8,8 @@ import {contactKey,contactName,contactText,headOf,isDoor,month,periodsOf} from '
 import {owner,sign} from './evidence.js';
 import {
  buildProgMoonReading,buildProgPhaseReading,buildSrAscReading,buildSrLordReading,
- buildSrLunationReading,buildYearSynthesis,progPhaseMeta,
- progShiftText,solarDetails,srSunAspectText
+ buildSrLunationReading,buildYearLunationImpact,buildYearSynthesis,lunationMeta,
+ progPhaseMeta,progShiftText,solarDetails,srSunAspectText
 } from './year-synthesis.js';
 
 const say=(v,en)=>v.split('|')[+en];
@@ -65,6 +65,7 @@ export function yearNames(solar,box,marks,start,{en,areas}){
 export function yearRows(solar,rows,turns,marks,b,start,c){
  const {t,en,areas,name,zodiac,kinds}=c,capital=s=>s[0].toLocaleUpperCase(en?'en':'tr')+s.slice(1);
  const box=yearEvents(solar,rows,turns,marks,b,start),names=yearNames(solar,box,marks,start,c);
+ const ownPeriods=periodsOf(rows);
  const srs=solar.map(ch=>solarDetails(b,ch));
  const felt=new Map(),mains=new Map(),srAscSeen=new Map(),srLordSeen=new Map(),srLunSeen=new Map(),srAspSeen=new Map(),progPhSeen=new Map(),progMoonSeen=new Map();
 
@@ -108,23 +109,28 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
   // Compact 4-card year telemetry dashboard (no degree symbols in reading view).
   const lunTag=sr.sunMoon?' · '+say(sunMoonTags[sr.sunMoon],en):'';
   const profHouse=((sign(b.x[16])+ch.age)%12)+1;
+  const progLunBadge=p?.lunation?` · ${say(lunationMeta[p.lunation.kind].badge,en)}`:'';
   const yrGrid=`<ul class="yrGrid">
    <li><small>${t('Solar Return Yükselen','Solar Return Rising')}</small><b>${zodiac[sr.ascSign]} · ${t(`Natal ${sr.ascNatalHouse}. ev`,`Natal H${sr.ascNatalHouse}`)}</b><span>${t('Yılın lordu:','Year lord:')} ${name[sr.lord]} (${t(`${sr.lordHouse}. ev`,`H${sr.lordHouse}`)})</span></li>
    <li><small>${t('Solar Return Güneş & Ay','Solar Return Sun & Moon')}</small><b>${t(`Güneş ${sr.sunHouse}. ev · Ay ${sr.moonHouse}. ev`,`Sun H${sr.sunHouse} · Moon H${sr.moonHouse}`)}</b><span>${zodiac[sr.moonSign]} ${t('Ay','Moon')}${lunTag}</span></li>
-   ${p?`<li><small>${t('Progress Haritası','Progressed Chart')}</small><b>${t(`Ay ${p.moonHouse}. ev (${zodiac[p.moonSign]})`,`Moon H${p.moonHouse} (${zodiac[p.moonSign]})`)}</b><span>${t(`Güneş ${p.sunHouse}. ev (${zodiac[p.sunSign]})`,`Sun H${p.sunHouse} (${zodiac[p.sunSign]})`)}</span></li>
+   ${p?`<li><small>${t('Progress Haritası','Progressed Chart')}</small><b>${t(`Ay ${p.moonHouse}. ev (${zodiac[p.moonSign]})`,`Moon H${p.moonHouse} (${zodiac[p.moonSign]})`)}</b><span>${t(`Güneş ${p.sunHouse}. ev (${zodiac[p.sunSign]})`,`Sun H${p.sunHouse} (${zodiac[p.sunSign]})`)}${progLunBadge}</span></li>
    <li><small>${t('Yaşam Döngüsü','Life Cycle')}</small><b>${say(progPhaseMeta[p.phase].name,en)}</b><span>${t(`Profeksiyon ${profHouse}. burç · ${name[rulerOfYear(b,ch.age)]}`,`Profection · ${name[rulerOfYear(b,ch.age)]}`)}</span></li>`:''}
   </ul>`;
 
-  const synthesis=buildYearSynthesis(b,ch,sr,fresh,breaks,c);
+  const synthesis=buildYearSynthesis(b,ch,sr,fresh,breaks,c,ownPeriods);
 
   if(past){
+   const pastLun=p?.lunation?' '+t(
+    `Aynı yıl ${p.lunation.house}. evinde (${areas[p.lunation.house-1]}) ${say(lunationMeta[p.lunation.kind].name,en)} yaşandı.`,
+    `The same year brought a ${say(lunationMeta[p.lunation.kind].name,en)} in your natal house ${p.lunation.house} (${areas[p.lunation.house-1]}).`
+   ):'';
    const lookIntro=ch.age<18?'':t(
     `O yıl Güneş dönüşünde doğum haritanın ${sr.ascNatalHouse}. evi (${areas[sr.ascNatalHouse-1]}) yükseldi; Güneş ${sr.sunHouse}. evde, Ay ${sr.moonHouse}. evde çalıştı.`,
     `That year natal house ${sr.ascNatalHouse} (${areas[sr.ascNatalHouse-1]}) rose in your Solar Return, with the Sun in house ${sr.sunHouse} and Moon in house ${sr.moonHouse}.`
    )+(p?' '+t(
     `İlerletilmiş haritanda ${say(progPhaseMeta[p.phase].name,en).split(' · ')[0]} ve Progress Ay ${p.moonHouse}. ev (${areas[p.moonHouse-1]}) dönemi sürüyordu.`,
     `In your progressed chart the ${say(progPhaseMeta[p.phase].name,en).split(' · ')[0]} and Progressed Moon in house ${p.moonHouse} (${areas[p.moonHouse-1]}) shaped the inner tide.`
-   ):'');
+   )+pastLun:'');
    return {past,mark:breaks.length>0,title:names[i],
     html:yrGrid+
      block(t('O yıl bir kırılma yaşadın','You lived a turning point that year'),link(breaks))+
@@ -187,6 +193,10 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
   // Tab 3: Secondary Progression & 29.5-Year Life Cycle
   const progParts=[],progRefs=[];
   if(p){
+   if(p.lunation){
+    const hit=buildYearLunationImpact(p.lunation,ch,sr,ownPeriods,c);
+    progParts.push(`<section class="portrait lunationHit"><h3>${hit.title}</h3><small>${hit.sub}</small><p>${hit.text}</p></section>`);
+   }
    const phHead=t('Yaşam döngüsü fazı','Life cycle phase');
    if(progPhSeen.get(p.phase)===i){
     progParts.push(part(phHead,say(progPhaseMeta[p.phase].name,en),buildProgPhaseReading(p,c)));
@@ -209,7 +219,7 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
   const tabs=`<div class="yrTabs" role="tablist" aria-label="${t('Yıl bölümleri','Year sections')}">
    <button type="button" role="tab" data-ytab="overview" aria-selected="true">${t('Sentez ve Transitler','Synthesis & Transits')}</button>
    <button type="button" role="tab" data-ytab="sr" aria-selected="false">${t(`Solar Return (${sr.ascNatalHouse}. Ev)`,`Solar Return (H${sr.ascNatalHouse})`)}</button>
-   <button type="button" role="tab" data-ytab="prog" aria-selected="false">${t('Progress & Döngü','Progress & Cycle')}</button>
+   <button type="button" role="tab" data-ytab="prog" aria-selected="false">${t('Progress & Döngü','Progress & Cycle')}${progLunBadge}</button>
   </div>
   <div class="yrPanel" data-ypanel="overview">${tabOverview}</div>
   <div class="yrPanel" data-ypanel="sr" hidden>${tabSR}</div>

@@ -149,6 +149,142 @@ export const progShiftText={
  '4--1':'İlerletilmiş haritanda Mars bu yıl ileri hareketten geriye dönüyor; aceleci hamleler yerine strateji kurmak, sabırlı plan yapmak ve gücünü doğru hedefe saklamak öne çıkar. Öfkeni ve enerjini bilinçle yönettiğinde uzun vadeli çok daha sağlam sonuçlar alırsın.|Progressed Mars turns retrograde this year, trading rushed leaps for quiet strategy, endurance and smarter timing. Directing drive with deliberate patience delivers far sturdier results.'
 };
 
+// 8. Secondary Progressed Lunation (New / First Quarter / Full / Last Quarter) × Concurrent Outer Transits (5..9)
+export const lunationMeta={
+ new:{name:'İlerletilmiş Yeni Ay|Progressed New Moon',badge:'Yeni Ay|New Moon',role:'Yeni 30 yıllık tohum|Seed of a fresh 30-year cycle'},
+ first:{name:'İlerletilmiş İlk Dördün|Progressed First Quarter',badge:'İlk Dördün|First Quarter',role:'Karar, eşik ve somut inşa|Decisive action and building'},
+ full:{name:'İlerletilmiş Dolunay|Progressed Full Moon',badge:'Dolunay|Full Moon',role:'Görünür hasat ve yüzleşme|Visible harvest and clarity'},
+ last:{name:'İlerletilmiş Son Dördün|Progressed Last Quarter',badge:'Son Dördün|Last Quarter',role:'Ayıklama ve rota yenileme|Clearing out and realignment'}
+};
+
+// Each entry holds 3 concrete sentences: sentences 0-1 power turning-point synthesis, sentence 2 anchors the year view (zero repetition).
+export const lunationTransitText={
+ new:{
+  5:'Jüpiter geçişi bu yeni başlangıca güçlü bir rüzgâr ekler; uzun yıllar sürecek taze sayfa cesur fırsatlarla açılır. Küçük denemeler yerine ufkunu büyüten bir adım attığında ilk taş çok sağlam oturur. Bu birleşimle attığın tohum sonraki yıllarda katlanarak büyüyen verimli bir alana dönüşür.|A Jupiter transit puts warm wind behind this fresh start, opening a decades-long chapter with bold openings. Stepping past small caution into a wider horizon plants the cornerstone firmly. Seeds sown under this pairing grow rapidly into a generous lane across the coming years.',
+  6:'Satürn geçişi yeni döngünün ilk adımını sağlam sorumluluk, net sınır ve ciddi emekle mühürler. Geçici hevesler hemen elenir; yalnızca gerçekten ayakta duracak planlara yer kalır. Bu başlangıçta kurduğun disiplin önündeki otuz yılın en dayanıklı omurgasına dönüşür.|A Saturn transit seals this new cycle with solid duty, firm boundaries and real craftsmanship. Passing whims drop away immediately so only workable plans survive. The discipline you lock in at this opening becomes the sturdiest spine of your next thirty years.',
+  7:'Uranüs geçişi yeni başlangıcı elektrikli bir uyanışla tetikler; eski alışkanlık tek hamlede kırılır ve bambaşka bir yol açılır. Beklemediğin bir teklif, ani bir taşınma ya da cesur bir yön değişikliği seni özgürleştirir. Kalıbın dışına çıktığın bu eşikte hayatına taze hava ve hız girer.|A Uranus transit ignites this fresh start with an electric jolt, snapping stale scripts to open a radically different lane. An unexpected offer, relocation or bold pivot sets you free fast. Stepping outside old templates fills the new cycle with fresh momentum.',
+  8:'Neptün geçişi bu yeni sayfayı güçlü bir sezgi, yaratıcı ilham ve derin anlam arayışıyla açar. Kuru hesaplar yerine kalbine gerçekten sinen bir ideal seni yeni yöne çeker. Hayalini somut adımlarla desteklediğinde yıllarca besleneceğin benzersiz bir yol kurarsın.|A Neptune transit opens this new page through vivid intuition, creative vision and a deeper search for meaning. Rather than dry formulas, an authentic ideal pulls you into fresh territory. Grounding that vision in steady steps builds a rare, lasting path.',
+  9:'Plüton geçişi yeni döngüyü köklü bir dönüşümle başlatır; eski kimlik tamamen kapanır ve çok daha güçlü bir duruş doğar. Yüzeysel düzeltmeler bu eşikte yetmez; hayatının direksiyonunu bütünüyle eline alırsın. Krizden güçlenerek çıktığın bu başlangıç sana sarsılmaz bir ağırlık kazandırır.|A Pluto transit launches this cycle through total renewal, closing an older identity so a far stronger stance emerges. Half measures fail at this threshold as you take full command of your direction. Emerging tougher from deep change gives this chapter unmistakable weight.'
+ },
+ first:{
+  5:'Jüpiter geçişi bu karar eşiğinde cesaretini büyütür; ertelediğin hamleyi geniş ölçekli bir fırsata çevirirsin. Karşına çıkan pürüzler seni durdurmaz, aksine büyüme planını somutlaştırman için hızlandırıcı olur. Net tercihini ortaya koyduğunda beklediğinden büyük bir kapı açılır.|A Jupiter transit amplifies your nerve at this building threshold, turning a delayed move into wide-scale momentum. Practical snags sharpen your plan instead of slowing you down. Committing cleanly right now swings open a far larger door than expected.',
+  6:'Satürn geçişi ilk dördün gerilimini somut bir ustalık sınavına dönüştürür; zayıf bağlar elenir, sağlam yapı yükselir. Sabırlı emek ve net takvimle bu eşiği geçtiğinde işin ve sözün kalıcı itibar kazanır. Bugün sırtlandığın gerçek sorumluluk seni sonraki hasat dönemine taşır.|A Saturn transit turns First Quarter friction into a decisive test of structure where weak links fold and real craft rises. Crossing this hurdle with patient focus earns lasting authority. The honest structure you build here carries you straight towards harvest.',
+  7:'Uranüs geçişi ilk dördün kararını ani bir sıçramaya çevirir; seni yavaşlatan eski düzeni bırakıp yenilikçi yola geçersin. Cesur ve alışılmadık bir hamle aylarca süren tıkanıklığı bir çırpıda açar. Özgürlüğünü seçtiğin bu kırılma kurduğun yapıyı bambaşka bir seviyeye taşır.|A Uranus transit turns this First Quarter pivot into a sharp breakthrough, breaking free of rules that dragged your pace. One inventive move clears months of gridlock in a single stroke. Choosing autonomy right now lifts your whole project onto a higher track.',
+  8:'Neptün geçişi bu yapım aşamasında eski katı hedefleri yumuşatır; seni yaratıcı ve sezgiye dayalı bir çözüme yöneltir. Zorlayarak itmek yerine sisin arkasındaki gerçek ihtiyacı gördüğünde doğru hamle belirir. Net veriyi ince sezginle birleştirdiğinde özgün bir yapı kurarsın.|A Neptune transit dissolves rigid targets at this building stage, steering you towards an imaginative, intuitive solution. Seeing the deeper need beneath surface noise beats forcing outdated tactics. Pairing clear facts with subtle instinct shapes original work.',
+  9:'Plüton geçişi ilk dördün eşiğini yoğun bir irade testine çevirir; yarım kalan her şey ya tamamen yenilenir ya biter. Gücünü tek bir büyük hedefe topladığında karşındaki engeller hızla erir. Bu kararlı hamle hayatında geri dönüşsüz ve kalıcı bir güç kazandırır.|A Pluto transit raises First Quarter stakes into a fierce willpower test where half-hearted setups either transform or end. Concentrating strength onto one decisive target melts heavy resistance. This resolute pivot locks in durable, irreversible leverage.'
+ },
+ full:{
+  5:'Jüpiter geçişi bu dolunay hasadını gözle görülür bir başarı, takdir ve genişleme şölenine çevirir. Yıllardır ektiğin emeğin meyvesini gururla toplar, adını daha geniş çevrelere duyurursun. Bolluğu ölçülü bir planla yönettiğinde bu zirve uzun süreli refaha dönüşür.|A Jupiter transit turns this Full Moon harvest into unmistakable recognition, reward and generous expansion. You gather the fruit of long years of work openly and reach wider circles. Managing that abundance with steady judgement secures lasting prosperity.',
+  6:'Satürn geçişi bu dolunay zirvesinde gerçek emeği ödüllendirir, temelsiz vaatleri ise açıkça ortaya çıkarır. Uzun zamandır sabırla taşıdığın yük artık kalıcı bir unvana, sağlam bir eve ya da net bir sonuca bağlanır. Olgunlukla aldığın bu karar hayatının dengesini yıllarca korur.|A Saturn transit rewards real endurance at this Full Moon peak while exposing hollow promises cleanly. Long years of steady effort crystallise into a lasting title, solid footing or clear outcome. The mature call you make here protects your balance for years.',
+  7:'Uranüs geçişi dolunay aydınlanmasını sarsıcı bir uyanışa dönüştürür; artık sana dar gelen düzen tek seferde açılır. Ani bir gelişme gerçekte ne istediğini berrak biçimde gösterir ve seni özgürleştirir. Eski kalıba veda ettiğin bu zirve hayatına cesur bir tazelik getirir.|A Uranus transit charges this Full Moon culmination with sudden awakening, cracking open any setup grown too tight. An abrupt turn reveals exactly what you want and hands back your freedom. Parting with stale forms at this peak brings electric clarity.',
+  8:'Neptün geçişi bu dolunayda perdeleri kaldırır; yıllardır taşıdığın bir hayal ya sanatsal bir esere dönüşür ya gerçeğiyle yüzleşir. Yanılsamaları bırakıp saf sezgine güvendiğinde büyük bir iç ferahlığı yaşarsın. Duygusal berraklıkla kurduğun bu denge ruhunu derinden tazeler.|A Neptune transit lifts the veil at this Full Moon, either crowning a creative dream or dissolving an old illusion cleanly. Dropping wishful fog in favour of clear intuition brings profound relief. That quiet honesty restores your spirit deeply.',
+  9:'Plüton geçişi dolunay zirvesine olağanüstü bir derinlik ve güç katar; eski bir defter kökten kapanır, yeni bir otorite doğar. Saklı kalan gerçekler gün yüzüne çıkar ve seni uzun süredir tüketen bağ tamamen dönüşür. Bu büyük yüzleşmeden çok daha özgür ve güçlü çıkarsın.|A Pluto transit brings intense depth to this Full Moon climax, closing an exhausted chapter completely while forging real authority. Hidden truths surface cleanly and transform a tie that drained you for years. You step out of this reckoning far stronger and freer.'
+ },
+ last:{
+  5:'Jüpiter geçişi bu ayıklama dönemini ferahlatıcı bir açılıma çevirir; geride bıraktığın yüklerin yeri hızla yeni ufuklarla dolar. Eski alışkanlıkları gönül rahatlığıyla kapattıkça eğitim, yolculuk ve taze vizyon kapıları açılır. Hafiflediğin bu eşik bir sonraki büyük döngüye neşeyle hazırlık yapar.|A Jupiter transit turns this clearing stretch into uplifting release, filling cleared space swiftly with wider horizons. Letting go of outdated roles opens fresh lanes in learning, travel and vision. Lightening your pack here sets up the next big cycle eagerly.',
+  6:'Satürn geçişi son dördün ayıklamasını keskin bir sadeleştirmeye dönüştürür; yalnızca gerçekten değer taşıyan işler ve bağlar kalır. Fazlalıkları disiplinle budadığında hem zamanın hem emeğin belirgin biçimde kıymetlenir. Bu sağlam temizlik önündeki yeni döneme borçsuz ve berrak girmeni sağlar.|A Saturn transit turns Last Quarter pruning into sharp simplification so only truly valuable ties and work remain. Cutting excess cleanly restores both your schedule and your energy fast. This disciplined edit lets you enter the next cycle debt-free and clear.',
+  7:'Uranüs geçişi son dördünde yıllardır sürüklediğin eski düzeni ani bir özgürleşme hamlesiyle sonlandırır. Seni bağlayan gereksiz kalıplardan sıyrıldığında zihnin ve takvimin hızla açılır. Beklenmedik bu rota değişikliği seni geleceğin yeni düzenine şimdiden taşır.|A Uranus transit ends a long-dragged routine at this Last Quarter with one crisp liberating break. Shedding worn expectations opens your mind and calendar overnight. This unexpected course change positions you early for the fresh era ahead.',
+  8:'Neptün geçişi bu son dördünde sert mücadeleyi bitirir; yoran bağları sakin bir kabulleniş ve şefkatle arkada bırakırsın. Kuru takıntılar çözülürken sezgisel rehberlik ve yaratıcı dinginlik ön plana çıkar. Kalbindeki ağırlığı bıraktığın bu dönem yaklaşan yenilenmenin kapısını aralar.|A Neptune transit ends exhausting battles at this Last Quarter, letting worn ties fade with quiet grace. Rigid fixations soften as intuition and peaceful creativity step forward. Releasing inner weight now clears the doorway for coming renewal.',
+  9:'Plüton geçişi son dördün temizliğini en derin köke indirir; ömrünü doldurmuş her yapı kalıcı biçimde çözülür. Geçmişin tortusunu cesaretle temizlediğinde bambaşka bir özgüven ve güç kazanırsın. Bu köklü arınma seni gelecek otuz yıllık yeni döngüye tertemiz hazırlar.|A Pluto transit drives Last Quarter clearing straight to the root, dissolving every structure that has outlived its purpose. Clearing old residue boldly rebuilds your strength from within. This thorough reset prepares clean soil for the coming thirty-year cycle.'
+ }
+};
+
+export const lunationSoloText={
+ new:'Büyük dış gezegen geçişleri bu eşikte sessiz kaldığı için değişim doğrudan senin iç kararınla başlar. Dışarıdan zorlama gelmeden kendi isteğinle açtığın bu taze sayfa çok temiz ve özgün ilerler. Kendi hızında attığın ilk adımlar önündeki uzun yılların yönünü belirler.|With outer transits quiet at this threshold, change rises purely from your own inner decision. Opening this fresh chapter without outside pressure keeps your direction clean and authentic. Steps taken at your own pace set the compass for decades ahead.',
+ first:'Büyük dış geçişler sahneden çekilirken bu ilk dördün kararı tamamen kendi iradenle şekillenir. Kimsenin itmesine gerek kalmadan önceliğini seçer, yapını kendi kurallarınla kurarsın. İçsel netlikle aldığın bu sorumluluk sonraki yıllarda sağlam bir temel olur.|With outer transits stepping back, this First Quarter pivot rests squarely in your own hands. Without waiting for an external push, you choose your priorities and build on your own terms. Commitments claimed from inner clarity hold firm for years.',
+ full:'Büyük dış gezegenler bu dolunayda gürültü çıkarmadığı için yılların emeğini sakin ve berrak bir gözle değerlendirirsin. Dış baskı olmadan neyin gerçekten değerli olduğunu görür, dengeni huzurla kurarsın. Bu dingin hasat seni bir sonraki aşamaya olgunlukla taşır.|With outer transits quiet around this Full Moon, you weigh years of effort with calm, unhurried clarity. Free of outside noise, you see plainly what endures and rebalance with ease. This steady harvest carries you smoothly into what follows.',
+ last:'Büyük dış geçişlerin durulduğu bu son dördünde ayıklama sürecini telaşsız ve kendi şartlarınla yürütürsün. Eski alışkanlıkları dış kriz beklemeden kendin kapattığında büyük bir ferahlık doğar. Sakin biçimde açtığın bu boşluk yeni döngünün en verimli zemini olur.|With outer transits calm at this Last Quarter, you prune outdated forms steadily on your own terms. Closing tired habits before any crisis arrives brings immediate relief. The clean space you open quietly becomes rich soil for the next cycle.'
+};
+
+const dayGap=(a,b)=>Math.abs((Date.parse(b.slice(0,10))-Date.parse(a.slice(0,10)))/864e5);
+const outerWeight={9:5.2,7:4.7,8:4.2,6:3.8,5:2.6};
+
+// Find slow-planet transits (Jupiter..Pluto) active within +/- windowDays (~18 months) of a Progressed Lunation date.
+export function concurrentTransits(date,ownPeriods=[],windowDays=540){
+ const found=[];
+ for(const e of ownPeriods){
+  if(!e||e.p<5||!e.dates?.length)continue;
+  const gap=Math.min(...e.dates.map(d=>dayGap(date,d)));
+  if(gap>windowDays)continue;
+  const weight=(outerWeight[e.p]||2)+([0,1,16,17].includes(e.k)?1.3:0)+(e.ang===0?.6:e.ang===180||e.ang===90?.4:.1)-gap/1800;
+  found.push({...e,gap,weight});
+ }
+ found.sort((a,b)=>b.weight-a.weight);
+ const picked=[];
+ for(const e of found){
+  if(picked.some(x=>x.p===e.p))continue;
+  picked.push(e);
+  if(picked.length===2)break;
+ }
+ return picked;
+}
+
+export function transitTag(e,c){
+ const {t,name,kinds}=c;
+ const pt=e.k===16&&e.ang?t('Eş ve ortaklık noktası','Partnership point'):e.k===17&&e.ang?t('Yuva noktası','Home point'):name[e.k];
+ return e.k>15?`${name[e.p]} – ${pt}`:`${name[e.p]} – ${pt} (${kinds[e.ang]})`;
+}
+
+// Combined Progressed Lunation (New / First Quarter / Full / Last Quarter) × Concurrent Outer Transits verdict.
+export function buildLunationTransitImpact(kind,lon,date,age,birth,ownPeriods,c){
+ const {t,en,areas,zodiac}=c;
+ const house=houseAt(lon,birth.c),z=sign(lon),yr=+date.slice(0,4);
+ const meta=lunationMeta[kind];
+ const phase=say(meta.name,en),badge=say(meta.badge,en);
+ const hits=concurrentTransits(date,ownPeriods);
+ const hitsLabel=hits.length?hits.map(e=>transitTag(e,c)).join(' · '):t('Dış transitler sakin · İçsel tetik','Outer transits quiet · Inner trigger');
+ const raw=hits.length?lunationTransitText[kind][hits[0].p]:lunationSoloText[kind];
+ const sents=say(raw,en).split(/(?<=[.?!])\s+/);
+ const lead=hits[0]?transitTag(hits[0],c):'';
+ const second=hits[1]?transitTag(hits[1],c):'';
+ const anchor=hits.length
+  ?(second
+   ?t(
+    `${age} yaşında (${yr}) ${zodiac[z]} burcunda ${hOrd(house,false)} evinde (${areas[house-1]}) doğan ${phase}, gökyüzündeki ${lead} ve ${second} geçişleriyle aynı döneme denk gelir.`,
+    `At age ${age} (${yr}), your ${phase} in ${zodiac[z]} inside the ${hOrd(house,true)} house (${areas[house-1]}) converges directly with transiting ${lead} and ${second}.`
+   )
+   :t(
+    `${age} yaşında (${yr}) ${zodiac[z]} burcunda ${hOrd(house,false)} evinde (${areas[house-1]}) doğan ${phase}, gökyüzündeki ${lead} geçişiyle doğrudan birleşir.`,
+    `At age ${age} (${yr}), your ${phase} in ${zodiac[z]} inside the ${hOrd(house,true)} house (${areas[house-1]}) locks directly into transiting ${lead}.`
+   ))
+  :t(
+   `${age} yaşında (${yr}) ${zodiac[z]} burcunda ${hOrd(house,false)} evinde (${areas[house-1]}) doğan ${phase}, büyük dış geçişler olmadan doğrudan haritanı harekete geçirir.`,
+   `At age ${age} (${yr}), your ${phase} in ${zodiac[z]} inside the ${hOrd(house,true)} house (${areas[house-1]}) activates your chart directly without heavy outer transits.`
+  );
+ return {
+  kind,phase,badge,house,signName:zodiac[z],area:areas[house-1],hits,hitsLabel,
+  short:sents[0],
+  text:[anchor,sents[0],sents[1]].filter(Boolean).join(' ')
+ };
+}
+
+// Year-tab highlight when an exact Progressed Lunation (New/First/Full/Last) occurs during that Solar Return year.
+// Uses sentence 2 (distinct from periods.js sentences 0-1) so zero sentences ever repeat between timeline and years!
+export function buildYearLunationImpact(lun,ch,sr,ownPeriods,c){
+ const {t,en,areas,zodiac}=c;
+ const meta=lunationMeta[lun.kind];
+ const phase=say(meta.name,en);
+ const hits=concurrentTransits(ch.date,ownPeriods,540);
+ const raw=hits.length?lunationTransitText[lun.kind][hits[0].p]:lunationSoloText[lun.kind];
+ const sents=say(raw,en).split(/(?<=[.?!])\s+/);
+ const lead=hits[0]?transitTag(hits[0],c):'';
+ const hitsLabel=hits.length?hits.map(e=>transitTag(e,c)).join(' · '):t('İçsel dönüm noktası','Inner milestone');
+ const s1=hits.length
+  ?t(
+   `${ch.year} yılında (${ch.age} yaş) ${zodiac[lun.sign]} burcunda ${hOrd(lun.house,false)} evinde (${areas[lun.house-1]}) gerçekleşen ${phase}, ${lead} transiti ve yükselen ${hOrd(sr.ascNatalHouse,false)} evinle aynı anda çalışır.`,
+   `In ${ch.year} (age ${ch.age}), your ${phase} in ${zodiac[lun.sign]} inside the ${hOrd(lun.house,true)} house (${areas[lun.house-1]}) converges with ${lead} and your rising natal ${hOrd(sr.ascNatalHouse,true)} house.`
+  )
+  :t(
+   `${ch.year} yılında (${ch.age} yaş) ${zodiac[lun.sign]} burcunda ${hOrd(lun.house,false)} evinde (${areas[lun.house-1]}) gerçekleşen ${phase}, Solar Return’de yükselen ${hOrd(sr.ascNatalHouse,false)} evinle (${areas[sr.ascNatalHouse-1]}) birleşir.`,
+   `In ${ch.year} (age ${ch.age}), your ${phase} in ${zodiac[lun.sign]} inside the ${hOrd(lun.house,true)} house (${areas[lun.house-1]}) joins your Solar Return rising natal ${hOrd(sr.ascNatalHouse,true)} house (${areas[sr.ascNatalHouse-1]}).`
+  );
+ return {
+  title:t(`${phase} × Transit Etkisi`,`${phase} × Transit Impact`),
+  sub:`${zodiac[lun.sign]} · ${t(`Natal ${lun.house}. ev`,`Natal H${lun.house}`)} (${areas[lun.house-1]}) · ${hitsLabel}`,
+  text:[s1,sents[2]].filter(Boolean).join(' ')
+ };
+}
+
 const cap=(s,e)=>s?s[0].toLocaleUpperCase(e?'en':'tr')+s.slice(1):'';
 const ord=['birinci|first','ikinci|second','üçüncü|third','dördüncü|fourth','beşinci|fifth','altıncı|sixth','yedinci|seventh','sekizinci|eighth','dokuzuncu|ninth','onuncu|tenth','on birinci|eleventh','on ikinci|twelfth'];
 const hOrd=(h,e)=>say(ord[h-1],e);
@@ -228,7 +364,7 @@ export function buildProgMoonReading(p,c){
 
 // Dynamic Transit × Progress × Life Cycle × Solar Return synthesis for a single year.
 // Every sentence weaves year-specific Solar Return, Progress, Life Cycle and Transit variables together (zero cross-year repetition).
-export function buildYearSynthesis(b,ch,sr,fresh,breaks,c){
+export function buildYearSynthesis(b,ch,sr,fresh,breaks,c,ownPeriods=[]){
  const {t,en,areas,name,zodiac,kinds}=c;
  const p=ch.prog;
  const risingArea=areas[sr.ascNatalHouse-1];
@@ -270,10 +406,23 @@ export function buildYearSynthesis(b,ch,sr,fresh,breaks,c){
     `Through ${ch.year}, your progressed ${phName} works alongside a ${zodiac[p.moonSign]} Progressed Moon stirring your ${hOrd(p.moonHouse,true)} house (${pmArea}) from within.`
    ));
 
-  // Sentence 3: Transit × Progress × Life Cycle convergence
+  // Sentence 3: Exact Progressed Lunation × Transit convergence (highest priority) OR Transit × Progress × Life Cycle
   const lead=fresh[0];
   const growing=p.phase<4;
-  if(breaks.length){
+  if(p.lunation){
+   const lun=p.lunation,lName=say(lunationMeta[lun.kind].name,en);
+   const conc=concurrentTransits(ch.date,ownPeriods,540);
+   const hitTag=conc[0]?transitTag(conc[0],c):lead?transitTag(lead,c):'';
+   parts.push(hitTag
+    ?t(
+     `${ch.year} içinde ${hOrd(lun.house,false)} evinde (${areas[lun.house-1]}) doğan ${lName}, gökyüzündeki ${hitTag} transitiyle birleşerek bu yılı kritik bir dönüm eşiğine taşır.`,
+     `Your ${ch.year} ${lName} in the ${hOrd(lun.house,true)} house (${areas[lun.house-1]}) converges with transiting ${hitTag}, turning this year into a decisive pivot.`
+    )
+    :t(
+     `${ch.year} içinde ${hOrd(lun.house,false)} evinde (${areas[lun.house-1]}) doğan ${lName}, uzun vadeli yaşam döngünde belirgin bir perde değiştirir.`,
+     `Your ${ch.year} ${lName} in the ${hOrd(lun.house,true)} house (${areas[lun.house-1]}) opens a distinct new act in your long-term cycle.`
+    ));
+  }else if(breaks.length){
    const bTitle=breaks[0].title;
    parts.push(growing
     ?t(
@@ -318,9 +467,22 @@ export function buildYearSynthesis(b,ch,sr,fresh,breaks,c){
 }
 
 // Transit × Progress × Life Cycle synthesis attached to each personal turning point (Kırılma) in periods.js.
-export function buildTurnSynthesis(e,ch,b,c){
- if(!ch||!ch.prog)return '';
+export function buildTurnSynthesis(e,ch,b,c,ownPeriods=[]){
  const {t,en,areas,name,zodiac}=c;
+ // For all four Secondary Progressed Moon phases (New / First Quarter / Full / Last Quarter), synthesize directly with concurrent outer transits!
+ if(e.kind&&lunationMeta[e.kind]&&e.lon!=null){
+  const age=ch?ch.age:Math.floor((Date.parse(e.dates[0].slice(0,10))/864e5+2440587.5-b.t)/365.2422);
+  const impact=buildLunationTransitImpact(e.kind,e.lon,e.dates[0],age,b,ownPeriods,c);
+  if(ch){
+   const sr=solarDetails(b,ch);
+   return impact.text+' '+t(
+    `Aynı yıl Güneş dönüşünde yükselen ${hOrd(sr.ascNatalHouse,false)} evin (${areas[sr.ascNatalHouse-1]}) bu etkiyi gündelik hayatına taşır.`,
+    `In the same year, your Solar Return rising natal ${hOrd(sr.ascNatalHouse,true)} house (${areas[sr.ascNatalHouse-1]}) brings this shift straight into daily life.`
+   );
+  }
+  return impact.text;
+ }
+ if(!ch||!ch.prog)return '';
  const p=ch.prog,sr=solarDetails(b,ch);
  const ph=say(progPhaseMeta[p.phase].name,en).split(' · ')[0];
  const pmArea=areas[p.moonHouse-1];
@@ -357,5 +519,7 @@ export const allYearSynthesisTexts=()=>[
  ...Object.values(srSunAspectText).flat(),
  ...progPhaseText,
  ...progMoonHouseText,
- ...Object.values(progShiftText)
+ ...Object.values(progShiftText),
+ ...Object.values(lunationTransitText).flatMap(m=>Object.values(m)),
+ ...Object.values(lunationSoloText)
 ];
