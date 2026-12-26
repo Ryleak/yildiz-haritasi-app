@@ -3,6 +3,7 @@ import {skyGuide,english} from './guide.js';
 import {cityOf} from './evidence.js';
 import {setupShare} from './share.js';
 import {setupFinder,unfold} from './find.js';
+import {setupCatalog} from './catalog.js';
 import {localTimes,firstYear} from './engine.js';
 import {day,time,fillClock} from './clock.js';
 const $=id=>document.getElementById(id);
@@ -100,9 +101,15 @@ function reset(){
 }
 function entry(){
  document.body.classList.remove('report');closeMenu();
- $('entry').hidden=false;$('output').hidden=true;
+ $('entry').hidden=false;$('guideView').hidden=true;$('output').hidden=true;
  $('menu').hidden=$('find').hidden=true;$('here').textContent='';
  $('info').hidden=false;history.replaceState(null,'',route());window.scrollTo(0,0);
+}
+function openGuide(){
+ document.body.classList.remove('report');closeMenu();
+ $('entry').hidden=true;$('output').hidden=true;$('guideView').hidden=false;
+ $('menu').hidden=$('find').hidden=true;$('here').textContent='';
+ $('info').hidden=false;catalog.render();window.scrollTo(0,0);
 }
 // The drawer follows the finger and goes where the movement was heading. Its open and closed states live in the style sheet.
 function setMenu(open){
@@ -136,7 +143,7 @@ $('veil').onclick=closeMenu;
 $('menu').onclick=()=>setMenu(!$('rail').classList.contains('open'));
 $('rail').onclick=e=>{if(e.target.closest('a'))closeMenu()};
 $('reset').onclick=reset;$('edit').onclick=()=>{history.pushState(null,'',route());entry()};
-document.querySelector('.brand').onclick=e=>{e.preventDefault();if(rendered)entry();else window.scrollTo(0,0)};
+document.querySelector('.brand').onclick=e=>{e.preventDefault();if(!$('guideView').hidden){if(rendered)reveal();else entry()}else if(rendered)entry();else window.scrollTo(0,0)};
 $('up').onclick=()=>{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('chartTitle').focus({preventScroll:true})};
 // A link may point into a closed list. It opens before the browser goes there.
 $('text').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),el=a&&document.getElementById(a.hash.slice(1));if(el)unfold(el)});
@@ -147,6 +154,8 @@ document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 let latest=null,sample=null;
 const template=$('text').innerHTML;
 setupShare(()=>latest);setupFinder();
+const catalog=setupCatalog($('guideView'),()=>{if(rendered&&latest){reveal();window.scrollTo(0,0)}else entry()});
+$('catalogBtn').onclick=()=>{if(!$('guideView').hidden){if(rendered&&latest)reveal();else entry()}else openGuide()};
 function controls(){
  $('language').textContent=T('EN','TR');
  $('language').ariaLabel=T('Switch to English','Türkçeye geç');
@@ -173,7 +182,8 @@ $('language').onclick=()=>{
   });
   callback.show(city);
   if(target!=='harita')$(target)?.scrollIntoView();
- }else {busy($('demo').disabled);showZone();message('')}
+ }else if(!$('guideView').hidden){catalog.render()}
+ else {busy($('demo').disabled);showZone();message('')}
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 function navigate(){
@@ -192,7 +202,7 @@ function navigate(){
 }
 function reveal(){
  document.body.classList.add('report');
- $('entry').hidden=true;$('output').hidden=false;$('info').hidden=true;
+ $('entry').hidden=true;$('guideView').hidden=true;$('output').hidden=false;$('info').hidden=true;
  $('menu').hidden=$('find').hidden=false;
 }
 // Back from the form returns to the section of the report the reader came from.
@@ -323,5 +333,6 @@ async function init(){
   reset();day.value=example.day;time.value=example.time;fields.home.select(row);$('who').value=example.who;$('birthForm').requestSubmit();
  };
  start({ms:localTimes(moment,example.day,example.time,home.zone)[0],home,base:home,birthYear,start:birthYear},true);
+ if(location.hash==='#rehber')openGuide();
 }
 init().catch(e=>{console.error(e);message(T('Şehir veya saat verisi yüklenemedi. Sayfayı yenile.','Location or time data unavailable. Reload the page.'))});

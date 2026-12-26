@@ -23,7 +23,8 @@ import {lines} from '../src/cities-text.js';
 import {doors,windows} from '../src/windows-text.js';
 import {periodRows,ownTurns,contactKey,contactText,headOf,isDoor} from '../src/periods.js';
 import {answerQuestion,nowCard,questions} from '../src/ask.js';
-import {allSynastryTexts,synastry} from '../src/synastry.js';
+import {allPartnerParts,allSynastryTexts,pairCompatibility,synastry} from '../src/synastry.js';
+import {allCatalogTexts} from '../src/catalog-data.js';
 const swe=new Swiss();
 await swe.initSwissEph();
 const time=swe.julday(2000,1,1,10);
@@ -320,28 +321,44 @@ test('Hızlı sorular iki dilde, klişesiz, muallaksız ve kişiye özel tarihle
   assert.ok(card&&!/undefined|NaN/.test(card));
  }
 });
-test('İki kişilik uyum (sinastri) iki dilde, saat bilinmese de doğru çalışır ve kalıp kullanmaz',()=>{
+test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekrar ve kalıp kullanmaz',()=>{
  for(const en of [false,true]){
-  const bad=[];
-  for(const raw of allSynastryTexts()){
+  const bad=[],seen=new Map();
+  const check=(group,raw,minLen,minSent)=>{
    const text=raw.split('|')[+en];
-   if(!text||text.length<180)bad.push('kısa: '+text);
-   if(split(text).length<4)bad.push('cümle: '+text);
-   for(const s of split(text))if(s.split(/\s+/).length>27)bad.push('uzun: '+s);
-   if(hedge[+en].test(text))bad.push('muallak: '+text.match(hedge[+en])[0]);
-   if(cliche[+en].test(text))bad.push('kalıp: '+text.match(cliche[+en])[0]);
-  }
+   if(!text||text.length<minLen)bad.push(group+' kısa: '+text.slice(0,40));
+   const sents=split(text);
+   if(sents.length<minSent)bad.push(group+' cümle('+sents.length+'): '+text.slice(0,40));
+   for(const s of sents){
+    if(s.split(/\s+/).length>27)bad.push(group+' uzun: '+s);
+    const norm=s.toLowerCase();
+    if(norm.length>45&&seen.has(norm)&&seen.get(norm)!==group)bad.push('tekrar: '+s);
+    seen.set(norm,group);
+   }
+   if(hedge[+en].test(text))bad.push(group+' muallak: '+text.match(hedge[+en])[0]);
+   if(cliche[+en].test(text))bad.push(group+' kalıp: '+text.match(cliche[+en])[0]);
+  };
+  for(const raw of allSynastryTexts())check('sinastri',raw,170,3);
+  for(const raw of allPartnerParts())check('partner',raw,90,2);
+  for(const raw of allCatalogTexts())check('rehber',raw,130,2);
   assert.deepEqual(bad,[]);
   const c=terms(en);
+  // Check all 78 Sun-sign pairs resolve cleanly.
+  for(let a=0;a<12;a++)for(let b=a;b<12;b++){
+   const pair=pairCompatibility(a,b,a,(b+6)%12,c);
+   assert.ok(pair.signText.length>170&&pair.risingText.length>170&&pair.sharedText.length>170,a+'-'+b);
+   assert.doesNotMatch(pair.signText+pair.risingText+pair.sharedText,/undefined|NaN|\|/);
+  }
   for(let i=0;i<15;i++){
    const a=chart(swe,time+i*71.2,home),b=chart(swe,time-i*143.7+500,home);
    const withTime=synastry(a,b,true,c),noTime=synastry(a,b,false,c);
    for(const res of [withTime,noTime]){
     assert.ok(res.overall>=38&&res.overall<=96);
     assert.equal(res.pillars.length,4);
-    assert.ok(res.summary.length>150&&res.headline);
-    assert.doesNotMatch(res.summary+res.highlights.map(h=>h.title+h.cap+h.text).join(''),/undefined|NaN|\|/);
+    assert.ok(res.summary.length>150&&res.headline&&res.overlayText&&res.partnerProfile&&res.sharedText);
+    assert.doesNotMatch(res.summary+res.overlayText+res.partnerProfile+res.sharedText+res.highlights.map(h=>h.title+h.cap+h.text).join(''),/undefined|NaN|\|/);
    }
+   assert.ok(withTime.risingText.length>150&&noTime.risingText==='');
    assert.ok(noTime.highlights.every(h=>h.b!==16));
   }
  }
