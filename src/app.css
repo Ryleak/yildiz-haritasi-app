@@ -30,7 +30,7 @@ button.primary:is(:hover,:active){background:#a41f24}
 .privacy{justify-content:center;gap:7px;color:var(--muted);font-size:.81rem;margin-top:15px}.privacy svg{width:16px;height:16px}
 #example{text-align:center}#example small{display:block;margin:3px 0}#example strong{display:block;margin-top:8px}#demo{color:var(--red);margin-top:9px}#demo svg{width:16px;height:16px}
 #sampleChart{aspect-ratio:1;max-width:550px;margin:auto;pointer-events:none}
-footer{min-height:70px;gap:22px;padding:17px 5%;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;flex-wrap:wrap}footer span{margin-right:auto}footer a{color:inherit}
+footer{min-height:70px;gap:12px 22px;padding:17px 5%;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;flex-wrap:wrap}footer span{margin-right:auto}footer a{color:inherit;text-decoration:none}footer a:hover{color:var(--red);text-decoration:underline}.footAuthor,.footMeta{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}.footAuthor strong{color:var(--ink);font-weight:640}.footMeta{padding-left:18px;border-left:1px solid var(--line)}
 dialog{width:min(605px,94vw);max-height:80svh;border:none;border-radius:20px;box-shadow:0 24px 70px #0e223240;color:var(--ink);background:var(--paper);padding:24px 30px;line-height:1.65}
 dialog form{float:right}dialog::backdrop{background:#11192388}
 /* A panel arrives and leaves along the same path. */
@@ -61,7 +61,7 @@ dialog p,article p{margin:15px 0;max-width:76ch}
  #entry{display:block;padding:34px 0;max-width:510px}#example{margin:36px auto 0;max-width:420px}
  :root{--bar:3.5rem}header{padding:0 4%;gap:2px;font-size:.81rem}.brand,.report .brand{font-size:1.06rem;gap:7px}.brand img{width:29px;height:29px}header button{padding:6px 10px}
  .report .brand{display:none}.report #here{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1rem;font-weight:650;letter-spacing:-.015em}.report header{padding-inline:2%}#text h1{font-size:1.7rem}#harita{padding-top:24px}
- footer{gap:14px}footer span{width:100%}
+ footer{gap:10px 14px}footer span{width:100%}.footMeta{padding-left:0;border-left:0}
  #text{font-size:1.03rem;line-height:1.62}.sky-mode #text>h2{margin-top:3rem}.portrait,.period{margin-bottom:20px}
 }
 @media print{
