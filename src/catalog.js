@@ -6,6 +6,7 @@ import {figures,zodiacLook} from './card.js';
 import {openCustomCard} from './share.js';
 import {signRelation,synastry} from './synastry.js';
 import {hydrateSynastryReport,renderSynastryReport} from './synastry-view.js';
+import {careerOptions,formatRectifyHit,rectifyEvents,rectifyNotes} from './rectify.js';
 import {
  hobbiesLife,loveDynamics,loveGeneral,loveMen,loveWomen,moneyStyle,moonGuide,
  risingMask,signCareers,signCharacter,signFacts,signHobbies,signStrengths,
@@ -46,7 +47,20 @@ export function setupCatalog(host,onBackToForm,tools={}){
   },
   chartResult:null,
   chartBusy:false,
-  chartErr:''
+  chartErr:'',
+  rectForm:{
+   who:'',d:'',m:'',y:'',city:'',site:null,
+   window:'all',startH:'06',endH:'12',career:'none',
+   events:[
+    {type:'marriage',d:'',m:'',y:'',note:''},
+    {type:'career',d:'',m:'',y:'',note:''},
+    {type:'move',d:'',m:'',y:'',note:''},
+    {type:'abroad',d:'',m:'',y:'',note:''}
+   ]
+  },
+  rectResult:null,
+  rectBusy:false,
+  rectErr:''
  };
 
  const loveBy=(s,lens)=>say((lens==='woman'?loveWomen:lens==='man'?loveMen:loveGeneral)[s],en);
@@ -65,11 +79,12 @@ export function setupCatalog(host,onBackToForm,tools={}){
 
   const head=`<div class="catHead">
    <button type="button" class="catBack" id="catBack">← ${t('Doğum haritasına dön','Back to birth chart')}</button>
-   <h1>${t('Burç Rehberi & Harita Uyumu','Signs Guide & Chart Compatibility')}</h1>
-   <p>${t('12 burcun karakterini, aşkını, işini ve hobilerini incele ya da iki kişinin doğum tarihi, saati ve şehriyle tam sinastri, kompozit harita ve canlı ilişki transitlerini çıkar.','Explore all 12 signs across character, love, career and hobbies, or run full two-chart synastry, Composite chart and live relationship transits using exact birth dates and times.')}</p>
+   <h1>${t('Burçlar, Harita Uyumu & Doğum Saati Bul','Signs, Chart Compatibility & Birth Time Rectification')}</h1>
+   <p>${t('12 burcu incele, iki kişinin tarih-saat bilgisiyle tam sinastri ve ilişki transitlerini çıkar ya da hayatındaki büyük kırılımlardan doğum saatini beş ayrı astroloji tekniğiyle bul.','Explore all 12 signs, run full two-chart synastry and relationship transits, or find an unknown birth time from life milestones using five cross-checked astrological methods.')}</p>
    <div class="catTabs" role="tablist">
     <button type="button" role="tab" data-tab="sign" aria-selected="${state.tab==='sign'}">${t('Burç, Ay & Yükselen','Signs, Moon & Rising')}</button>
     <button type="button" role="tab" data-tab="match" aria-selected="${state.tab==='match'}">${t('Harita & Transit Uyumu','Chart & Transit Match')}</button>
+    <button type="button" role="tab" data-tab="rectify" aria-selected="${state.tab==='rectify'}">${t('Doğum Saati Bul','Find Birth Time')}</button>
    </div>
   </div>`;
 
@@ -244,6 +259,135 @@ export function setupCatalog(host,onBackToForm,tools={}){
     <div class="catSubNav" role="tablist" aria-label="${t('Burç bölümleri','Sign sections')}">${subTabs}</div>
     <div class="catPanel">${panel}</div>
    </article>`;
+  }else if(state.tab==='rectify'){
+   const rf=state.rectForm;
+   const months=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2020,i,15))));
+   const numOpts=(n,off,pad,cur)=>Array.from({length:n},(_,i)=>{
+    const v=pad?String(i+off).padStart(2,'0'):String(i+off);
+    return `<option value="${v}"${String(cur)===v?' selected':''}>${v}</option>`;
+   }).join('');
+   const monthOpts=cur=>months.map((m,i)=>`<option value="${i+1}"${String(cur)===String(i+1)?' selected':''}>${m}</option>`).join('');
+   const winBtns=[
+    ['all',t('Tüm 24 Saat','Full 24h')],
+    ['night',t('Gece 00–06','Night 00–06')],
+    ['morning',t('Sabah 06–12','Morning 06–12')],
+    ['afternoon',t('Öğle 12–18','Afternoon 12–18')],
+    ['evening',t('Akşam 18–24','Evening 18–24')],
+    ['custom',t('Özel Aralık','Custom')]
+   ].map(([k,lbl])=>`<button type="button" data-rwin="${k}" aria-pressed="${rf.window===k}">${lbl}</button>`).join('');
+
+   const evRowsHtml=rf.events.map((ev,i)=>`<div class="rectEvRow" data-rev="${i}">
+    <div class="rectEvTop">
+     <span class="sideTag">${t(`${i+1}. Kırılım`,`Milestone #${i+1}`)}</span>
+     ${rf.events.length>3?`<button type="button" class="rectDelBtn" data-rdel="${i}" aria-label="${t('Kırılımı sil','Remove milestone')}">✕</button>`:''}
+    </div>
+    <div class="rectEvFields">
+     <label class="catField"><span>${t('Olay türü','Event type')}</span>
+      <select id="rf_evType_${i}">${rectifyEvents.map(opt=>`<option value="${opt.id}"${ev.type===opt.id?' selected':''}>${say(opt.label,en)}</option>`).join('')}</select>
+     </label>
+     <div class="catField"><span>${t('Olay tarihi','Event date')}</span>
+      <div class="dates">
+       <select id="rf_evD_${i}" aria-label="${t('Gün','Day')}"><option value="">${t('Gün','Day')}</option>${numOpts(31,1,false,ev.d)}</select>
+       <select id="rf_evM_${i}" aria-label="${t('Ay','Month')}"><option value="">${t('Ay','Month')}</option>${monthOpts(ev.m)}</select>
+       <input id="rf_evY_${i}" value="${esc(ev.y)}" placeholder="${t('Yıl','Year')}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4">
+      </div>
+     </div>
+     <label class="catField"><span>${t('Kısa not','Short note')} <em>${t('Opsiyonel','Opt.')}</em></span>
+      <input id="rf_evNote_${i}" value="${esc(ev.note)}" placeholder="${t('Örneğin nikâh, yeni şehir, terfi','e.g. wedding, new city, promotion')}" maxlength="60">
+     </label>
+    </div>
+   </div>`).join('');
+
+   const rectFormCard=`<form id="rectifyForm" class="catFilters astroForm" autocomplete="off">
+    <div class="syncFormHead">
+     <h3>${t('Hayatındaki Kırılımlardan Doğum Saati Bul (Rektifikasyon)','Find Your Birth Time from Life Milestones (Rectification)')}</h3>
+     <p>${say(rectifyNotes.intro,en)}</p>
+    </div>
+    <div class="syncFormGrid">
+     <div class="catSide syncSideForm">
+      <div class="catSideHead"><span class="sideTag">${t('Doğum Bilgileri','Birth Details')}</span><strong>${esc(rf.who)||t('Harita Sahibi','Chart Owner')}</strong></div>
+      <label class="catField"><span>${t('Ad','Name')} <em>${t('Opsiyonel','Opt.')}</em></span><input id="rf_who" value="${esc(rf.who)}" placeholder="${t('Örneğin Muhammed','For example Alex')}" maxlength="45"></label>
+      <div class="when-field"><span>${t('Doğum tarihi','Birth date')}</span>
+       <div class="dates">
+        <select id="rf_d" aria-label="${t('Gün','Day')}" required><option value="">${t('Gün','Day')}</option>${numOpts(31,1,false,rf.d)}</select>
+        <select id="rf_m" aria-label="${t('Ay','Month')}" required><option value="">${t('Ay','Month')}</option>${monthOpts(rf.m)}</select>
+        <input id="rf_y" value="${esc(rf.y)}" placeholder="${t('Yıl','Year')}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+       </div>
+      </div>
+      <div class="field syncCityField"><label for="rf_city">${t('Doğum yeri','Birthplace')}</label><input id="rf_city" value="${esc(rf.city)}" placeholder="${t('Şehir veya ilçe ara (boşsa İstanbul)','Search city (defaults to Istanbul)')}" autocomplete="off"><div class="list" id="rf_cityList" hidden></div></div>
+     </div>
+     <div class="catSide syncSideForm">
+      <div class="catSideHead"><span class="sideTag">${t('Arama Aralığı & Kalibrasyon','Search Window & Calibration')}</span><strong>${t('5 Teknik Birlikte','5 Methods Combined')}</strong></div>
+      <div class="catField"><span>${t('Tahmini doğum zamanı aralığı','Estimated birth time window')}</span>
+       <div class="rectWinGrid">${winBtns}</div>
+      </div>
+      <div class="when-field" id="rf_customWrap"${rf.window==='custom'?'':' hidden'}><span>${t('Özel saat aralığı','Custom hour range')}</span>
+       <div class="times">
+        <select id="rf_startH" aria-label="${t('Başlangıç saati','Start hour')}">${numOpts(24,0,true,rf.startH)}</select>
+        <b aria-hidden="true">–</b>
+        <select id="rf_endH" aria-label="${t('Bitiş saati','End hour')}">${numOpts(24,0,true,rf.endH)}</select>
+       </div>
+      </div>
+      <label class="catField"><span>${t('Meslek / Kariyer alanı (MC kalibrasyonu)','Career / Field (MC calibration)')} <em>${t('Opsiyonel','Opt.')}</em></span>
+       <select id="rf_career">${careerOptions.map(o=>`<option value="${o.id}"${rf.career===o.id?' selected':''}>${say(o.label,en)}</option>`).join('')}</select>
+      </label>
+      <p class="rectHint">${say(rectifyNotes.honesty,en)}</p>
+     </div>
+    </div>
+    <div class="rectEvSection">
+     <div class="rectEvHead">
+      <h4>${t('Hayatındaki büyük kırılmalar (en az 3, ideal 5–8 olay)','Major life turning points (at least 3, ideally 5–8 events)')}</h4>
+      ${rf.events.length<10?`<button type="button" id="rectAddEv" class="catClearBtn">+ ${t('Yeni kırılım ekle','Add milestone')}</button>`:''}
+     </div>
+     <div class="rectEvList">${evRowsHtml}</div>
+    </div>
+    <div id="rectErr" class="syncErr" role="alert">${esc(state.rectErr)}</div>
+    <button type="submit" id="rectSubmit" class="primary"${state.rectBusy?' disabled':''}>${state.rectBusy?t('5 teknikle dakikalar taranıyor…','Scanning minutes across 5 methods…'):t('Doğum Saatimi 5 Teknikle Tara','Scan My Birth Time Across 5 Methods')}</button>
+   </form>`;
+
+   let rectResultHtml='';
+   if(state.rectResult){
+    const rr=state.rectResult,evLabels=Object.fromEntries(rectifyEvents.map(e=>[e.id,say(e.label,en)]));
+    const cards=rr.candidates.map((cand,idx)=>{
+     const rankTag=idx===0?t('1. En Güçlü Aday','Top Candidate #1'):idx===1?t('2. Güçlü Alternatif','Candidate #2'):t('3. Alternatif Aday','Candidate #3');
+     const pills=[
+      cand.counts.sa?`Solar Arc: ${cand.counts.sa}/${rr.eventCount}`:'',
+      cand.counts.transit?`Transit: ${cand.counts.transit}/${rr.eventCount}`:'',
+      cand.counts.prog?`Progress: ${cand.counts.prog}/${rr.eventCount}`:'',
+      cand.counts.sr?`Solar Return: ${cand.counts.sr}/${rr.eventCount}`:'',
+      cand.counts.eclipse?`${t('Tutulma','Eclipse')}: ${cand.counts.eclipse}`:'',
+      cand.careerHit?t('MC Meslek Uyumu ✓','MC Career Fit ✓'):''
+     ].filter(Boolean).map(x=>`<span class="syncPill tr-good">${x}</span>`).join('');
+     const proofItems=cand.proofs.map(pr=>{
+      const lines=pr.hits.map(h=>formatRectifyHit(h,c)).filter(Boolean);
+      return `<li><strong>${pr.dateStr} · ${evLabels[pr.evId]||pr.evId}${pr.note?` (${esc(pr.note)})`:''}</strong>${lines.length?`<ul>${lines.map(l=>`<li>${l}</li>`).join('')}</ul>`:`<small>${t('Bu olay için yakın köşe açısı yok','No tight angle contact on this event')}</small>`}</li>`;
+     }).join('');
+     return `<section class="rectCandCard${idx===0?' isTop':''}">
+      <div class="rectCandTop">
+       <div class="syncBadge"><strong>${cand.timeStr}</strong><span>${en?cand.confidence+'%':'%'+cand.confidence} ${t('uyum','match')}</span></div>
+       <div class="rectCandMain">
+        <small class="matchRelTag">${rankTag}</small>
+        <h3>${t('Yükselen','Rising')}: ${zodiac[cand.ascSign]} · ${t('Kariyer (MC)','Midheaven (MC)')}: ${zodiac[cand.mcSign]}</h3>
+        <div class="rectPills">${pills}</div>
+       </div>
+       <button type="button" class="primary rectUseBtn" data-ruse="${cand.timeStr}">${t('Bu saatle haritamı aç →','Open chart with this time →')}</button>
+      </div>
+      <details class="more rectProofs"${idx===0?' open':''}>
+       <summary>${t('Olay bazlı astrolojik kanıtları gör','See event-by-event astrological proofs')} (${cand.proofs.length})</summary>
+       <ul class="rectProofList">${proofItems}</ul>
+      </details>
+      <details class="tech"><summary>${t('Teknik derece ayrıntısı','Technical degree details')}</summary><small>ASC ${c.degree(cand.asc)} · MC ${c.degree(cand.mc)}</small></details>
+     </section>`;
+    }).join('');
+    rectResultHtml=`<article class="catArticle syncArticle" id="rectifyResult">
+     <div class="rectResHead">
+      <h2>${t('En Tutarlı Aday Doğum Saatlerin','Your Strongest Candidate Birth Times')}</h2>
+      <small>${t(`${rr.scanned} aday zaman dilimi tarandı, zirve noktaları 1 dakikalık adımlarla netleştirildi (${rr.eventCount} kırılım).`,`Scanned ${rr.scanned} time slices and refined peaks to 1-minute precision across ${rr.eventCount} milestones.`)}</small>
+     </div>
+     <div class="rectCandGrid">${cards}</div>
+    </article>`;
+   }
+   body=rectFormCard+rectResultHtml;
   }else{
    const modeSwitch=`<div class="syncModeSwitch" role="tablist" aria-label="${t('Uyum modu','Compatibility mode')}">
     <button type="button" role="tab" data-mmode="chart" aria-selected="${state.matchMode==='chart'}">${t('Tam Harita, Kompozit & Transit (Tarih · Saat)','Full Chart, Composite & Transits (Date · Time)')}</button>
@@ -263,7 +407,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
      return `<div class="catSide syncSideForm">
       <div class="catSideHead"><span class="sideTag">${titleLabel}</span><strong>${esc(f[p+'Who'])||titleLabel}</strong></div>
       <label class="catField"><span>${t('Ad','Name')} <em>${t('Opsiyonel','Opt.')}</em></span><input id="cs_${p}Who" value="${esc(f[p+'Who'])}" placeholder="${whoPh}" maxlength="45"></label>
-      <div class="catField"><span>${t('Doğum tarihi','Birth date')}</span>
+      <div class="when-field"><span>${t('Doğum tarihi','Birth date')}</span>
        <div class="dates">
         <select id="cs_${p}D" aria-label="${t('Gün','Day')}" required><option value="">${t('Gün','Day')}</option>${numOpts(31,1,false,f[p+'D'])}</select>
         <select id="cs_${p}M" aria-label="${t('Ay','Month')}" required><option value="">${t('Ay','Month')}</option>${monthOpts(f[p+'M'])}</select>
@@ -271,7 +415,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
        </div>
       </div>
       <label class="check syncCheck"><input id="cs_${p}NoTime" type="checkbox"${noT?' checked':''}> ${t('Doğum saatini bilmiyorum','Birth time unknown')}</label>
-      <div class="catField" id="cs_${p}TimeWrap"${noT?' hidden':''}><span>${t('Doğum saati','Birth time')}</span>
+      <div class="when-field" id="cs_${p}TimeWrap"${noT?' hidden':''}><span>${t('Doğum saati','Birth time')}</span>
        <div class="times">
         <select id="cs_${p}H" aria-label="${t('Saat','Hour')}">${numOpts(24,0,true,f[p+'H'])}</select>
         <b aria-hidden="true">:</b>
@@ -282,7 +426,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
      </div>`;
     };
 
-    const formCard=`<form id="catSyncForm" class="catFilters" autocomplete="off">
+    const formCard=`<form id="catSyncForm" class="catFilters astroForm" autocomplete="off">
      <div class="syncFormHead">
       <h3>${t('Gerçek Doğum Haritası, Kompozit ve Transit Uyumu','Full Birth Chart, Composite & Transit Compatibility')}</h3>
       <p>${t('Sadece burç yorumuyla yetinme: iki kişinin kesin gezegen açıları, çift yönlü ev bindirmeleri, ortak Kompozit harita, şu anki gökyüzü ve önümüzdeki 24 ayın ilişki transitleri tarayıcında hesaplanır.','Go beyond Sun signs: exact cross-chart aspects, bidirectional house overlays, full Midpoint Composite chart, live sky triggers and 24-month relationship transits computed locally.')}</p>
@@ -566,6 +710,79 @@ export function setupCatalog(host,onBackToForm,tools={}){
     }
    };
   }
+
+  // Wire Rectification (Birth Time Finder) form, city autocomplete & "Open chart with this time" buttons.
+  if(state.tab==='rectify'){
+   const rf=state.rectForm;
+   if(tools.bindCity){
+    const cIn=host.querySelector('#rf_city'),cList=host.querySelector('#rf_cityList');
+    if(cIn&&cList)tools.bindCity(cIn,cList,site=>{rf.site=site;rf.city=cIn.value});
+   }
+   const rForm=host.querySelector('#rectifyForm');
+   if(rForm)rForm.onsubmit=async ev=>{
+    ev.preventDefault();
+    readRectForm(host,rf);
+    state.rectErr='';
+    const validDate=(d,m,y)=>{
+     if(!d||!m||y<1881||y>new Date().getFullYear())return false;
+     const dt=new Date(Date.UTC(y,m-1,d));
+     return dt.getUTCMonth()===m-1&&dt.getUTCDate()===d;
+    };
+    const bd=+rf.d,bm=+rf.m,by=+rf.y;
+    if(!validDate(bd,bm,by)){state.rectErr=t('Geçerli bir doğum tarihi gir (1881 sonrası).','Enter a valid birth date (1881 or later).');render();return}
+    const birthDay=`${by}-${String(bm).padStart(2,'0')}-${String(bd).padStart(2,'0')}`;
+    const validEvents=[];
+    for(const e of rf.events){
+     const ed=+e.d,em=+e.m,ey=+e.y;
+     if(!ed&&!em&&!ey)continue;
+     if(!validDate(ed,em,ey)){state.rectErr=t('Kırılım tarihlerinden biri geçersiz. Günü, ayı ve yılı kontrol et.','One of the milestone dates is invalid. Check day, month and year.');render();return}
+     const evDay=`${ey}-${String(em).padStart(2,'0')}-${String(ed).padStart(2,'0')}`;
+     if(evDay<=birthDay){state.rectErr=t('Kırılım tarihleri doğum tarihinden sonra olmalıdır.','Milestone dates must be after the birth date.');render();return}
+     validEvents.push({type:e.type,day:evDay,dateStr:`${String(ed).padStart(2,'0')}.${String(em).padStart(2,'0')}.${ey}`,note:e.note.trim()});
+    }
+    if(validEvents.length<3){
+     state.rectErr=t('Güvenilir hesap için en az 3 tarihli kırılım gir (ideal 5–8 olay).','Enter at least 3 dated life milestones for a reliable scan (ideally 5–8).');
+     render();return;
+    }
+    const winRanges={all:[0,1436],night:[0,360],morning:[360,720],afternoon:[720,1080],evening:[1080,1436]};
+    let [startMin,endMin]=winRanges[rf.window]||[0,1436];
+    if(rf.window==='custom'){
+     const sh=+rf.startH,eh=+rf.endH;
+     if(eh<=sh){state.rectErr=t('Özel aralıkta bitiş saati başlangıçtan büyük olmalıdır.','End hour must be later than start hour.');render();return}
+     startMin=sh*60;endMin=Math.min(1436,eh*60);
+    }
+    if(!tools.computeRectify)return;
+    state.rectBusy=true;render();
+    try{
+     const site=rf.site||tools.defaultSite?.();
+     const data=await tools.computeRectify({day:birthDay,site,startMin,endMin,events:validEvents,career:rf.career});
+     state.rectResult={...data,birthDay,site,who:rf.who.trim()};
+     state.rectBusy=false;render();
+     host.querySelector('#rectifyResult')?.scrollIntoView({block:'start',behavior:'smooth'});
+    }catch(err){
+     state.rectBusy=false;state.rectErr=err.message||t('Rektifikasyon hesaplanamadı.','Could not run rectification.');render();
+    }
+   };
+  }
+ }
+
+ function readRectForm(root,rf){
+  const g=id=>root.querySelector('#'+id);
+  if(g('rf_who'))rf.who=g('rf_who').value;
+  if(g('rf_d'))rf.d=g('rf_d').value;
+  if(g('rf_m'))rf.m=g('rf_m').value;
+  if(g('rf_y'))rf.y=g('rf_y').value;
+  if(g('rf_city'))rf.city=g('rf_city').value;
+  if(g('rf_startH'))rf.startH=g('rf_startH').value;
+  if(g('rf_endH'))rf.endH=g('rf_endH').value;
+  if(g('rf_career'))rf.career=g('rf_career').value;
+  rf.events.forEach((ev,i)=>{
+   if(g(`rf_evType_${i}`))ev.type=g(`rf_evType_${i}`).value;
+   if(g(`rf_evD_${i}`))ev.d=g(`rf_evD_${i}`).value;
+   if(g(`rf_evM_${i}`))ev.m=g(`rf_evM_${i}`).value;
+   if(g(`rf_evY_${i}`))ev.y=g(`rf_evY_${i}`).value;
+   if(g(`rf_evNote_${i}`))ev.note=g(`rf_evNote_${i}`).value;
+  });
  }
 
  function readChartForm(root,f){
@@ -588,8 +805,30 @@ export function setupCatalog(host,onBackToForm,tools={}){
  host.onclick=e=>{
   if(e.target.closest('#catSyncResult'))return;
   if(e.target.closest('#catBack,#catGoFull')){onBackToForm();return}
+  const ruse=e.target.closest('[data-ruse]');
+  if(ruse&&state.rectResult&&tools.applyBirthTime){
+   tools.applyBirthTime({who:state.rectResult.who,dayStr:state.rectResult.birthDay,timeStr:ruse.dataset.ruse,site:state.rectResult.site});
+   return;
+  }
+  const rwin=e.target.closest('[data-rwin]');
+  if(rwin){readRectForm(host,state.rectForm);state.rectForm.window=rwin.dataset.rwin;render();return}
+  if(e.target.closest('#rectAddEv')){
+   readRectForm(host,state.rectForm);
+   if(state.rectForm.events.length<10)state.rectForm.events.push({type:'career',d:'',m:'',y:'',note:''});
+   render();return;
+  }
+  const rdel=e.target.closest('[data-rdel]');
+  if(rdel){
+   readRectForm(host,state.rectForm);
+   state.rectForm.events.splice(+rdel.dataset.rdel,1);
+   render();return;
+  }
   const tab=e.target.closest('[data-tab]');
-  if(tab){if(state.tab==='match'&&state.matchMode==='chart')readChartForm(host,state.chartForm);state.tab=tab.dataset.tab;render();return}
+  if(tab){
+   if(state.tab==='match'&&state.matchMode==='chart')readChartForm(host,state.chartForm);
+   if(state.tab==='rectify')readRectForm(host,state.rectForm);
+   state.tab=tab.dataset.tab;render();return;
+  }
   const mmode=e.target.closest('[data-mmode]');
   if(mmode){if(state.matchMode==='chart')readChartForm(host,state.chartForm);state.matchMode=mmode.dataset.mmode;render();return}
   const sun=e.target.closest('[data-sun]');
@@ -656,6 +895,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    return;
   }
   if(id.startsWith('cs_')){readChartForm(host,state.chartForm);return}
+  if(id.startsWith('rf_')){readRectForm(host,state.rectForm);return}
   const v=+e.target.value;
   if(id==='catMoon'||id==='catMoonInline'){state.moon=v;render()}
   else if(id==='catRising'||id==='catRisingInline'){state.rising=v;render()}
@@ -667,5 +907,16 @@ export function setupCatalog(host,onBackToForm,tools={}){
   else if(id==='matchBRising'||id==='matchBRisingInline'){state.bRising=v;render()}
  };
 
- return {render,openPair(a,b){state.aSun=a;state.bSun=b;state.matchSection='overview';state.matchMode='quick';state.tab='match';render()}};
+ return {
+  render,
+  openPair(a,b){state.aSun=a;state.bSun=b;state.matchSection='overview';state.matchMode='quick';state.tab='match';render()},
+  openRectify({who='',dayStr='',site=null,cityText=''}={}){
+   const rf=state.rectForm;
+   if(who&&!rf.who)rf.who=who;
+   if(dayStr&&!rf.y){const [y,m,d]=dayStr.split('-');rf.y=y;rf.m=String(+m);rf.d=String(+d)}
+   if(site&&!rf.site){rf.site=site;rf.city=cityText||site.city}
+   state.tab='rectify';
+   render();
+  }
+ };
 }
