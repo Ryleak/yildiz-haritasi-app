@@ -34,6 +34,46 @@ export function chart(s,t,site){
  const eq=x.slice(0,10).map((_,p)=>Array.from(s.calc_ut(t,p,4|2048).slice(0,2)));
  return {city,t,x,c,v,h,w,alt,eq,fallback,gst:s.sidtime(t)*15,aspects:aspects(x,v)};
 }
+// Secondary Progressed state for a given age (1 day after birth = 1 year, cast at natal birthplace).
+function progressedYear(s,b,home,age){
+ const t=b.t+age,t0=t-.5,t1=t+.5;
+ const houseOf=l=>1+b.c.findIndex((z,i)=>wrap(l-z)<wrap(b.c[(i+1)%12]-z));
+ const sun=s.calc_ut(t,0,flags)[0],moon=s.calc_ut(t,1,flags)[0],moonEnd=s.calc_ut(t+1,1,flags)[0];
+ const asc=s.houses(t,home.lat,home.lon,'P').ascmc[0];
+ const phase=Math.floor(wrap(moon-sun)/45);
+ // Check Mercury (2), Venus (3), Mars (4) for Retrograde <-> Direct station during this year.
+ let shift=null;
+ for(const p of [2,3,4]){
+  const v0=s.calc_ut(t0,p,flags)[3],v1=s.calc_ut(t1,p,flags)[3];
+  if(v0<0&&v1>0){shift=[p,1];break}
+  if(v0>0&&v1<0){shift=[p,-1];break}
+ }
+ // Tightest Progressed Sun (<=1.2 deg) or Progressed Moon (crossing during this year) aspect to natal personal points.
+ const pts=[0,1,2,3,4,16,17],angs=[0,60,90,120,180];
+ let best=null;
+ for(const k of pts){
+  const dSun=Math.abs(diff(sun,b.x[k]));
+  for(const ang of angs){
+   const err=Math.abs(dSun-ang);
+   if(err<=1.2&&(!best||err<best[3]))best=[0,k,ang,err];
+  }
+  for(const ang of angs){
+   for(const off of ang%180?[ang,-ang]:[ang]){
+    const a=diff(moon,b.x[k]+off),z=diff(moonEnd,b.x[k]+off);
+    if(Math.abs(a)<16&&a*z<=0){
+     const err=Math.abs(a)/(Math.abs(a)+Math.abs(z)+1e-6);
+     if(!best||best[0]===1&&err<best[3])best=[1,k,ang,err];
+    }
+   }
+  }
+ }
+ return {
+  sun,sunSign:deg(sun),sunDeg:+(wrap(sun)%30).toFixed(2),sunHouse:houseOf(sun),
+  moon,moonSign:deg(moon),moonHouse:houseOf(moon),
+  ascSign:deg(asc),ascHouse:houseOf(asc),
+  phase,shift,hit:best?best.slice(0,3):null
+ };
+}
 export function calculate(s,{jd,home,base,locations,birthYear,start}){
  const natal=[-10,0,10].map(m=>chart(s,jd+m/1440,home));
  const b=natal[1];
@@ -47,6 +87,7 @@ export function calculate(s,{jd,home,base,locations,birthYear,start}){
   if(Math.abs(diff(s.calc_ut(t,0,4)[0],b.x[0]))>.00002)throw Error('solar crossing');
   const a=chart(s,t,base);
   a.age=age;a.year=year;
+  a.prog=progressedYear(s,b,home,age);
   return a;
  });
  const rel=locations.map(site=>chart(s,jd,site));

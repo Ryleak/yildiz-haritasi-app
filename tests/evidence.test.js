@@ -26,6 +26,7 @@ import {answerQuestion,nowCard,questions} from '../src/ask.js';
 import {allPartnerParts,allSynastryTexts,pairCompatibility,synastry} from '../src/synastry.js';
 import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
 import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
+import {allYearSynthesisTexts} from '../src/year-synthesis.js';
 const swe=new Swiss();
 await swe.initSwissEph();
 const time=swe.julday(2000,1,1,10);
@@ -223,7 +224,7 @@ function lived(jd,en,site=home){
  const sky=calculate(swe,{jd,home:site,base:site,locations:[site],birthYear,start}),b=sky.natal[1];
  for(const ch of sky.solar)ch.date=at(ch.t);
  const turns={own:local(encounters(swe,b)),chapters:local(progressed(swe,b))};
- const rows=periodRows(local(scan(swe,b,start)),turns,b,ageAt,c,{today,from:start}),own=ownTurns(turns,b,ageAt);
+ const rows=periodRows(local(scan(swe,b,start)),turns,b,ageAt,c,{today,from:start,solar:sky.solar}),own=ownTurns(turns,b,ageAt);
  return {b,start,ageAt,turns,own,rows,solar:sky.solar,years:yearRows(sky.solar,turns.own,own,rows.marks,b,start,c)};
 }
 let seed=11;const random=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -343,6 +344,7 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   for(const raw of allPartnerParts())check('partner',raw,90,2);
   for(const raw of allCatalogTexts())check('rehber',raw,130,3);
   for(const raw of allMatchTexts())check('uyum',raw,130,2);
+  for(const raw of allYearSynthesisTexts())check('sentez',raw,130,2);
   assert.deepEqual(bad,[]);
   const c=terms(en);
   assert.equal(signFacts.length,12);

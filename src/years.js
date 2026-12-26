@@ -1,9 +1,17 @@
-// One year of life, from one birthday to the next. What makes it personal: the planet that rules the year,
-// the houses of the Sun and the Moon on the birthday, and the slow planets that meet the chart in those months.
+// One year of life, from one birthday to the next.
+// Synthesizes Solar Return (rising natal house, Ascendant Lord, Sun & Moon houses + tight Sun aspect),
+// Secondary Progression (29.5-year life cycle, Progressed Moon house, Sun sign/house & stations)
+// and active slow-planet transits without repeating static texts across years.
 import {main} from './year-main.js';
 import {moods} from './year-moon.js';
 import {contactKey,contactName,contactText,headOf,isDoor,month,periodsOf} from './periods.js';
 import {owner,sign} from './evidence.js';
+import {
+ buildProgMoonReading,buildProgPhaseReading,buildSrAscReading,buildSrLordReading,
+ buildSrLunationReading,buildYearSynthesis,progPhaseMeta,
+ progShiftText,solarDetails,srSunAspectText
+} from './year-synthesis.js';
+
 const say=(v,en)=>v.split('|')[+en];
 // Each year of life moves one sign on from the Ascendant. The ruler of that sign rules the year.
 export const rulerOfYear=(b,age)=>owner((sign(b.x[16])+age)%12*30);
@@ -12,6 +20,7 @@ export const yearMood=(ch,en)=>say(moods[ch.h[1]-1][sign(ch.x[1])%4],en);
 const planet={5:1.5,6:3,7:4.5,8:4,9:5},point={0:1.5,1:1.5,16:1.5,17:1.5};
 const contact=ang=>ang===0?1.3:ang===120?.8:1.15;
 export const SHOWN=2,LOOKED_BACK=2;
+
 // The strongest meetings of every year. Each text is told once: a meeting that returns only names the place where it was told.
 export function yearEvents(solar,rows,turns,marks,b,start){
  const own=new Set(turns.filter(e=>!e.kind).map(e=>[e.p,e.k,e.ang,e.dates[0]].join()));
@@ -39,6 +48,7 @@ export function yearEvents(solar,rows,turns,marks,b,start){
  lists.forEach((list,i)=>{box[i]=[...chosen[i].sort((x,y)=>y.score-x.score),...list.filter(e=>!chosen[i].includes(e)&&told.has(e.id)).slice(0,2).map(e=>({...e,told:told.get(e.id)}))]});
  return box;
 }
+
 // Every year is named after something of the reader's own, and no name is given twice.
 export function yearNames(solar,box,marks,start,{en,areas}){
  const names=[],used=new Set(),reach=solar.map((ch,i)=>solar[i+1]?.date||String(ch.year+1)+ch.date.slice(4));
@@ -50,33 +60,166 @@ export function yearNames(solar,box,marks,start,{en,areas}){
  }
  return names;
 }
+
 // Readings of all years. Turning points are named here and told once, in their own section.
 export function yearRows(solar,rows,turns,marks,b,start,c){
- const {t,en,areas,name}=c,capital=s=>s[0].toLocaleUpperCase(en?'en':'tr')+s.slice(1);
- const box=yearEvents(solar,rows,turns,marks,b,start),felt=new Map(),names=yearNames(solar,box,marks,start,c),mains=new Map();
- // A reading of feelings shared by several years stands in the present year, or else in the year with the least to tell.
+ const {t,en,areas,name,zodiac,kinds}=c,capital=s=>s[0].toLocaleUpperCase(en?'en':'tr')+s.slice(1);
+ const box=yearEvents(solar,rows,turns,marks,b,start),names=yearNames(solar,box,marks,start,c);
+ const srs=solar.map(ch=>solarDetails(b,ch));
+ const felt=new Map(),mains=new Map(),srAscSeen=new Map(),srLordSeen=new Map(),srLunSeen=new Map(),srAspSeen=new Map(),progPhSeen=new Map(),progMoonSeen=new Map();
+
+ // Pick one anchor year for each reusable essay across future years (present year first, never duplicating paragraphs!).
  const told=i=>box[i].filter(e=>!e.told).length;
- solar.forEach((ch,i)=>{if(ch.year<start)return;const text=yearMood(ch,en),kept=felt.get(text);if(kept===undefined||solar[kept].year!==start&&told(i)<told(kept))felt.set(text,i)});
- solar.forEach((ch,i)=>{const text=yearMain(b,ch,en);if(ch.year>=start&&!mains.has(text))mains.set(text,i)});
+ solar.forEach((ch,i)=>{
+  if(ch.year<start)return;
+  const sr=srs[i],p=ch.prog;
+  const moodText=yearMood(ch,en),kept=felt.get(moodText);
+  if(kept===undefined||solar[kept].year!==start&&told(i)<told(kept))felt.set(moodText,i);
+  const mText=yearMain(b,ch,en);
+  if(!mains.has(mText))mains.set(mText,i);
+  if(!srAscSeen.has(sr.ascNatalHouse))srAscSeen.set(sr.ascNatalHouse,i);
+  if(!srLordSeen.has(sr.lord))srLordSeen.set(sr.lord,i);
+  if(sr.sunMoon&&!srLunSeen.has(sr.sunMoon))srLunSeen.set(sr.sunMoon,i);
+  if(sr.sunAspect){
+   const k=sr.sunAspect[0]+'-'+(sr.sunAspect[1]===90||sr.sunAspect[1]===180?1:0);
+   if(!srAspSeen.has(k))srAspSeen.set(k,i);
+  }
+  if(p){
+   if(!progPhSeen.has(p.phase))progPhSeen.set(p.phase,i);
+   if(!progMoonSeen.has(p.moonHouse))progMoonSeen.set(p.moonHouse,i);
+  }
+ });
+
+ const sunMoonTags={new:'SR Yeni Ay|SR New Moon',full:'SR Dolunay|SR Full Moon',square:'SR Dördün Gerilimi|SR Quarter Tension',soft:'SR Akıcı Faz|SR Flowing Phase'};
+
  return solar.map((ch,i)=>{
   const past=ch.year<start,end=solar[i+1]?.date||String(ch.year+1)+ch.date.slice(4);
+  const sr=srs[i],p=ch.prog;
   const here=marks.filter(m=>m.dates.some(d=>d>=ch.date&&d<end)).filter((m,n,v)=>v.findIndex(x=>x.id===m.id)===n),breaks=here.filter(m=>m.own);
   const link=list=>list.map(m=>`<button type="button" data-goto="${m.id}">${past&&m.was||m.title}</button>`).join('');
   const block=(head,links)=>links&&`<div class="breaks"><p><b>${head}</b></p>${links}</div>`;
   const area=capital(areas[ch.h[0]-1]),mood=capital(areas[ch.h[1]-1]);
   const part=(head,small,text)=>`<section class="portrait"><h3>${head}</h3><small>${small}</small><p>${text}</p></section>`;
+  const refBtn=(yr,head,sub,tab='')=>`<button type="button" data-year="${yr}"${tab?` data-ytarget="${tab}"`:''}>${head}: ${sub}<small>${t('Yorumu '+solar[yr].year+' yılında','Its reading is in '+solar[yr].year)}</small></button>`;
   const headline=(e,gone=past,age=ch.age)=>say(headOf(e.p,e.k,e.ang,gone,age),en),when=e=>[...new Set(e.dates.map(d=>month(d,en)))].join(', ');
   const fresh=box[i].filter(e=>!e.told),events=fresh.map(e=>part(headline(e),when(e)+' · '+contactName(e,c),say(contactText(e.p,e.k,e.ang,past,ch.age),en)).replace('<section','<section data-event'));
   const again=box[i].filter(e=>e.told).map(e=>`<button type="button" ${e.told.turn?`data-goto="${e.told.turn}"`:`data-year="${e.told.year}"`}>${e.told.head||headline(e.told.of,solar[e.told.year].year<start,solar[e.told.year].age)}<small>${when(e)} · ${e.told.turn?t('Yorumu yaş dönemlerinde','Its reading is in your turning points'):t('Yorumu '+solar[e.told.year].year+' yılında','Its reading is in '+solar[e.told.year].year)}</small></button>`);
-  const feeling=yearMood(ch,en),main=yearMain(b,ch,en);
-  if(!past&&mains.get(main)!==i)again.unshift(`<button type="button" data-year="${mains.get(main)}">${t('Yılın ana konusu','The main subject of the year')}: ${areas[ch.h[0]-1]}<small>${t('Yorumu '+solar[mains.get(main)].year+' yılında','Its reading is in '+solar[mains.get(main)].year)}</small></button>`);
-  if(!past&&felt.get(feeling)!==i)again.push(`<button type="button" data-year="${felt.get(feeling)}">${t('Duyguların','Your feelings')}: ${areas[ch.h[1]-1]}<small>${t('Yorumu '+solar[felt.get(feeling)].year+' yılında','Its reading is in '+solar[felt.get(feeling)].year)}</small></button>`);
-  const feels=!past&&felt.get(feeling)===i?part(t('Duyguların','Your feelings'),mood,feeling):'';
+
+  // Compact 4-card year telemetry dashboard (no degree symbols in reading view).
+  const lunTag=sr.sunMoon?' · '+say(sunMoonTags[sr.sunMoon],en):'';
+  const profHouse=((sign(b.x[16])+ch.age)%12)+1;
+  const yrGrid=`<ul class="yrGrid">
+   <li><small>${t('Solar Return Yükselen','Solar Return Rising')}</small><b>${zodiac[sr.ascSign]} · ${t(`Natal ${sr.ascNatalHouse}. ev`,`Natal H${sr.ascNatalHouse}`)}</b><span>${t('Yılın lordu:','Year lord:')} ${name[sr.lord]} (${t(`${sr.lordHouse}. ev`,`H${sr.lordHouse}`)})</span></li>
+   <li><small>${t('Solar Return Güneş & Ay','Solar Return Sun & Moon')}</small><b>${t(`Güneş ${sr.sunHouse}. ev · Ay ${sr.moonHouse}. ev`,`Sun H${sr.sunHouse} · Moon H${sr.moonHouse}`)}</b><span>${zodiac[sr.moonSign]} ${t('Ay','Moon')}${lunTag}</span></li>
+   ${p?`<li><small>${t('Progress Haritası','Progressed Chart')}</small><b>${t(`Ay ${p.moonHouse}. ev (${zodiac[p.moonSign]})`,`Moon H${p.moonHouse} (${zodiac[p.moonSign]})`)}</b><span>${t(`Güneş ${p.sunHouse}. ev (${zodiac[p.sunSign]})`,`Sun H${p.sunHouse} (${zodiac[p.sunSign]})`)}</span></li>
+   <li><small>${t('Yaşam Döngüsü','Life Cycle')}</small><b>${say(progPhaseMeta[p.phase].name,en)}</b><span>${t(`Profeksiyon ${profHouse}. burç · ${name[rulerOfYear(b,ch.age)]}`,`Profection · ${name[rulerOfYear(b,ch.age)]}`)}</span></li>`:''}
+  </ul>`;
+
+  const synthesis=buildYearSynthesis(b,ch,sr,fresh,breaks,c);
+
+  if(past){
+   const lookIntro=ch.age<18?'':t(
+    `O yıl Güneş dönüşünde doğum haritanın ${sr.ascNatalHouse}. evi (${areas[sr.ascNatalHouse-1]}) yükseldi; Güneş ${sr.sunHouse}. evde, Ay ${sr.moonHouse}. evde çalıştı.`,
+    `That year natal house ${sr.ascNatalHouse} (${areas[sr.ascNatalHouse-1]}) rose in your Solar Return, with the Sun in house ${sr.sunHouse} and Moon in house ${sr.moonHouse}.`
+   )+(p?' '+t(
+    `İlerletilmiş haritanda ${say(progPhaseMeta[p.phase].name,en).split(' · ')[0]} ve Progress Ay ${p.moonHouse}. ev (${areas[p.moonHouse-1]}) dönemi sürüyordu.`,
+    `In your progressed chart the ${say(progPhaseMeta[p.phase].name,en).split(' · ')[0]} and Progressed Moon in house ${p.moonHouse} (${areas[p.moonHouse-1]}) shaped the inner tide.`
+   ):'');
+   return {past,mark:breaks.length>0,title:names[i],
+    html:yrGrid+
+     block(t('O yıl bir kırılma yaşadın','You lived a turning point that year'),link(breaks))+
+     block(t('O yıl açılan kapı','A door that opened that year'),link(here.filter(m=>m.door)))+
+     `<p class="look">${lookIntro}${fresh.length?' '+t('Aşağıdakileri o günlerde yaşadıklarınla karşılaştır.','Compare what follows with what you lived in those days.'):''}</p>`+
+     events.join('')+
+     block(t('O yıl yeniden yaşadığın konular','Subjects that returned that year'),again.join(''))
+   };
+  }
+
+  // Future / current year: compact 3-tab layout (all panels in DOM for search & tests, toggled cleanly in guide.js).
+  const feeling=yearMood(ch,en),mainText=yearMain(b,ch,en);
+  if(mains.get(mainText)!==i)again.unshift(refBtn(mains.get(mainText),t('Yılın ana konusu','The main subject of the year'),areas[ch.h[0]-1]));
+  if(felt.get(feeling)!==i)again.push(refBtn(felt.get(feeling),t('Duyguların','Your feelings'),areas[ch.h[1]-1]));
+  const feels=felt.get(feeling)===i?part(t('Duyguların','Your feelings'),mood,feeling):'';
+
+  // Tab 1: Synthesis, Main Subject, Active Transits & Feelings
+  const tabOverview=
+   part(t('Yılın sentezi','Year synthesis'),
+    `${t('Transit × Progress × Yaşam Döngüsü','Transits × Progress × Life Cycle')} · ${zodiac[sr.ascSign]} ${t('SR Yükselen','SR Rising')}`,
+    synthesis)+
+   (mains.get(mainText)!==i?'':part(t('Yılın ana konusu','The main subject of the year'),area+' · '+t('Yılın gezegeni: ','Planet of the year: ')+name[rulerOfYear(b,ch.age)],mainText))+
+   events.join('')+
+   feels+
+   block(t('Bu yıl yeniden önüne gelen konular','Subjects that return this year'),again.join(''));
+
+  // Tab 2: Detailed Solar Return (Rising natal house, Ascendant Lord, Sun–Moon lunation, Tight Sun aspect)
+  const srParts=[],srRefs=[];
+  const srAscHead=t('Solar Return Yükseleni','Solar Return Rising House');
+  if(srAscSeen.get(sr.ascNatalHouse)===i){
+   srParts.push(part(srAscHead,`${zodiac[sr.ascSign]} · ${t(`Doğum haritanın ${sr.ascNatalHouse}. evi yükselmiş`,`Natal house ${sr.ascNatalHouse} rises`)} (${areas[sr.ascNatalHouse-1]})`,buildSrAscReading(sr,c)));
+  }else{
+   srRefs.push(refBtn(srAscSeen.get(sr.ascNatalHouse),srAscHead,t(`${sr.ascNatalHouse}. ev (${areas[sr.ascNatalHouse-1]})`,`House ${sr.ascNatalHouse} (${areas[sr.ascNatalHouse-1]})`),'sr'));
+  }
+  const srLordHead=t('Yılın Solar Return Lordu','Solar Return Year Lord');
+  if(srLordSeen.get(sr.lord)===i){
+   srParts.push(part(srLordHead,`${name[sr.lord]} · ${t(`Solar Return ${sr.lordHouse}. evde`,`Solar Return house ${sr.lordHouse}`)} (${areas[sr.lordHouse-1]})`,buildSrLordReading(sr,c)));
+  }else{
+   srRefs.push(refBtn(srLordSeen.get(sr.lord),srLordHead,`${name[sr.lord]} (${t(`${sr.lordHouse}. ev`,`H${sr.lordHouse}`)})`,'sr'));
+  }
+  if(sr.sunMoon){
+   const lunHead=t('Güneş dönüşünde Güneş – Ay ilişkisi','Solar Return Sun–Moon alignment');
+   if(srLunSeen.get(sr.sunMoon)===i){
+    srParts.push(part(lunHead,`${say(sunMoonTags[sr.sunMoon],en)} · ${t(`Güneş ${sr.sunHouse}. ev, Ay ${sr.moonHouse}. ev`,`Sun H${sr.sunHouse}, Moon H${sr.moonHouse}`)}`,buildSrLunationReading(sr,c)));
+   }else{
+    srRefs.push(refBtn(srLunSeen.get(sr.sunMoon),lunHead,say(sunMoonTags[sr.sunMoon],en),'sr'));
+   }
+  }
+  if(sr.sunAspect){
+   const [ap,aAng]=sr.sunAspect,hard=aAng===90||aAng===180?1:0,aKey=ap+'-'+hard;
+   const aspHead=t('Solar Return Güneş’in keskin açısı','Tight Solar Return Sun aspect');
+   if(srAspSeen.get(aKey)===i){
+    srParts.push(part(aspHead,`${name[0]} – ${name[ap]} · ${kinds[aAng]}`,say(srSunAspectText[ap][hard],en)));
+   }else{
+    srRefs.push(refBtn(srAspSeen.get(aKey),aspHead,`${name[0]} – ${name[ap]} (${kinds[aAng]})`,'sr'));
+   }
+  }
+  const tabSR=srParts.join('')+block(t('Diğer Solar Return konuları','Other Solar Return themes'),srRefs.join(''));
+
+  // Tab 3: Secondary Progression & 29.5-Year Life Cycle
+  const progParts=[],progRefs=[];
+  if(p){
+   const phHead=t('Yaşam döngüsü fazı','Life cycle phase');
+   if(progPhSeen.get(p.phase)===i){
+    progParts.push(part(phHead,say(progPhaseMeta[p.phase].name,en),buildProgPhaseReading(p,c)));
+   }else{
+    progRefs.push(refBtn(progPhSeen.get(p.phase),phHead,say(progPhaseMeta[p.phase].name,en),'prog'));
+   }
+   const pmHead=t('Progress Ay dönemi','Progressed Moon focus');
+   if(progMoonSeen.get(p.moonHouse)===i){
+    progParts.push(part(pmHead,`${zodiac[p.moonSign]} · ${t(`Natal ${p.moonHouse}. ev (${areas[p.moonHouse-1]})`,`Natal house ${p.moonHouse} (${areas[p.moonHouse-1]})`)}`,buildProgMoonReading(p,c)));
+   }else{
+    progRefs.push(refBtn(progMoonSeen.get(p.moonHouse),pmHead,`${zodiac[p.moonSign]} · ${t(`${p.moonHouse}. ev`,`H${p.moonHouse}`)}`,'prog'));
+   }
+   if(p.shift){
+    const sKey=p.shift[0]+'-'+p.shift[1];
+    progParts.push(part(t('Progress gezegen yön değişimi','Progressed planet station'),`${name[p.shift[0]]} · ${p.shift[1]>0?t('Retrodan ileriye geçiş','Turning direct'):t('İleriden geriye dönüş','Turning retrograde')}`,say(progShiftText[sKey],en)));
+   }
+  }
+  const tabProg=progParts.join('')+block(t('Diğer döngü konuları','Other cycle themes'),progRefs.join(''));
+
+  const tabs=`<div class="yrTabs" role="tablist" aria-label="${t('Yıl bölümleri','Year sections')}">
+   <button type="button" role="tab" data-ytab="overview" aria-selected="true">${t('Sentez ve Transitler','Synthesis & Transits')}</button>
+   <button type="button" role="tab" data-ytab="sr" aria-selected="false">${t(`Solar Return (${sr.ascNatalHouse}. Ev)`,`Solar Return (H${sr.ascNatalHouse})`)}</button>
+   <button type="button" role="tab" data-ytab="prog" aria-selected="false">${t('Progress & Döngü','Progress & Cycle')}</button>
+  </div>
+  <div class="yrPanel" data-ypanel="overview">${tabOverview}</div>
+  <div class="yrPanel" data-ypanel="sr" hidden>${tabSR}</div>
+  <div class="yrPanel" data-ypanel="prog" hidden>${tabProg}</div>`;
+
   return {past,mark:breaks.length>0,title:names[i],
-   html:block(past?t('O yıl bir kırılma yaşadın','You lived a turning point that year'):t('Bu yıl bir kırılma yılıdır','This is a year of a turning point'),link(breaks))+
+   html:yrGrid+
+    block(t('Bu yıl bir kırılma yılıdır','This is a year of a turning point'),link(breaks))+
     block(t('Bu yıl açılan kapı','A door that opens this year'),link(here.filter(m=>m.door)))+
-    (past?`<p class="look">${ch.age<18?'':t(`O yıl gündeminin ilk sırasında şu konu vardı: ${areas[ch.h[0]-1]}.`,`That year this subject came first for you: ${areas[ch.h[0]-1]}.`)}${fresh.length?' '+t('Aşağıdakileri o günlerde yaşadıklarınla karşılaştır.','Compare what follows with what you lived in those days.'):''}</p>`+events.join(''):
-     (mains.get(main)!==i?'':part(t('Yılın ana konusu','The main subject of the year'),area+' · '+t('Yılın gezegeni: ','Planet of the year: ')+name[rulerOfYear(b,ch.age)],main))+events.join('')+feels)+
-    block(past?t('O yıl yeniden yaşadığın konular','Subjects that returned that year'):t('Bu yıl yeniden önüne gelen konular','Subjects that return this year'),again.join(''))};
+    tabs
+  };
  });
 }

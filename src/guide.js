@@ -105,17 +105,27 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  }
  const arrow=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
  function pickYear(i){if(!solar[i])return;$('year').value=i;renderYear();soften($('yearText'))}
- function renderYear(){
+ function renderYear(openTab=''){
   const i=+$('year').value,ch=solar[i],strip=$('returns').querySelector('.yearstrip'),chip=strip.children[i];
   for(const b of strip.children)b.setAttribute('aria-pressed',b===chip);
   strip.scrollTo({left:chip.offsetLeft-(strip.clientWidth-chip.offsetWidth)/2});
   $('yearBack').disabled=!i;$('yearOn').disabled=i===solar.length-1;
-  $('yearText').innerHTML=years[i].html+`<details class="more"><summary>${ch.year} ${t('yılının haritası','chart')}</summary>${wheel(ch,0)}<small>${display(ch.city)} · ${date(ch.date)} · ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}</small></details>`;
+  const progLine=ch.prog?` · ${t('Progress Güneş','Prog. Sun')} ${degree(ch.prog.sun)} · ${t('Progress Ay','Prog. Moon')} ${degree(ch.prog.moon)}`:'';
+  $('yearText').innerHTML=years[i].html+`<details class="more"><summary>${ch.year} ${t('yılının Solar Return haritası','Solar Return chart')}</summary>${wheel(ch,0)}<small>${display(ch.city)} · ${date(ch.date)} · ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}${progLine}</small></details>`;
+  if(openTab)setYearTab(openTab);
+ }
+ function setYearTab(id){
+  const box=$('yearText'),btn=box.querySelector(`[data-ytab="${id}"]`);
+  if(!btn)return;
+  for(const b of box.querySelectorAll('[data-ytab]'))b.setAttribute('aria-selected',b===btn);
+  for(const p of box.querySelectorAll('[data-ypanel]'))p.hidden=p.dataset.ypanel!==id;
  }
  $('returns').onclick=e=>{
+  const ytab=e.target.closest('[data-ytab]');
+  if(ytab){setYearTab(ytab.dataset.ytab);return}
   const r=e.target.closest('[data-year]'),chip=e.target.closest('[data-pick]');
   if(chip)pickYear(+chip.dataset.pick);
-  if(r){$('year').value=r.dataset.year;renderYear();$('yillar').scrollIntoView();$('year').focus({preventScroll:true})}
+  if(r){$('year').value=r.dataset.year;renderYear(r.dataset.ytarget||'');$('yillar').scrollIntoView();$('year').focus({preventScroll:true})}
   visit(e);
  };
  function visit(e){
@@ -298,7 +308,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   events.splice(0,events.length,...list);
   $('trRows').innerHTML=list.filter(([d])=>+d.slice(0,4)>=profile.start).map(([d,p,k,r])=>`<div class="transit"><b>${date(d)}</b><span>${name[p]} – ${name[k]}${r?' ℞':''}</span><small>${t('Yaş','Age')} ${ageAt(d)}</small></div>`).join('')||t('Bu aralıkta geçiş yok.','No transits in this range.');
   const today=new Date().toISOString().slice(0,10),alive=ageAt(today+' 12.00')<=100;
-  const rows=periodRows(list,turns,birth,ageAt,context,{today:alive?today:'',from:profile.start});
+  const rows=periodRows(list,turns,birth,ageAt,context,{today:alive?today:'',from:profile.start,solar});
   $('windows').innerHTML=rows.windows;
   $('timeline').innerHTML=rows.timeline;
   lifeLine($('lifeline'),rows.marks,ageAt,alive?ageAt(today+' 12.00'):0,t);
