@@ -154,8 +154,23 @@ document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 let latest=null,sample=null;
 const template=$('text').innerHTML;
 setupShare(()=>latest);setupFinder();
-const catalog=setupCatalog($('guideView'),()=>{if(rendered&&latest){reveal();window.scrollTo(0,0)}else entry()},{bindCity,computeSynastry,defaultSite:()=>fallbackSite()});
+const catalog=setupCatalog($('guideView'),()=>{if(rendered&&latest){reveal();window.scrollTo(0,0)}else entry()},{
+ bindCity,computeSynastry,computeRectify,defaultSite:()=>fallbackSite(),
+ applyBirthTime({who,dayStr,timeStr,site}){
+  reset();
+  if(who)$('who').value=who;
+  day.value=dayStr;time.value=timeStr;
+  if(site){
+   const found=rows.find(r=>r[0]===site.names?.[0]||r[0]===site.city||(Math.abs(r[2]-site.lat)<.02&&Math.abs(r[3]-site.lon)<.02));
+   if(found)fields.home.select(found);
+   else{fields.home.site=site;$('home').value=site.city}
+  }
+  showZone();
+  $('birthForm').requestSubmit();
+ }
+});
 $('catalogBtn').onclick=()=>{if(!$('guideView').hidden){if(rendered&&latest)reveal();else entry()}else openGuide()};
+$('openRectify').onclick=()=>{catalog.openRectify({who:$('who').value.trim(),dayStr:day.value,site:fields.home.site,cityText:$('home').value});openGuide()};
 function controls(){
  $('language').textContent=T('EN','TR');
  $('language').ariaLabel=T('Switch to English','Türkçeye geç');
@@ -249,6 +264,25 @@ function toJd(dayStr,timeStr,site){
  const ms=times[0];
  if(ms>Date.now())throw Error(T('Doğum anı gelecekte olamaz.','Birth time cannot be in the future.'));
  return ms/86400000+2440587.5;
+}
+function computeRectify({day:dayStr,site,startMin,endMin,events,career}){
+ return new Promise((resolve,reject)=>{
+  try{
+   const home=site||fallbackSite();
+   const startTimes=localTimes(moment,dayStr,'00:00',home.zone);
+   if(!startTimes.length)throw Error(T('Doğum tarihi bu konum için geçersiz.','Birth date is invalid for this location.'));
+   const dayStartJd=startTimes[0]/86400000+2440587.5;
+   const evRows=events.map(ev=>{
+    const ts=localTimes(moment,ev.day,'12:00',home.zone);
+    if(!ts.length)throw Error(T('Olay tarihlerinden biri geçersiz.','One of the event dates is invalid.'));
+    return {...ev,jd:ts[0]/86400000+2440587.5};
+   });
+   const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+   w.onerror=()=>{w.terminate();reject(Error(T('Rektifikasyon tamamlanamadı.','Rectification failed.')))};
+   w.onmessage=e=>{w.terminate();if(e.data?.rectifyData)resolve(e.data.rectifyData);else reject(Error(T('Rektifikasyon tamamlanamadı.','Rectification failed.')))};
+   w.postMessage({mode:'rectify',dayStartJd,site:home,startMin,endMin,events:evRows,career});
+  }catch(err){reject(err)}
+ });
 }
 function computeSynastry({chartA=null,hasTimeA=true,a=null,b,meet=null}){
  return new Promise((resolve,reject)=>{

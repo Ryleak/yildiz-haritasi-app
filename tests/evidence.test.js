@@ -27,6 +27,7 @@ import {allPartnerParts,allSynastryTexts,pairCompatibility,synastry} from '../sr
 import {allSynastryTransitTexts} from '../src/synastry-transits.js';
 import {allSynastryProTexts} from '../src/synastry-pro.js';
 import {renderSynastryReport} from '../src/synastry-view.js';
+import {allRectifyTexts,formatRectifyHit,rectifyBirthTime} from '../src/rectify.js';
 import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
 import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
 import {allYearSynthesisTexts} from '../src/year-synthesis.js';
@@ -350,6 +351,7 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   for(const raw of allYearSynthesisTexts())check('sentez',raw,130,2);
   for(const raw of allSynastryTransitTexts())check('sinastri-transit',raw,105,2);
   for(const raw of allSynastryProTexts())check('sinastri-pro',raw,105,2);
+  for(const raw of allRectifyTexts())check('rektifikasyon',raw,120,2);
   assert.deepEqual(bad,[]);
   const c=terms(en);
   assert.equal(signFacts.length,12);
@@ -401,5 +403,26 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   assert.doesNotMatch(html,/undefined|NaN|\[object|style=|\|/);
   // No degree symbols leak outside closed <details class="tech">!
   assert.doesNotMatch(html.replace(/<details class="tech[\s\S]*?<\/details>/g,''),/°/);
+  // 5-method Birth Time Rectification engine check across 24h window!
+  const dayStartJd=swe.julday(1990,6,15,0)-3/24;
+  const rectRes=rectifyBirthTime(swe,{
+   dayStartJd,site:home,startMin:0,endMin:1436,career:'tech',
+   events:[
+    {type:'abroad',jd:swe.julday(2012,9,18,12),dateStr:'18.09.2012',note:'Üniversite'},
+    {type:'career',jd:swe.julday(2016,4,10,12),dateStr:'10.04.2016',note:'Terfi'},
+    {type:'marriage',jd:swe.julday(2019,7,20,12),dateStr:'20.07.2019',note:'Nikâh'},
+    {type:'move',jd:swe.julday(2022,11,5,12),dateStr:'05.11.2022',note:'Yeni şehir'}
+   ]
+  });
+  assert.equal(rectRes.candidates.length,3);
+  for(const cand of rectRes.candidates){
+   assert.match(cand.timeStr,/^\d\d:\d\d$/);
+   assert.ok(cand.confidence>=46&&cand.confidence<=95);
+   assert.equal(cand.proofs.length,4);
+   for(const pr of cand.proofs)for(const h of pr.hits){
+    const txt=formatRectifyHit(h,c);
+    assert.ok(txt.length>8&&!/undefined|NaN|°|\|/.test(txt),txt);
+   }
+  }
  }
 });

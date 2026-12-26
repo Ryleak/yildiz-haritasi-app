@@ -29,7 +29,7 @@
 <form id="birthForm" autocomplete="off">
 <label>Adın <small>İsteğe bağlı</small><input id="who" placeholder="Nasıl hitap edelim?" maxlength="45"></label>
 <div class="when-field" role="group" aria-labelledby="dayLabel"><span id="dayLabel">Doğum tarihi</span><div class="dates"><select id="birthDay" aria-label="Gün" required></select><select id="birthMonth" aria-label="Ay" required></select><input id="birthYear" aria-label="Yıl" placeholder="Yıl" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div></div>
-<div class="when-field" role="group" aria-labelledby="timeLabel"><span id="timeLabel">Doğum saati</span><div class="times"><select id="birthHour" aria-label="Saat" required></select><b aria-hidden="true">:</b><select id="birthMinute" aria-label="Dakika" required></select></div></div>
+<div class="when-field" role="group" aria-labelledby="timeLabel"><div class="timeLabelRow"><span id="timeLabel">Doğum saati</span><button type="button" id="openRectify" class="rectifyLink">Saatini bilmiyor musun? Kırılımlardan bul →</button></div><div class="times"><select id="birthHour" aria-label="Saat" required></select><b aria-hidden="true">:</b><select id="birthMinute" aria-label="Dakika" required></select></div></div>
 <div id="homeField"></div>
 <div id="zoneInfo" class="hint"></div>
 <label id="foldRow" hidden>Bu saat iki kez yaşanmış. Birini seç<select id="fold"></select></label>
