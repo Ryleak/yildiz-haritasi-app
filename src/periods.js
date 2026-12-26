@@ -8,6 +8,7 @@ import * as deep from './transits-3.js';
 import {adult as grown} from './past-1.js';
 import {adult as remade} from './past-2.js';
 import * as lived from './past-heads.js';
+import {buildTurnSynthesis} from './year-synthesis.js';
 const say=(v,en)=>v.split('|')[+en];
 // City topics. Each pair is a planet and one of its four lines.
 export const themes=[
@@ -95,8 +96,9 @@ export function contactName(e,c){
 // A child is not told about love or a career, nor someone of eighty about a promotion.
 const fits=(k,age)=>age>=([18,17,3].includes(k)?18:12)&&age<=([17,18,19].includes(k)?70:90);
 const near=150; // days before and after the exact dates in which a period is felt
-export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
+export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}={}){
  const {t,en}=c;
+ const solarFor=d=>{if(!solar.length)return null;const y=+d.slice(0,4);return solar.find(ch=>ch.year===y)||solar.find(ch=>ch.year===y-1)||null};
  const phase=g=>!today?+g.at(-1).slice(0,4)<from?0:2:days(g.at(-1),today)>near?0:days(today,g[0])>near?2:1;
  const suits=(k,g)=>fits(k,Math.max(ageAt(g[0]),Math.min(ageAt(g.at(-1)),25)));
  const chips=groups=>groups.map(g=>{
@@ -104,8 +106,9 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
   return `<li${now?' class="now"':gone?' class="gone"':''}><strong>${t(age+' yaş','Age '+age)}</strong> ${[...new Set(g.map(d=>month(d,en)))].join(', ')}${now?` <b>${t('Şu an buradasın','You are here now')}</b>`:gone?` <b>${t('Geride kaldı','Behind you')}</b>`:''}</li>`;
  }).join('');
  const agesOf=b=>b.groups.map(g=>ageAt(g[0])).join(', ');
- const section=b=>`<section class="period" data-turn="${b.id}"><h4>${b.title}</h4><small class="turn">${b.cap}</small><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p></section>`;
- const fold=b=>`<details data-turn="${b.id}"><summary><b>${t(agesOf(b)+' yaş','Age '+agesOf(b))}</b> · ${b.title}</summary><small class="turn">${b.cap}</small><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p></details>`;
+ const synthLine=b=>b.synth?`<p class="turnSynth"><b>${t('Progress & Yaşam Döngüsü Sentezi:','Progress & Life Cycle Synthesis:')}</b> ${b.synth}</p>`:'';
+ const section=b=>`<section class="period" data-turn="${b.id}"><h4>${b.title}</h4><small class="turn">${b.cap}</small><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p>${synthLine(b)}</section>`;
+ const fold=b=>`<details data-turn="${b.id}"><summary><b>${t(agesOf(b)+' yaş','Age '+agesOf(b))}</b> · ${b.title}</summary><small class="turn">${b.cap}</small><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p>${synthLine(b)}</details>`;
  const more=(title,v,note='')=>v.length?`<details class="more"><summary>${title} (${v.length})</summary>${note&&`<p>${note}</p>`}<div class="folds">${v.map(fold).join('')}</div></details>`:'';
  const marks=[]; // what the year by year section points to
  // Blocks that would print the same text are joined.
@@ -122,6 +125,7 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
  const own=gather(ownTurns(turning,birth,ageAt).map(e=>{
   const past=!phase(e.dates),age=ageAt(e.dates[0]);
   return {key:e.kind?e.kind+'-'+e.at:contactKey(e.p,e.k,e.ang,past,age),dates:e.dates,title:say(turnHead(e,past,age),en),was:say(turnHead(e,true,age),en),cap:contactName(e,c),personal:true,
+   synth:buildTurnSynthesis(e,solarFor(e.dates[0]),birth,c),
    now:e.kind?chapterText.now[e.kind][e.at]:contactText(e.p,e.k,e.ang),past:e.kind?chapterText.past[e.kind][e.at]:contactText(e.p,e.k,e.ang,true,age)};
  }));
  const live=own.filter(b=>b.groups.some(g=>phase(g)===1)),ahead=own.filter(b=>!b.gone&&!live.includes(b)),past=own.filter(b=>b.gone).sort((a,b)=>a.groups.at(-1)[0]<b.groups.at(-1)[0]?1:-1);
