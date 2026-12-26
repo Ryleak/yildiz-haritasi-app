@@ -154,7 +154,7 @@ document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 let latest=null,sample=null;
 const template=$('text').innerHTML;
 setupShare(()=>latest);setupFinder();
-const catalog=setupCatalog($('guideView'),()=>{if(rendered&&latest){reveal();window.scrollTo(0,0)}else entry()});
+const catalog=setupCatalog($('guideView'),()=>{if(rendered&&latest){reveal();window.scrollTo(0,0)}else entry()},{bindCity,computeSynastry,defaultSite:()=>fallbackSite()});
 $('catalogBtn').onclick=()=>{if(!$('guideView').hidden){if(rendered&&latest)reveal();else entry()}else openGuide()};
 function controls(){
  $('language').textContent=T('EN','TR');
@@ -239,6 +239,37 @@ function bindCity(input,list,onPick){
   if(!list.hidden&&results.length&&e.key==='Enter'){e.preventDefault();input.value=label(results[active]);onPick(rowSite(results[active]));close()}
  };
 }
+function fallbackSite(){
+ const ist=rows.find(r=>r[0]==='İstanbul'||r[0]==='Istanbul');
+ return ist?rowSite(ist):{city:'İstanbul',names:['İstanbul','Istanbul'],lat:41.0082,lon:28.9784,zone:'Europe/Istanbul'};
+}
+function toJd(dayStr,timeStr,site){
+ const times=localTimes(moment,dayStr,timeStr,site.zone);
+ if(!times.length)throw Error(T('Bu saat o gün saat değişimi yüzünden yaşanmadı.','The clock skipped this local time on that day.'));
+ const ms=times[0];
+ if(ms>Date.now())throw Error(T('Doğum anı gelecekte olamaz.','Birth time cannot be in the future.'));
+ return ms/86400000+2440587.5;
+}
+function computeSynastry({chartA=null,hasTimeA=true,a=null,b,meet=null}){
+ return new Promise((resolve,reject)=>{
+  try{
+   const homeA=a?.site||fallbackSite(),homeB=b.site||fallbackSite();
+   const jdA=chartA?null:toJd(a.day,a.time,homeA);
+   const jdB=toJd(b.day,b.time,homeB);
+   const nowJd=Date.now()/86400000+2440587.5;
+   let meetJd=null;
+   if(meet?.day){
+    const mSite=meet.site||homeA;
+    const mTimes=localTimes(moment,meet.day,meet.time||'12:00',mSite.zone);
+    if(mTimes.length)meetJd=mTimes[0]/86400000+2440587.5;
+   }
+   const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+   w.onerror=()=>{w.terminate();reject(Error(T('Hesap tamamlanamadı.','Calculation failed.')))};
+   w.onmessage=e=>{w.terminate();if(e.data?.synastryData)resolve(e.data.synastryData);else reject(Error(T('Hesap tamamlanamadı.','Calculation failed.')))};
+   w.postMessage({mode:'synastry',chartA,jdA,homeA,hasTimeA,jdB,homeB,hasTimeB:b.hasTime!==false,nowJd,meetJd});
+  }catch(err){reject(err)}
+ });
+}
 function computePartner({day:dayStr,time:timeStr,site}){
  const times=localTimes(moment,dayStr,timeStr,site.zone);
  if(!times.length)return Promise.reject(Error(T('Bu saat o gün saat değişimi yüzünden yaşanmadı.','The clock skipped this local time on that day.')));
@@ -256,7 +287,7 @@ function draw(sky,profile,saved={}){
  $('references').innerHTML=library();
  $('chartTitle').textContent=profile.who||T('Doğum haritan','Natal chart');
  $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+cityOf(profile.home,en)+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
- const fill=skyGuide({...sky,events:[]},profile,false,{bindCity,computePartner,...saved});
+ const fill=skyGuide({...sky,events:[]},profile,false,{bindCity,computePartner,computeSynastry,...saved});
  $('copy').onclick=async()=>{
   const summary=$('overview').querySelector('h2').textContent+'. '+$('overview').querySelector('p').textContent+' '+location.origin+route();
   try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Özet ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}
