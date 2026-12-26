@@ -24,7 +24,8 @@ import {doors,windows} from '../src/windows-text.js';
 import {periodRows,ownTurns,contactKey,contactText,headOf,isDoor} from '../src/periods.js';
 import {answerQuestion,nowCard,questions} from '../src/ask.js';
 import {allPartnerParts,allSynastryTexts,pairCompatibility,synastry} from '../src/synastry.js';
-import {allCatalogTexts} from '../src/catalog-data.js';
+import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
+import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
 const swe=new Swiss();
 await swe.initSwissEph();
 const time=swe.julday(2000,1,1,10);
@@ -340,14 +341,21 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   };
   for(const raw of allSynastryTexts())check('sinastri',raw,170,3);
   for(const raw of allPartnerParts())check('partner',raw,90,2);
-  for(const raw of allCatalogTexts())check('rehber',raw,130,2);
+  for(const raw of allCatalogTexts())check('rehber',raw,130,3);
+  for(const raw of allMatchTexts())check('uyum',raw,130,2);
   assert.deepEqual(bad,[]);
   const c=terms(en);
-  // Check all 78 Sun-sign pairs resolve cleanly.
+  assert.equal(signFacts.length,12);
+  assert.equal(signCareers.length,12);
+  assert.equal(signHobbies.length,12);
+  assert.equal(signStrengths.length,12);
+  assert.equal(signWatchouts.length,12);
+  // Check all 78 Sun-sign pairs resolve cleanly including deep compatibility + optional Moon & Rising layers.
   for(let a=0;a<12;a++)for(let b=a;b<12;b++){
-   const pair=pairCompatibility(a,b,a,(b+6)%12,c);
-   assert.ok(pair.signText.length>170&&pair.risingText.length>170&&pair.sharedText.length>170,a+'-'+b);
-   assert.doesNotMatch(pair.signText+pair.risingText+pair.sharedText,/undefined|NaN|\|/);
+   const pair=deepPairMatch(a,b,(a+2)%12,(b+4)%12,a,(b+6)%12,c);
+   assert.ok(pair.signText.length>170&&pair.risingText.length>170&&pair.sharedText.length>170&&pair.moonText.length>130&&pair.marriage.length>170&&pair.agree.length>130&&pair.clash.length>130,a+'-'+b);
+   assert.ok(pair.scores.overall>=42&&pair.scores.overall<=96,a+'-'+b);
+   assert.doesNotMatch(pair.signText+pair.risingText+pair.sharedText+pair.moonText+pair.marriage+pair.agree+pair.clash+pair.chemistry+pair.conflict+pair.moneyHome+pair.friendsWork,/undefined|NaN|\|/);
   }
   for(let i=0;i<15;i++){
    const a=chart(swe,time+i*71.2,home),b=chart(swe,time-i*143.7+500,home);
