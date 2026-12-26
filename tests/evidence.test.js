@@ -196,7 +196,7 @@ test('Hesaplanan her temasın iki dilde başlığı ve metni vardır',()=>{
   const said=list.map(h=>h.split('|')[i]);assert.deepEqual(said.filter((h,n)=>!h||said.indexOf(h)!==n),[]);
  }
  for(const p of [5,6,7,8,9])for(const k of [0,1,2,3,4,16,17])for(const ang of k>15?[0,180]:[0,90,180,120])assert.match(headOf(p,k,ang,true),/^[^|]+\|[^|]+$/);
- for(const kind of ['new','full','sun'])assert.equal(before.chapters[kind].length,12);
+ for(const kind of ['new','first','full','last','sun'])assert.equal(before.chapters[kind].length,12);
 });
 test('Her yılın adı kişiye aittir, tekrar etmez ve yaşanmışsa geçmiş zamanlıdır',()=>{
  for(const en of [false,true]){

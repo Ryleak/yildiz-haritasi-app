@@ -38,9 +38,20 @@ export function chart(s,t,site){
 function progressedYear(s,b,home,age){
  const t=b.t+age,t0=t-.5,t1=t+.5;
  const houseOf=l=>1+b.c.findIndex((z,i)=>wrap(l-z)<wrap(b.c[(i+1)%12]-z));
- const sun=s.calc_ut(t,0,flags)[0],moon=s.calc_ut(t,1,flags)[0],moonEnd=s.calc_ut(t+1,1,flags)[0];
+ const sun=s.calc_ut(t,0,flags)[0],sunEnd=s.calc_ut(t+1,0,flags)[0],moon=s.calc_ut(t,1,flags)[0],moonEnd=s.calc_ut(t+1,1,flags)[0];
  const asc=s.houses(t,home.lat,home.lon,'P').ascmc[0];
  const phase=Math.floor(wrap(moon-sun)/45);
+ // Check whether an exact Secondary Progressed New, First Quarter, Full or Last Quarter Moon falls in this birthday year.
+ let lunation=null;
+ for(const [kind,off] of [['new',0],['first',90],['full',180],['last',270]]){
+  const a=diff(moon,sun+off),z=diff(moonEnd,sunEnd+off);
+  if(Math.abs(a)<30&&a*z<=0){
+   const u=Math.abs(a)/(Math.abs(a)+Math.abs(z)+1e-6);
+   const lon=s.calc_ut(t+u,1,flags)[0];
+   lunation={kind,lon,house:houseOf(lon),sign:deg(lon)};
+   break;
+  }
+ }
  // Check Mercury (2), Venus (3), Mars (4) for Retrograde <-> Direct station during this year.
  let shift=null;
  for(const p of [2,3,4]){
@@ -71,7 +82,7 @@ function progressedYear(s,b,home,age){
   sun,sunSign:deg(sun),sunDeg:+(wrap(sun)%30).toFixed(2),sunHouse:houseOf(sun),
   moon,moonSign:deg(moon),moonHouse:houseOf(moon),
   ascSign:deg(asc),ascHouse:houseOf(asc),
-  phase,shift,hit:best?best.slice(0,3):null
+  phase,shift,lunation,hit:best?best.slice(0,3):null
  };
 }
 export function calculate(s,{jd,home,base,locations,birthYear,start}){
@@ -148,14 +159,15 @@ export function thresholds(s,b){
 // Slow planets meeting the seven most personal points of the chart. Their dates differ from person to person.
 const contacts=[5,6,7,8,9].flatMap(p=>[0,1,2,3,4,16,17].flatMap(k=>(k>15?[0,180]:[0,90,180,120]).map(ang=>[p,k,ang])));
 export const encounters=(s,b)=>search(s,b,contacts,101);
-// One day after birth stands for one year of life. The Sun enters a new sign and the Moon renews itself at personal ages.
-// Kinds: 'sun' with the sign entered, 'new' and 'full' with the longitude of the Moon.
+// One day after birth stands for one year of life. The Sun enters a new sign and the Moon hits all four major phases
+// (New 0°, First Quarter 90°, Full 180°, Last Quarter 270°) at personal ages.
+// Kinds: 'sun' with the sign entered; 'new', 'first', 'full', 'last' with the longitude of the Moon.
 export function progressed(s,b){
  const list=[],sun=d=>s.calc_ut(b.t+d,0,4)[0],moon=d=>s.calc_ut(b.t+d,1,4)[0];
  const root=(f,lo,hi)=>{const a=f(lo);for(let i=0;i<30;i++){const m=(lo+hi)/2;if(a*f(m)<=0)hi=m;else lo=m}return (lo+hi)/2};
  for(let d=12;d<91;d++){
   if(deg(sun(d))!==deg(sun(d+1))){const x=deg(sun(d+1))*30;list.push([root(v=>diff(sun(v),x),d,d+1),'sun',deg(x+1)])}
-  for(const [kind,off] of [['new',0],['full',180]]){
+  for(const [kind,off] of [['new',0],['first',90],['full',180],['last',270]]){
    const f=v=>diff(moon(v),sun(v)+off),a=f(d),z=f(d+1);
    if(Math.abs(a)<30&&a*z<=0){const v=root(f,d,d+1);list.push([v,kind,moon(v)])}
   }

@@ -8,7 +8,7 @@ import * as deep from './transits-3.js';
 import {adult as grown} from './past-1.js';
 import {adult as remade} from './past-2.js';
 import * as lived from './past-heads.js';
-import {buildTurnSynthesis} from './year-synthesis.js';
+import {buildLunationTransitImpact,buildTurnSynthesis,lunationMeta} from './year-synthesis.js';
 const say=(v,en)=>v.split('|')[+en];
 // City topics. Each pair is a planet and one of its four lines.
 export const themes=[
@@ -77,7 +77,8 @@ const heavy={6:3.5,7:4.5,8:4,9:5},TURNS=16;
 export function ownTurns({own=[],chapters=[]},birth,ageAt){
  const list=periodsOf(own.filter(([,p,k,ang])=>p>5&&(k>15||p>6&&k<2&&ang!==120))).map(e=>({...e,score:heavy[e.p]-(e.k>15?0:e.ang?1:.5)}));
  // A chapter of thirty years is not promised to someone of eighty.
- for(const [date,kind,x] of chapters)if(ageAt(date)<=72)list.push({kind,at:kind==='sun'?x:houseAt(x,birth.c),dates:[date],score:kind==='new'?4.5:3.5});
+ const chapScore={new:4.6,full:4.2,first:3.8,last:3.8,sun:3.5};
+ for(const [date,kind,x] of chapters)if(ageAt(date)<=72)list.push({kind,at:kind==='sun'?x:houseAt(x,birth.c),lon:kind==='sun'?null:x,dates:[date],score:chapScore[kind]||3.5});
  // Turning points that fall together weigh more.
  const span=(a,b)=>Math.max(0,days(a.dates.at(-1),b.dates[0]),days(b.dates.at(-1),a.dates[0]));
  for(const a of list)a.weight=a.score+.5*Math.min(3,list.filter(b=>b!==a&&span(a,b)<366).length);
@@ -85,7 +86,13 @@ export function ownTurns({own=[],chapters=[]},birth,ageAt){
   .sort((a,b)=>b.weight-a.weight||(a.dates[0]<b.dates[0]?-1:1)).slice(0,TURNS).sort((a,b)=>a.dates[0]<b.dates[0]?-1:1);
 }
 export const turnHead=(e,past,age)=>e.kind?(past?lived.chapters:chapterText.heads)[e.kind][e.at]:headOf(e.p,e.k,e.ang,past,age);
-const chapterNames={new:'Yeni bir hayat bölümü|A new chapter of life',full:'Emeğin görünür olduğu dönem|The time your effort shows',sun:'Tavrının değiştiği dönem|The time your manner changes'};
+const chapterNames={
+ new:'İlerletilmiş Yeni Ay · Yeni dönem|Progressed New Moon · New chapter',
+ first:'İlerletilmiş İlk Dördün · Karar ve inşa|Progressed First Quarter · Turning choice',
+ full:'İlerletilmiş Dolunay · Görünür hasat|Progressed Full Moon · Clear harvest',
+ last:'İlerletilmiş Son Dördün · Ayıklama|Progressed Last Quarter · Realignment',
+ sun:'İlerletilmiş Güneş · Tavır değişimi|Progressed Sun · Shift in manner'
+};
 // One line under the title: which meeting this is and where in the chart it falls.
 export function contactName(e,c){
  const {name,kinds,areas,en}=c;
@@ -111,6 +118,7 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}
  const fold=b=>`<details data-turn="${b.id}"><summary><b>${t(agesOf(b)+' yaş','Age '+agesOf(b))}</b> · ${b.title}</summary><small class="turn">${b.cap}</small><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p>${synthLine(b)}</details>`;
  const more=(title,v,note='')=>v.length?`<details class="more"><summary>${title} (${v.length})</summary>${note&&`<p>${note}</p>`}<div class="folds">${v.map(fold).join('')}</div></details>`:'';
  const marks=[]; // what the year by year section points to
+ const ownPeriods=periodsOf(turning.own||[]);
  // Blocks that would print the same text are joined.
  const gather=items=>{
   const blocks=new Map();
@@ -125,14 +133,38 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}
  const own=gather(ownTurns(turning,birth,ageAt).map(e=>{
   const past=!phase(e.dates),age=ageAt(e.dates[0]);
   return {key:e.kind?e.kind+'-'+e.at:contactKey(e.p,e.k,e.ang,past,age),dates:e.dates,title:say(turnHead(e,past,age),en),was:say(turnHead(e,true,age),en),cap:contactName(e,c),personal:true,
-   synth:buildTurnSynthesis(e,solarFor(e.dates[0]),birth,c),
+   synth:buildTurnSynthesis(e,solarFor(e.dates[0]),birth,c,ownPeriods),
    now:e.kind?chapterText.now[e.kind][e.at]:contactText(e.p,e.k,e.ang),past:e.kind?chapterText.past[e.kind][e.at]:contactText(e.p,e.k,e.ang,true,age)};
  }));
  const live=own.filter(b=>b.groups.some(g=>phase(g)===1)),ahead=own.filter(b=>!b.gone&&!live.includes(b)),past=own.filter(b=>b.gone).sort((a,b)=>a.groups.at(-1)[0]<b.groups.at(-1)[0]?1:-1);
  const recent=past[0]&&!live.length&&(!today||days(past[0].groups.at(-1).at(-1),today)<=365.25*6)?past.splice(0,1):[];
  const next=ahead.splice(0,2);
+ // Compact 4-Phase Secondary Progressed Lunation × Concurrent Outer Transits tracker (New / First Quarter / Full / Last Quarter).
+ const lunRows=(turning.chapters||[]).filter(([d,k])=>k in lunationMeta&&ageAt(d)>=12&&ageAt(d)<=72).map(([d,k,lon])=>{
+  const age=ageAt(d),st=phase([d]),imp=buildLunationTransitImpact(k,lon,d,age,birth,ownPeriods,c);
+  return {d,k,age,st,imp};
+ });
+ const lunItem=({d,k,age,st,imp})=>{
+  const stTag=st===1?` <b class="lunState now">${t('Şu an aktif','Active now')}</b>`:st===2?` <b class="lunState next">${t('Yaklaşıyor','Ahead')}</b>`:` <b class="lunState gone">${t('Geride kaldı','Past')}</b>`;
+  return `<li class="lunationItem${st===1?' isNow':!st?' isGone':''}">`+
+   `<div class="lunTop"><span class="phasePill phase-${k}">${imp.badge}</span><strong>${t(age+' yaş','Age '+age)}</strong> <small>${month(d,en)}</small>${stTag}</div>`+
+   `<div class="lunWhere">${imp.signName} · ${t(`${imp.house}. ev`,`H${imp.house}`)} (${imp.area})</div>`+
+   `<div class="lunTransits"><small>${t('Eşzamanlı transitler:','Concurrent transits:')}</small> <span>${imp.hitsLabel}</span></div>`+
+   `<div class="lunVerdict">${imp.short}</div></li>`;
+ };
+ let lunationBox='';
+ if(lunRows.length){
+  const activeOrNext=lunRows.filter(r=>r.st>=1);
+  const spot=(activeOrNext.length?activeOrNext.slice(0,2):lunRows.slice(-2));
+  const rest=lunRows.filter(r=>!spot.includes(r));
+  lunationBox=`<div class="lunationBox"><div class="lunationHead"><h4>${t('İkincil Progress 4 Ay Evresi × Transitler','Secondary Progressed 4 Moon Phases × Transits')}</h4><small>${t('Yeni Ay, İlk Dördün, Dolunay ve Son Dördün evrelerinin aynı dönemdeki ağır transitlerle birleşen harita etkisi','How your Progressed New, First Quarter, Full and Last Quarter Moons combine with concurrent outer transits')}</small></div>`+
+   `<ul class="lunationList">${spot.map(lunItem).join('')}</ul>`+
+   (rest.length?`<details class="more lunMore"><summary>${t('Diğer ilerletilmiş Ay evreleri','Other progressed Moon phases')} (${rest.length})</summary><ul class="lunationList">${rest.map(lunItem).join('')}</ul></details>`:'')+
+   `</div>`;
+ }
  const timeline=`<h3 class="band">${t('Yalnız sana ait kırılmalar','Turning points that are yours alone')}</h3>`+
   ([...recent,...live,...next].map(section).join('')||`<p>${t('Büyük dönüm noktalarını geride bıraktın. Aşağıda hepsini bir arada görürsün.','The great turning points are behind you. Below you see them all together.')}</p>`)+
+  lunationBox+
   more(t('Sonraki kırılmaların','Your later turning points'),ahead)+
   more(t('Geride bıraktığın kırılmalar','The turning points behind you'),past);
  // Open doors
