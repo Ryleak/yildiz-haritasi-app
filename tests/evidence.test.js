@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import Swiss from 'swisseph-wasm';
-import {calculate,chart,encounters,progressed,scan} from '../src/engine.js';
+import {calculate,chart,compositeChart,encounters,progressed,progressedYear,relationshipTransits,scan,skyAt} from '../src/engine.js';
 import {terms,structure} from '../src/evidence.js';
 import {readChart,MAX_ASPECTS} from '../src/analysis.js';
 import {theme,aspectReading} from '../src/aspect-readings.js';
@@ -24,6 +24,9 @@ import {doors,windows} from '../src/windows-text.js';
 import {periodRows,ownTurns,contactKey,contactText,headOf,isDoor} from '../src/periods.js';
 import {answerQuestion,nowCard,questions} from '../src/ask.js';
 import {allPartnerParts,allSynastryTexts,pairCompatibility,synastry} from '../src/synastry.js';
+import {allSynastryTransitTexts} from '../src/synastry-transits.js';
+import {allSynastryProTexts} from '../src/synastry-pro.js';
+import {renderSynastryReport} from '../src/synastry-view.js';
 import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
 import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
 import {allYearSynthesisTexts} from '../src/year-synthesis.js';
@@ -345,6 +348,8 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   for(const raw of allCatalogTexts())check('rehber',raw,130,3);
   for(const raw of allMatchTexts())check('uyum',raw,130,2);
   for(const raw of allYearSynthesisTexts())check('sentez',raw,130,2);
+  for(const raw of allSynastryTransitTexts())check('sinastri-transit',raw,105,2);
+  for(const raw of allSynastryProTexts())check('sinastri-pro',raw,105,2);
   assert.deepEqual(bad,[]);
   const c=terms(en);
   assert.equal(signFacts.length,12);
@@ -369,7 +374,32 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
     assert.doesNotMatch(res.summary+res.overlayText+res.partnerProfile+res.sharedText+res.highlights.map(h=>h.title+h.cap+h.text).join(''),/undefined|NaN|\|/);
    }
    assert.ok(withTime.risingText.length>150&&noTime.risingText==='');
-   assert.ok(noTime.highlights.every(h=>h.b!==16));
+   assert.ok(noTime.highlights.every(h=>h.b!==15&&h.b!==16&&h.b!==17));
   }
+  // Full composite + 4-axes + 7th ruler + elements + dual progress + eclipses + live/upcoming transits + meeting chart + BiWheel SVG!
+  const a0=chart(swe,swe.julday(1992,12,5,8.5),home),b0=chart(swe,swe.julday(1995,8,14,15.25),home);
+  const nowJd=swe.julday(2026,12,26,12),meetJd=swe.julday(2024,5,19,18);
+  const comp0=compositeChart(a0,b0,true,true);
+  assert.ok(comp0.hasAsc&&comp0.x[0]!=null&&comp0.x[1]!=null&&comp0.x[3]!=null&&comp0.x[4]!=null);
+  const rel0=relationshipTransits(swe,a0,b0,true,true,nowJd);
+  rel0.progA=progressedYear(swe,a0,home,(nowJd-a0.t)/365.2422);
+  rel0.progB=progressedYear(swe,b0,home,(nowJd-b0.t)/365.2422);
+  assert.ok(rel0.upcoming.length>0);
+  const meet0=skyAt(swe,meetJd);
+  const fullRes=synastry(a0,b0,true,c,{hasTimeA:true,nameA:'Ahmet',nameB:'Deniz',rel:rel0,meet:meet0,meetDateStr:'19.05.2024'});
+  assert.ok(fullRes.composite.sunSign&&fullRes.composite.sunHouseText&&fullRes.composite.moonSign&&fullRes.composite.venusSign&&fullRes.composite.marsSign&&fullRes.composite.ascSign&&fullRes.composite.nodeText);
+  assert.equal(fullRes.coreAxes.length,4);
+  assert.equal(fullRes.elements.elems.length,4);
+  assert.equal(fullRes.seventhAndReceptions.seventh.length,2);
+  assert.ok(fullRes.dualProgress&&fullRes.dualProgress.text.length>80);
+  assert.ok(fullRes.biWheel.includes('<svg')&&fullRes.techTable.includes('<details class="tech'));
+  assert.equal(fullRes.overlays.bInA.length,3);
+  assert.equal(fullRes.overlays.aInB.length,3);
+  assert.ok(fullRes.transits.timeline.length>0);
+  assert.ok(fullRes.meeting&&fullRes.meeting.phaseName&&fullRes.meeting.phaseText.length>100);
+  const html=renderSynastryReport(fullRes,'Ahmet','Deniz',c);
+  assert.doesNotMatch(html,/undefined|NaN|\[object|style=|\|/);
+  // No degree symbols leak outside closed <details class="tech">!
+  assert.doesNotMatch(html.replace(/<details class="tech[\s\S]*?<\/details>/g,''),/°/);
  }
 });

@@ -1,10 +1,18 @@
 // Static in-browser synastry (two-chart compatibility). Zero server, zero AI, full privacy.
 import {sign} from './evidence.js';
-import {wrap} from './engine.js';
+import {compositeChart,wrap} from './engine.js';
 import {houseAt} from './periods.js';
 import {signs1} from './synastry-signs-1.js';
 import {signs2} from './synastry-signs-2.js';
 import {compositeSun,overlayNotes,partnerMars,partnerMoon,partnerVenus,risingBonds} from './synastry-deep.js';
+import {
+ analyzeMeetingChart,analyzeRelationshipTransits,bidirectionalOverlays,
+ compAscSign,compAspectText,compMarsSign,compMoonSign,compVenusSign,extraPairNotes
+} from './synastry-transits.js';
+import {
+ analyzeCoreAxes,analyzeDualProgress,analyzeEclipses,analyzeElements,
+ analyzeSeventhAndReceptions,biWheelSvg,compNodeSign,compSunHouse,deepPointNotes,techTableHtml
+} from './synastry-pro.js';
 
 const say=(v,en)=>v.split('|')[+en];
 const diff=(a,b)=>wrap(a-b+180)-180;
@@ -20,11 +28,12 @@ export function signRelation(a,b){
  return d===0?'same':d===6?'opposite':d===4?'trine':d===2?'sextile':d===3?'square':'adjust';
 }
 
-// Cross-chart aspects between Person A and Person B (plus tight North Node bond).
-export function crossAspects(a,b,hasTimeB=true){
+// Cross-chart aspects between Person A and Person B (personal planets, outer planets, North/South Nodes & angles).
+export function crossAspects(a,b,hasTimeB=true,hasTimeA=true){
+ const listA=hasTimeA?bodies:bodies.filter(p=>p!==16);
  const listB=hasTimeB?bodies:bodies.filter(p=>p!==16);
  const rows=[];
- for(const pA of bodies)for(const pB of listB){
+ for(const pA of listA)for(const pB of listB){
   const d=Math.abs(diff(a.x[pA],b.x[pB]));
   for(const [ang,orb] of [[0,6],[60,4],[90,5],[120,5],[180,6]]){
    const err=Math.abs(d-ang);
@@ -32,13 +41,66 @@ export function crossAspects(a,b,hasTimeB=true){
    rows.push([pA,pB,ang,err]);
   }
  }
- // Check tight conjunction/trine to North Node (index 10) for personal planets (Sun, Moon, Venus, Asc).
- if(a.x[10]!=null&&b.x[10]!=null){
-  for(const p of [0,1,3]){
-   for(const [x1,x2,pa,pb] of [[a.x[p],b.x[10],p,10],[b.x[p],a.x[10],10,p]]){
+ // Outer planets (Jupiter, Uranus, Neptune, Pluto) meeting Sun, Moon, Venus or Mars (tight orb <= 4.5 deg).
+ for(const outer of [5,7,8,9]){
+  for(const inner of [0,1,3,4]){
+   for(const [x1,x2,pa,pb] of [[a.x[inner],b.x[outer],inner,outer],[a.x[outer],b.x[inner],outer,inner]]){
+    if(x1==null||x2==null)continue;
+    const d=Math.abs(diff(x1,x2));
+    for(const [ang,orb] of [[0,4.5],[90,4],[120,4],[180,4.5]]){
+     const err=Math.abs(d-ang);
+     if(err<=orb){rows.push([pa,pb,ang,err]);break}
+    }
+   }
+  }
+ }
+ // Tight conjunction to North Node (10) & South Node (11) for personal planets (Sun, Moon, Venus, Mars).
+ for(const node of [10,11]){
+  if(a.x[node]==null||b.x[node]==null)continue;
+  for(const p of node===10?[0,1,3]:[0,1,3,4]){
+   for(const [x1,x2,pa,pb] of [[a.x[p],b.x[node],p,node],[a.x[node],b.x[p],node,p]]){
     const err=Math.abs(diff(x1,x2));
     if(err<=4)rows.push([pa,pb,0,err]);
    }
+  }
+ }
+ // Chiron (12), Black Moon Lilith (13) tight aspects with personal planets (<= 3.5 deg).
+ for(const dp of [12,13]){
+  if(a.x[dp]==null||b.x[dp]==null)continue;
+  for(const p of [0,1,3,4]){
+   for(const [x1,x2,pa,pb] of [[a.x[p],b.x[dp],p,dp],[a.x[dp],b.x[p],dp,p]]){
+    const d=Math.abs(diff(x1,x2));
+    for(const ang of [0,120,180,90]){
+     const err=Math.abs(d-ang);
+     if(err<=3.5){rows.push([pa,pb,ang,err]);break}
+    }
+   }
+  }
+ }
+ // Vertex (15) fated meeting conjunction/opposition (<= 3.5 deg, requires birth time for Vertex owner).
+ if(hasTimeA&&a.x[15]!=null){
+  for(const p of hasTimeB?[0,1,3,16]:[0,1,3]){
+   const d=Math.abs(diff(a.x[15],b.x[p]));
+   for(const ang of [0,180]){const err=Math.abs(d-ang);if(err<=3.5){rows.push([15,p,ang,err]);break}}
+  }
+ }
+ if(hasTimeB&&b.x[15]!=null){
+  for(const p of hasTimeA?[0,1,3,16]:[0,1,3]){
+   const d=Math.abs(diff(a.x[p],b.x[15]));
+   for(const ang of [0,180]){const err=Math.abs(d-ang);if(err<=3.5){rows.push([p,15,ang,err]);break}}
+  }
+ }
+ // MC (17) contacts with Sun or Venus when birth times are available.
+ if(hasTimeA&&a.x[17]!=null){
+  for(const p of [0,3]){
+   const d=Math.abs(diff(a.x[17],b.x[p]));
+   for(const ang of [0,120,180]){const err=Math.abs(d-ang);if(err<=4){rows.push([17,p,ang,err]);break}}
+  }
+ }
+ if(hasTimeB&&b.x[17]!=null){
+  for(const p of [0,3]){
+   const d=Math.abs(diff(a.x[p],b.x[17]));
+   for(const ang of [0,120,180]){const err=Math.abs(d-ang);if(err<=4){rows.push([p,17,ang,err]);break}}
   }
  }
  return rows.sort((u,v)=>u[3]-v[3]);
@@ -241,60 +303,113 @@ export function pairCompatibility(sunA,sunB,risingA,risingB,{t,en,zodiac}){
  };
 }
 
-export function synastry(birthA,birthB,hasTimeB,{t,en,name,zodiac,kinds,areas}){
- const cross=crossAspects(birthA,birthB,hasTimeB);
+export function synastry(birthA,birthB,hasTimeB,c,opts={}){
+ const {t,en,name,zodiac,kinds,areas}=c;
+ const hasTimeA=opts.hasTimeA!==false;
+ const nameA=opts.nameA||t('1. Kişi','Person 1');
+ const nameB=opts.nameB||t('2. Kişi','Person 2');
+ const cross=crossAspects(birthA,birthB,hasTimeB,hasTimeA);
+ const allNotes={...pairNotes,...extraPairNotes,...deepPointNotes};
  const sunA=sign(birthA.x[0]),sunB=sign(birthB.x[0]);
  const moonA=sign(birthA.x[1]),moonB=sign(birthB.x[1]);
  const venA=sign(birthA.x[3]),venB=sign(birthB.x[3]);
  const marsB=sign(birthB.x[4]);
- const ascA=sign(birthA.x[16]),ascB=hasTimeB?sign(birthB.x[16]):null;
+ const ascA=hasTimeA?sign(birthA.x[16]):null,ascB=hasTimeB?sign(birthB.x[16]):null;
  // Compute 4 transparent scores (38..96) from real element harmony + cross aspects.
  const bucket={emotion:50+elemScore(moonA,moonB),spark:50+elemScore(venA,venB),talk:50+elemScore(sign(birthA.x[2]),sign(birthB.x[2])),longterm:50+elemScore(sunA,sunB)};
  const add=(k,delta)=>{bucket[k]+=delta};
  for(const [a,b,ang,err] of cross){
   const k=keyOf(a,b),soft=ang===0||ang===60||ang===120,w=(1-err/8)*(soft?11:-5);
-  if(['0-1','1-1','1-3','1-16','1-10'].includes(k))add('emotion',w);
-  if(['3-4','3-3','0-3','3-16','4-4','1-4','3-10'].includes(k))add('spark',w*(k==='3-4'?1.35:1));
+  if(['0-1','1-1','1-3','1-16','1-10','1-5','1-8','1-9'].includes(k))add('emotion',w*(Math.max(a,b)>6?.65:1));
+  if(['3-4','3-3','0-3','3-16','4-4','1-4','3-10','3-5','3-7','3-8','3-9','4-9'].includes(k))add('spark',w*(k==='3-4'?1.35:Math.max(a,b)>6?.7:1));
   if(['2-2','0-2','1-2','2-3','2-16','2-4'].includes(k))add('talk',w);
-  if(['0-6','1-6','3-6','6-6','0-0','0-1','4-6','6-16','0-10'].includes(k))add('longterm',k.includes('6')&&ang===0?8:w);
+  if(['0-6','1-6','3-6','6-6','0-0','0-1','4-6','6-16','0-10','0-5','0-17','3-17'].includes(k))add('longterm',k.includes('6')&&ang===0?8:w*(Math.max(a,b)>6?.7:1));
  }
- if(hasTimeB&&signRelation(ascA,ascB)==='opposite')add('spark',8);
+ if(hasTimeA&&hasTimeB&&signRelation(ascA,ascB)==='opposite')add('spark',8);
  const clamp=v=>Math.max(38,Math.min(96,Math.round(v)));
  const pillars=[
   {id:'emotion',label:t('Duygusal bağ','Emotional bond'),score:clamp(bucket.emotion)},
-  {id:'spark',label:t('Çekim ve sıcaklık','Attraction and warmth'),score:clamp(bucket.spark)},
-  {id:'talk',label:t('İletişim','Communication'),score:clamp(bucket.talk)},
-  {id:'longterm',label:t('Uzun vade','Long-term potential'),score:clamp(bucket.longterm)}
+  {id:'spark',label:t('Çekim ve tutku','Attraction and passion'),score:clamp(bucket.spark)},
+  {id:'talk',label:t('Akıl ve iletişim','Mind and communication'),score:clamp(bucket.talk)},
+  {id:'longterm',label:t('Sadakat ve uzun vade','Loyalty and longevity'),score:clamp(bucket.longterm)}
  ];
- // Select up to 5 strongest distinct unordered planet pairs.
+ // Select up to 9 strongest distinct unordered planet pairs (personal + outer + Nodes + Chiron/Lilith/Vertex/MC).
  const seen=new Set(),highlights=[];
  for(const [a,b,ang,err] of cross){
   const k=keyOf(a,b);
-  if(seen.has(k)||!pairNotes[k])continue;
+  if(seen.has(k)||!allNotes[k])continue;
   seen.add(k);
-  const soft=ang===0&&![4,6].includes(Math.max(a,b))||ang===60||ang===120||(ang===0&&a===b&&a<4)||Math.max(a,b)===10;
-  const [head,good,hard]=pairNotes[k];
+  const hi=Math.max(a,b);
+  const soft=ang===60||ang===120||hi===10||hi===11||hi===15||(ang===0&&![4,6,7,8,9,12,13].includes(hi))||(ang===0&&a===b&&a<4)||(ang===0&&hi===5)||(ang===0&&hi===17);
+  const [head,good,hard]=allNotes[k];
   highlights.push({
    a,b,ang,err,soft,
+   outer:hi>=5&&hi<=15&&hi!==6,
    title:say(head,en),
-   cap:`${name[a]} – ${name[b]} · ${kinds[ang]}`,
+   cap:`${nameA} ${name[a]} – ${nameB} ${name[b]} · ${kinds[ang]}`,
    text:say(soft?good:hard||good,en)
   });
-  if(highlights.length>=5)break;
+  if(highlights.length>=9)break;
  }
- // Bespoke 78 Sun-sign pair reading + Rising comparison + House overlay + Partner love portrait + Composite Midpoint Sun!
+ // Bespoke 78 Sun-sign pair reading + Rising comparison + Bidirectional House Overlays + Partner love portrait + Full Composite Chart!
  const signReading=say(signPairs[keyOf(sunA,sunB)],en);
  const sunRelLabel=pairCompatibility(sunA,sunB,ascA,ascB,{t,en,zodiac}).relLabel;
- const risingRel=hasTimeB?signRelation(ascA,ascB):null;
+ const risingRel=hasTimeA&&hasTimeB?signRelation(ascA,ascB):null;
  const risingText=risingRel?say(risingBonds[risingRel],en):'';
- const sunOverlayHouse=houseAt(birthB.x[0],birthA.c);
- const venOverlayHouse=houseAt(birthB.x[3],birthA.c);
- const overlayText=say(overlayNotes[sunOverlayHouse],en);
- const overlayArea=areas?areas[sunOverlayHouse]:'';
- const venOverlayArea=areas?areas[venOverlayHouse]:'';
+ const sunOverlayHouse=hasTimeA?houseAt(birthB.x[0],birthA.c):null;
+ const venOverlayHouse=hasTimeA?houseAt(birthB.x[3],birthA.c):null;
+ const overlayText=hasTimeA?say(overlayNotes[sunOverlayHouse],en):'';
+ const overlayArea=hasTimeA&&areas?areas[sunOverlayHouse]:'';
+ const venOverlayArea=hasTimeA&&areas?areas[venOverlayHouse]:'';
+ const overlays=bidirectionalOverlays(birthA,birthB,hasTimeA,hasTimeB,nameA,nameB,c);
  const partnerProfile=say(partnerVenus[venB],en)+' '+say(partnerMoon[moonB],en)+' '+say(partnerMars[marsB],en);
- const compSunSign=Math.floor(midpoint(birthA.x[0],birthB.x[0])/30);
- const sharedText=say(compositeSun[compSunSign],en);
+ const selfProfile=say(partnerVenus[venA],en)+' '+say(partnerMoon[moonA],en)+' '+say(partnerMars[sign(birthA.x[4])],en);
+
+ // Full Midpoint Composite chart analysis (Sun, Moon, Venus, Mars, optional Ascendant + top 3 internal aspects).
+ const comp=opts.rel?.comp||compositeChart(birthA,birthB,hasTimeA,hasTimeB);
+ const compSunIdx=sign(comp.x[0]),compMoonIdx=sign(comp.x[1]),compVenIdx=sign(comp.x[3]),compMarsIdx=sign(comp.x[4]);
+ const compAscIdx=comp.hasAsc?sign(comp.x[16]):null;
+ const compSunH=comp.hasAsc&&comp.h?.[0]?comp.h[0]:null;
+ const compNodeIdx=comp.x[10]!=null?sign(comp.x[10]):null;
+ const sharedText=say(compositeSun[compSunIdx],en);
+ const compAspects=[];
+ const seenCA=new Set();
+ for(const [p,q,ang,err] of comp.aspects){
+  const k=keyOf(p,q);
+  if(seenCA.has(k)||!compAspectText[k])continue;
+  seenCA.add(k);
+  const soft=ang===60||ang===120||(ang===0&&![6,7,8,9].includes(Math.max(p,q)));
+  const [title,good,hard]=compAspectText[k];
+  compAspects.push({p,q,ang,err,soft,title:say(title,en),cap:kinds[ang],text:say(soft?good:hard||good,en)});
+  if(compAspects.length>=3)break;
+ }
+ const composite={
+  raw:comp,
+  sunSign:zodiac[compSunIdx],sunText:sharedText,
+  sunHouse:compSunH,sunHouseText:compSunH?say(compSunHouse[compSunH-1],en):'',
+  moonSign:zodiac[compMoonIdx],moonText:say(compMoonSign[compMoonIdx],en),
+  venusSign:zodiac[compVenIdx],venusText:say(compVenusSign[compVenIdx],en),
+  marsSign:zodiac[compMarsIdx],marsText:say(compMarsSign[compMarsIdx],en),
+  ascSign:compAscIdx!=null?zodiac[compAscIdx]:'',
+  ascText:compAscIdx!=null?say(compAscSign[compAscIdx],en):'',
+  nodeSign:compNodeIdx!=null?zodiac[compNodeIdx]:'',
+  nodeText:compNodeIdx!=null?say(compNodeSign[compNodeIdx],en):'',
+  aspects:compAspects
+ };
+
+ // Professional layers: 4-Axis Core Diagnostic, 7th-House Rulers & Receptions, Element Balance, Dual Progress, Eclipses, BiWheel & Tech Table!
+ const coreAxes=analyzeCoreAxes(birthA,birthB,cross,hasTimeA,hasTimeB,nameA,nameB,c);
+ const seventhAndReceptions=analyzeSeventhAndReceptions(birthA,birthB,hasTimeA,hasTimeB,nameA,nameB,c);
+ const elements=analyzeElements(birthA,birthB,c);
+ const dualProgress=analyzeDualProgress(opts.rel?.progA,opts.rel?.progB,hasTimeA,hasTimeB,nameA,nameB,c);
+ const eclipses=analyzeEclipses(opts.rel?.eclipses,nameA,nameB,c);
+ const biWheel=biWheelSvg(birthA,birthB,cross,hasTimeA,hasTimeB,nameA,nameB,c);
+ const techTable=techTableHtml(birthA,birthB,comp,hasTimeA,hasTimeB,nameA,nameB,c);
+
+ // Live sky + 24-month relationship transits + optional Meeting / Relationship Start chart!
+ const transits=opts.rel?analyzeRelationshipTransits(opts.rel,birthA,birthB,hasTimeA,hasTimeB,nameA,nameB,c):null;
+ const meeting=opts.meet?analyzeMeetingChart(opts.meet,birthA,birthB,comp,hasTimeA,hasTimeB,nameA,nameB,opts.meetDateStr||'',c):null;
+
  const summary=signReading;
  const overall=Math.round(pillars.reduce((s,p)=>s+p.score,0)/pillars.length);
  const topPillar=[...pillars].sort((a,b)=>b.score-a.score)[0];
@@ -304,24 +419,37 @@ export function synastry(birthA,birthB,hasTimeB,{t,en,name,zodiac,kinds,areas}){
   ?t('Canlı denge ve öğretici bağ','Lively balance and rewarding bond')
   :t('Yüksek kıvılcım, açık çaba isteyen bağ','High spark that rewards honest effort');
  const pairSigns={
-  a:[zodiac[sunA],zodiac[moonA],zodiac[ascA],zodiac[venA]],
+  a:[zodiac[sunA],zodiac[moonA],hasTimeA?zodiac[ascA]:'',zodiac[venA]],
   b:[zodiac[sunB],zodiac[moonB],hasTimeB?zodiac[ascB]:'',zodiac[venB]]
  };
  return {
   overall,headline,summary,sunRelLabel,
   signTitle:`${zodiac[sunA]} – ${zodiac[sunB]}`,
-  risingTitle:hasTimeB?`${zodiac[ascA]} – ${zodiac[ascB]}`:'',
+  risingTitle:hasTimeA&&hasTimeB?`${zodiac[ascA]} – ${zodiac[ascB]}`:'',
   risingText,
-  overlayHouse:sunOverlayHouse+1,
+  overlayHouse:sunOverlayHouse!=null?sunOverlayHouse+1:null,
   overlayArea,
-  venOverlayHouse:venOverlayHouse+1,
+  venOverlayHouse:venOverlayHouse!=null?venOverlayHouse+1:null,
   venOverlayArea,
   overlayText,
+  overlays,
   partnerProfile,
+  selfProfile,
   partnerSigns:{sun:zodiac[sunB],moon:zodiac[moonB],venus:zodiac[venB],mars:zodiac[marsB]},
-  compSign:zodiac[compSunSign],
+  selfSigns:{sun:zodiac[sunA],moon:zodiac[moonA],venus:zodiac[venA],mars:zodiac[sign(birthA.x[4])]},
+  compSign:zodiac[compSunIdx],
   sharedText,
-  pillars,highlights,topPillar,pairSigns,hasTimeB
+  composite,
+  coreAxes,
+  seventhAndReceptions,
+  elements,
+  dualProgress,
+  eclipses,
+  biWheel,
+  techTable,
+  transits,
+  meeting,
+  pillars,highlights,topPillar,pairSigns,hasTimeA,hasTimeB
  };
 }
 

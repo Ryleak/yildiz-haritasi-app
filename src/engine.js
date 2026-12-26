@@ -35,7 +35,7 @@ export function chart(s,t,site){
  return {city,t,x,c,v,h,w,alt,eq,fallback,gst:s.sidtime(t)*15,aspects:aspects(x,v)};
 }
 // Secondary Progressed state for a given age (1 day after birth = 1 year, cast at natal birthplace).
-function progressedYear(s,b,home,age){
+export function progressedYear(s,b,home,age){
  const t=b.t+age,t0=t-.5,t1=t+.5;
  const houseOf=l=>1+b.c.findIndex((z,i)=>wrap(l-z)<wrap(b.c[(i+1)%12]-z));
  const sun=s.calc_ut(t,0,flags)[0],sunEnd=s.calc_ut(t+1,0,flags)[0],moon=s.calc_ut(t,1,flags)[0],moonEnd=s.calc_ut(t+1,1,flags)[0];
@@ -181,4 +181,103 @@ export function localTimes(moment,day,hour,zone){
  if(!db||!wall.isValid())return [];
  return [...new Set(db.offsets)].map(off=>wall.valueOf()+Math.round(off*60000))
  .filter(time=>moment.tz(time,zone).format('YYYY-MM-DD HH:mm')===day+' '+hour).sort((a,b)=>a-b);
+}
+
+// Shortest-arc Midpoint Composite chart from two natal charts.
+export function compositeChart(a,b,hasTimeA=true,hasTimeB=true){
+ const mid=(u,v)=>wrap(u+diff(v,u)/2);
+ const x=Array.from({length:18},()=>null);
+ for(let i=0;i<=10;i++)if(a.x[i]!=null&&b.x[i]!=null)x[i]=mid(a.x[i],b.x[i]);
+ if(x[10]!=null)x[11]=wrap(x[10]+180);
+ const hasAsc=!!(hasTimeA&&hasTimeB&&a.x[16]!=null&&b.x[16]!=null);
+ if(hasAsc){x[16]=mid(a.x[16],b.x[16]);x[17]=mid(a.x[17],b.x[17])}
+ const c=hasAsc?Array.from({length:12},(_,i)=>wrap(deg(x[16])*30+i*30)):null;
+ const h=x.map(l=>l==null||!c?null:1+((deg(l)-deg(x[16])+12)%12));
+ const pts=hasAsc?[0,1,2,3,4,5,6,7,8,9,10,16]:[0,1,2,3,4,5,6,7,8,9,10];
+ const compAspects=[];
+ for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+  const p=pts[i],q=pts[j];
+  if(x[p]==null||x[q]==null||(p>4&&q>4))continue;
+  const d=Math.abs(diff(x[p],x[q]));
+  for(const [ang,orb] of [[0,6],[60,4],[90,5],[120,5],[180,6]]){
+   const err=Math.abs(d-ang);
+   if(err<=orb){compAspects.push([p,q,ang,+err.toFixed(2)]);break}
+  }
+ }
+ compAspects.sort((u,v)=>u[3]-v[3]);
+ return {x,c,h,hasAsc,aspects:compAspects};
+}
+
+// Planetary longitudes and daily speeds at a given Julian Day (used for live sky & relationship start/meeting date).
+export function skyAt(s,jd){
+ const raw=planets.slice(0,11).map(p=>s.calc_ut(jd,p,flags));
+ const x=raw.map(r=>r[0]),v=raw.map(r=>r[3]);
+ x.push(wrap(x[10]+180));v.push(v[10]);
+ return {t:jd,x,v};
+}
+
+// Exact slow-planet transits (Jupiter..Pluto) + Solar/Lunar Eclipses crossing Composite & key partner points over a 2-year window around nowJd.
+export function relationshipTransits(s,a,b,hasTimeA,hasTimeB,nowJd,years=2){
+ const comp=compositeChart(a,b,hasTimeA,hasTimeB);
+ const now=skyAt(s,nowJd);
+ const targets=[];
+ for(const k of comp.hasAsc?[0,1,3,4,16]:[0,1,3,4])if(comp.x[k]!=null)targets.push({who:'comp',k,lon:comp.x[k]});
+ for(const [who,ch,hasT] of [['a',a,hasTimeA],['b',b,hasTimeB]]){
+  for(const k of hasT?[0,1,3,4,16]:[0,1,3,4])if(ch.x[k]!=null)targets.push({who,k,lon:ch.x[k]});
+ }
+ const begin=nowJd-45,end=nowJd+years*365.25,step=4;
+ const hits=[];
+ for(const p of [5,6,7,8,9]){
+  const pos=t=>s.calc_ut(t,p,flags)[0];
+  let t=begin,u=pos(t);
+  while(t<end){
+   const to=Math.min(end,t+step),w=pos(to);
+   for(const tgt of targets){
+    const angs=tgt.who==='comp'?[0,90,120,180]:(p===5?[0,120,180]:[0,90,180]);
+    for(const ang of angs){
+     for(const off of ang%180?[ang,-ang]:[ang]){
+      const goal=wrap(tgt.lon+off),x0=diff(u,goal),x1=diff(w,goal);
+      if(Math.abs(x0)>12||x0*x1>0||x0===0)continue;
+      let lo=t,hi=to;
+      for(let i=0;i<16;i++){const m=(lo+hi)/2;if(x0*diff(pos(m),goal)<=0)hi=m;else lo=m}
+      hits.push({t:(lo+hi)/2,p,who:tgt.who,k:tgt.k,ang});
+     }
+    }
+   }
+   t=to;u=w;
+  }
+ }
+ // Find Solar (New Moon near Node) & Lunar (Full Moon near Node) Eclipses over the next 2 years touching key relationship points (<=4.5 deg).
+ const eclipses=[];
+ const sepOf=t=>diff(s.calc_ut(t,1,flags)[0],s.calc_ut(t,0,flags)[0]);
+ let te=nowJd-30,u0=sepOf(te);
+ while(te<end){
+  const to=Math.min(end,te+2),w0=sepOf(to);
+  for(const [kind,off] of [['solar',0],['lunar',180]]){
+   const a0=diff(u0,off),z0=diff(w0,off);
+   if(Math.abs(a0)<40&&a0*z0<=0&&a0!==0){
+    let lo=te,hi=to;
+    for(let i=0;i<16;i++){const m=(lo+hi)/2;if(a0*diff(sepOf(m),off)<=0)hi=m;else lo=m}
+    const tx=(lo+hi)/2;
+    const sunLon=s.calc_ut(tx,0,flags)[0],moonLon=s.calc_ut(tx,1,flags)[0],nodeLon=s.calc_ut(tx,11,flags)[0];
+    const nodeDist=Math.min(Math.abs(diff(sunLon,nodeLon)),Math.abs(diff(sunLon,wrap(nodeLon+180))));
+    if(nodeDist<=16){
+     const eclLon=kind==='solar'?sunLon:moonLon;
+     let best=null;
+     for(const tgt of targets){
+      const d=Math.abs(diff(eclLon,tgt.lon));
+      for(const ang of [0,180,90]){
+       const err=Math.abs(d-ang);
+       if(err<=4.5&&(!best||err<best.err))best={who:tgt.who,k:tgt.k,ang,err};
+      }
+     }
+     if(best)eclipses.push({t:tx,kind,lon:eclLon,...best});
+    }
+   }
+  }
+  te=to;u0=w0;
+ }
+ hits.sort((u,v)=>u.t-v.t);
+ eclipses.sort((u,v)=>u.t-v.t);
+ return {comp,now,upcoming:hits,eclipses};
 }
