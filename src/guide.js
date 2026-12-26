@@ -245,15 +245,22 @@ export function skyGuide(sky,profile,preview=false,extras={}){
    const nameA=esc(profile.who||t('Sen','You')),nameB=esc(st.who||t('Diğer kişi','Partner'));
    const bars=res.pillars.map(p=>`<div class="syncBar"><span><b>${p.label}</b><em>${p.score}%</em></span><div class="syncMeter"><i data-pct="${p.score}"></i></div></div>`).join('');
    const notes=res.highlights.map(h=>`<section class="portrait"><h3>${h.title}</h3><small>${h.cap}</small><p>${h.text}</p></section>`).join('');
-   const noteTime=st.hasTime?'':`<small>${t('Doğum saati girilmediği için karşılaştırma gezegen konumlarına göre yapıldı; yükselen burç bağları hariç tutuldu.','Birth time was left blank, so this reading uses planetary positions and excludes their Ascendant.')}</small>`;
+   const cap=s=>s?s[0].toLocaleUpperCase(en?'en':'tr')+s.slice(1):'';
+   const stripA=`${nameA}: ${t('Güneş','Sun')} ${res.pairSigns.a[0]} · ${t('Ay','Moon')} ${res.pairSigns.a[1]} · ${t('Yükselen','Rising')} ${res.pairSigns.a[2]} · ${t('Venüs','Venus')} ${res.pairSigns.a[3]}`;
+   const stripB=`${nameB}: ${t('Güneş','Sun')} ${res.pairSigns.b[0]} · ${t('Ay','Moon')} ${res.pairSigns.b[1]}${res.pairSigns.b[2]?` · ${t('Yükselen','Rising')} ${res.pairSigns.b[2]}`:''} · ${t('Venüs','Venus')} ${res.pairSigns.b[3]}`;
+   const risingBlock=res.risingText
+    ?`<section class="portrait"><h3>${t('Yükselen karşılaştırması','Rising-sign comparison')} · ${res.risingTitle}</h3><small>${t('İlk izlenim, sosyal tempo ve günlük ritim','First impression, social pace and daily rhythm')}</small><p>${res.risingText}</p><h4>${t(`Haritanda canlandırdığı alan: ${cap(res.overlayArea)}`,`Area lit up in your chart: ${cap(res.overlayArea)}`)}</h4><p>${res.overlayText}</p></section>`
+    :`<section class="portrait"><h3>${t(`Haritanda canlandırdığı alan: ${cap(res.overlayArea)}`,`Area lit up in your chart: ${cap(res.overlayArea)}`)}</h3><small>${t('Karşındakinin doğum saatini girersen yükselen–yükselen uyumu da eklenir','Enter their birth time to unlock the Rising-to-Rising comparison too')}</small><p>${res.overlayText}</p></section>`;
+   const partnerBlock=`<section class="portrait"><h3>${t(`${nameB} ilişkide nasıldır?`,`How is ${nameB} in a relationship?`)}</h3><small>${t('Venüs','Venus')} ${res.partnerSigns.venus} · ${t('Ay','Moon')} ${res.partnerSigns.moon} · ${t('Mars','Mars')} ${res.partnerSigns.mars}</small><p>${res.partnerProfile}</p></section>`;
+   const sharedBlock=`<section class="portrait"><h3>${t('Ortak paydanız: Birlikte ne yaparsınız?','Your shared ground: What do you build together?')}</h3><small>${t('Ortak burç enerjisi: ','Composite midpoint sign: ')+res.compSign}</small><p>${res.sharedText}</p></section>`;
+   const aspectsHead=notes?`<h3 class="band">${t('Haritalarınız arasındaki en güçlü bağlar','Strongest cross-chart connections')}</h3>${notes}`:'';
    $('synastryResult').innerHTML=`<div class="syncTop" data-kicker="${esc(nameA+' & '+nameB+' · '+res.overall+'%')}">
     <div class="syncBadge"><strong>${res.overall}%</strong><span>${t('Genel uyum','Overall harmony')}</span></div>
-    <h3>${res.headline}</h3>
-    <p class="syncPairs">${nameA} (${res.pairSigns.a[0]} · ${res.pairSigns.a[1]}) & ${nameB} (${res.pairSigns.b[0]} · ${res.pairSigns.b[1]})</p>
+    <h3>${res.signTitle} · ${res.headline}</h3>
+    <p class="syncPairs">${stripA}<br>${stripB}</p>
     <p>${res.summary}</p>
     <div class="syncBars">${bars}</div>
-    ${noteTime}
-   </div>${notes}`;
+   </div>${risingBlock}${partnerBlock}${sharedBlock}${aspectsHead}`;
    for(const el of $('synastryResult').querySelectorAll('[data-pct]'))el.style.width=el.dataset.pct+'%';
   }
   if(partnerState){

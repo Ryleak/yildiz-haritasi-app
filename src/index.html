@@ -18,7 +18,7 @@
 <header id="baslangic">
 <button id="menu" class="round" hidden aria-label="Bölümler" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 <a class="brand" href="#baslangic"><img src="./star.svg" width="35" height="35" alt="">Yıldız Haritası</a><span id="here" aria-hidden="true"></span>
-<div class="spacer"></div><button id="find" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Ara</button><button id="language" type="button">EN</button>
+<div class="spacer"></div><button id="find" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Ara</button><button id="catalogBtn" type="button">Burçlar</button><button id="language" type="button">EN</button>
 <button id="info">Nasıl çalışır?</button>
 <button class="round" id="theme" aria-label="Koyu tema" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.4a9 9 0 1 0 10.5 10.6Z"/></svg></button>
 </header>
@@ -47,6 +47,7 @@
 </form></div>
 <div id="example"><div id="sampleChart" aria-hidden="true"></div><button id="demo" disabled>Örnek haritayı incele <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button><strong>Mustafa Kemal Atatürk</strong><small>4 Ocak 1881 · 11.33 · Selanik</small><small>Kesin doğum kaydı yok. Tarih ve saat varsayılmıştır.</small></div>
 </main>
+<main id="guideView" hidden></main>
 <div id="output" hidden>
 <button id="veil" aria-label="Menüyü kapat"></button>
 <aside id="rail"><nav id="links" aria-label="Harita bölümleri"></nav><div class="railtools"><button id="edit">Bilgileri düzenle</button><button id="reset">Yeni harita</button></div></aside>

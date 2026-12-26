@@ -1,12 +1,26 @@
 // Static in-browser synastry (two-chart compatibility). Zero server, zero AI, full privacy.
 import {sign} from './evidence.js';
 import {wrap} from './engine.js';
+import {houseAt} from './periods.js';
+import {signs1} from './synastry-signs-1.js';
+import {signs2} from './synastry-signs-2.js';
+import {compositeSun,overlayNotes,partnerMars,partnerMoon,partnerVenus,risingBonds} from './synastry-deep.js';
 
 const say=(v,en)=>v.split('|')[+en];
 const diff=(a,b)=>wrap(a-b+180)-180;
 const bodies=[0,1,2,3,4,6,16];
+const signPairs={...signs1,...signs2};
 
-// Cross-chart aspects between Person A and Person B.
+// Shortest-arc midpoint longitude between two planetary positions (Composite chart).
+export const midpoint=(a,b)=>wrap(a+diff(b,a)/2);
+
+// Zodiacal geometry between two signs (0..11).
+export function signRelation(a,b){
+ const d=Math.min((a-b+12)%12,(b-a+12)%12);
+ return d===0?'same':d===6?'opposite':d===4?'trine':d===2?'sextile':d===3?'square':'adjust';
+}
+
+// Cross-chart aspects between Person A and Person B (plus tight North Node bond).
 export function crossAspects(a,b,hasTimeB=true){
  const listB=hasTimeB?bodies:bodies.filter(p=>p!==16);
  const rows=[];
@@ -16,6 +30,15 @@ export function crossAspects(a,b,hasTimeB=true){
    const err=Math.abs(d-ang);
    if(err>orb+(pA<2||pB<2?1:0))continue;
    rows.push([pA,pB,ang,err]);
+  }
+ }
+ // Check tight conjunction/trine to North Node (index 10) for personal planets (Sun, Moon, Venus, Asc).
+ if(a.x[10]!=null&&b.x[10]!=null){
+  for(const p of [0,1,3]){
+   for(const [x1,x2,pa,pb] of [[a.x[p],b.x[10],p,10],[b.x[p],a.x[10],10,p]]){
+    const err=Math.abs(diff(x1,x2));
+    if(err<=4)rows.push([pa,pb,0,err]);
+   }
   }
  }
  return rows.sort((u,v)=>u[3]-v[3]);
@@ -29,19 +52,7 @@ const elemScore=(s1,s2)=>{
  return 4;
 };
 
-// Overall opening paragraph by unordered Sun element pair (0-0 .. 3-3).
-const elementBonds={
- '0-0':'İkinizin de ateşli ve hızlı mizacı bu ilişkiyi hiç soğutmaz. Birlikte yeni planlar kurar, birbirinizin cesaretini besler ve sıradan günleri canlı tutarsınız. İki lider aynı masada oturduğu için karar anlarında kimin sözünün geçeceği hızla mesele olur. Sırayla direksiyona geçmeyi kabul ettiğinizde etrafınıza ışık yayan güçlü bir ikili olursunuz.|Your shared fire keeps this bond lively and warm. You spark bold plans together, feed each other’s nerve and refuse to let days go stale. With two natural leaders at one table, deciding who steers quickly becomes a flashpoint. Take turns at the wheel, and you become a radiant, unstoppable pair.',
- '0-1':'Birinizin hızı diğerinin sağlam duruşuyla birleşince ortaya gerçek sonuç üreten bir ortaklık çıkar. İlk adımı cesaretle atan taraf, işi sabırla bitiren tarafın yanında güven bulur. Tempo farkı yüzünden biri bekletildiğini, diğeri ise gereksiz yere sıkıştırıldığını hisseder. Farklı hızlarınızı kusur değil iş bölümü saydığınızda hem heyecanlı hem kalıcı bir düzen kurarsınız.|One partner’s speed meets the other’s steady grip to build something real. The bold starter finds grounding beside the patient finisher. Different paces stir friction when one feels held back and the other feels rushed. Treat that contrast as teamwork rather than a flaw, and your bond carries both spark and staying power.',
- '0-2':'Aranızdaki fikir ve hareket alışverişi odayı anında canlandırır. Birinizin ortaya attığı kıvılcım, diğerinin aklı ve sözüyle büyüyüp somut bir maceraya dönüşür. İkiniz de hareketi sevdiğiniz için durup dinlenmeyi ve küçük ayrıntıları takip etmeyi kolayca atlarsınız. Konuşulan planları takvime bağladığınızda neşesi hiç eksilmeyen bir yol arkadaşlığı kurarsınız.|Ideas and momentum bounce between you the minute you walk into a room. One partner’s spark catches wind in the other’s mind and turns into real adventure. Because you both crave motion, quiet follow-through and small chores slip easily through the cracks. Anchor your big talks to simple shared dates, and your companionship stays bright.',
- '0-3':'Birinizin açık ve doğrudan tavrı, diğerinin derin sezgisiyle güçlü bir çekim yaratır. İlk bakışta farklı dünyalardan geliyormuş gibi dursanız da birbirinizde eksik olan sıcaklığı tamamlarsınız. Sözlerin sert çıktığı anlarda duygusal kırılma hızla derinleşir ve biri öfkelenirken diğeri kabuğuna çekilir. Dürüstlüğü nezaketle yan yana koyduğunuzda bu bağ ikinizi de büyütür.|One partner’s direct fire pulls strongly against the other’s deep emotional intuition. You look different on the surface yet supply the exact warmth the other needs. Blunt words cut deep fast here, sending one into heat while the other retreats into silence. Pair honesty with gentleness, and this bond deepens both of you.',
- '1-1':'Aranızda gürültüsüz ama son derece güvenilir bir ortak zemin vardır. İkiniz de sözünün eri olmayı, sağlam bir ev kurmayı ve gerçekçi adımlar atmayı önemsersiniz. Alışkanlıklara fazla yapışmak zamanla ilişkinin sürprizini azaltır ve inatlaşmalar uzun sürer. Arada alışılmış düzenin dışına çıkıp birlikte yeni bir tat denediğinizde bu sağlam bağ çok uzun ömürlü olur.|A quiet, rock-solid foundation sits between you from the start. Both of you value kept promises, a comfortable home and practical steps forward. Clinging too tightly to routine dulls the surprise over time and drags stubborn standoffs out. Step outside familiar habits together now and then, and this sturdy bond lasts for decades.',
- '1-2':'Biriniz ayağı yere basan planı kurarken diğeriniz yeni yollar ve taze fikirler getirir. Günlük hayatı düzenleme biçiminiz birbirinden tamamen farklı olduğu için başlarda birbirinizi şaşırtırsınız. Biri fazla hayalci, diğeri fazla ağır bulunduğunda aradaki mesafe hızla açılır. Birinizin merakı diğerinin emeğiyle buluştuğunda ikiniz de tek başınıza ulaşamayacağınız bir dengeye kavuşursunuz.|One partner builds the grounded plan while the other brings fresh options and nimble thinking. Because your daily rhythms differ so sharply, you keep surprising each other early on. Distance opens fast if one sounds too airy and the other feels too rigid. Combine curiosity with steady follow-through, and you reach a balance neither builds alone.',
- '1-3':'İkinizin bir araya gelişi insana ilk andan itibaren yuva ve güven duygusu verir. Biri somut destek ve istikrar sunarken diğeri sıcak şefkat ve derin anlayış getirir. İkiniz de kolay kolay eski kırgınlıkları bırakmadığınız için küçük bir suskunluk günlerce büyür. Sorunu soğutmadan aynı akşam yumuşak bir dille konuştuğunuzda bu ilişki dışarıdaki bütün fırtınalara dayanır.|Being together brings an unmistakable sense of home and quiet safety. One offers tangible dependability while the other brings tenderness and emotional insight. Because neither lets go of old bruises quickly, small silences swell over days. Clear the air gently the same evening, and this partnership weathers any storm.',
- '2-2':'Aranızda hiç bitmeyen bir sohbet, ortak bir mizah ve canlı bir zihin akışı vardır. Birbirinizin cümlesini tamamlar, yeni yerler ve yeni insanlarla çevrenizi sürekli genişletirsiniz. Her şeyi akılla çözmeye alışık olduğunuz için derin duygusal kırılganlıkları konuşmayı ertelersiniz. Kalbinizden geçeni süslemeden açıkça paylaştığınızda arkadaşlığınız da aşkınız da çok sağlam ilerler.|Conversation, sharp humour and fresh ideas flow endlessly between you. You finish each other’s thoughts and keep life lively with books, plans and friends. Habitual problem-solving makes it easy to gloss over tender emotional needs. Name what your heart feels plainly, and both friendship and romance hold strong.',
- '2-3':'Biri olaylara mesafeli bir akılla bakarken diğeri kalbinin ince titreşimini dinler. Bu zıtlık başta güçlü bir merak uyandırır; birbirinize bambaşka pencereler açarsınız. Tartışma anında biri mantıkla açıklamaya çalışırken diğeri anlaşılmadığını hissedip içe kapanır. Dinlerken önce duyguyu duyup sonra çözüme geçtiğinizde bu iki dünya kusursuz biçimde birbirini tamamlar.|One approaches life through cool analysis while the other listens to subtle emotional currents. That contrast sparks real fascination and opens fresh windows for both of you. During disagreements, logical explanations miss the mark when one simply needs to feel heard. Acknowledge the feeling before fixing the problem, and your two worlds fit seamlessly.',
- '3-3':'Aranızda kelimelere bile ihtiyaç duymayan güçlü bir sezgi ve duygusal yakınlık çalışır. Birbirinizin yüzünden ne hissettiğini anlar, zor günlerinde sessizce omuz verirsiniz. İkinizin de ruh hâli aynı anda düştüğünde evin havası çabuk ağırlaşır ve eski acılar yüzeye çıkar. Kendi bireysel alanlarınızı ve dışarıdaki rutinlerinizi koruduğunuzda bu derin bağ ikinize de gerçek şifa olur.|A deep wordless intuition runs straight between you. You read each other’s mood in a glance and offer quiet refuge on heavy days. When both spirits dip together, household energy turns heavy and old hurts resurface. Protect individual routines and personal breathing room, and this deep intimacy stays restorative.'
-};
+// Overall synthesis now comes directly from the 78 bespoke Sun-sign pairs (synastry-signs-1/2.js).
 
 // Cross-aspect readings keyed by unordered pair "a-b" -> [headline, soft (0/60/120), hard (90/180)].
 const pairNotes={
@@ -184,23 +195,70 @@ const pairNotes={
   'Aynı kapıdan hayata bakmak|Meeting life from the same door',
   'İnsanlara yaklaşımınız, dışarıdaki ritminiz ve yeni ortamlara giriş biçiminiz birbirine çok yakındır. Aynı tempoda yürür, davetlerde ve yeni başlangıçlarda birbirinizi hiç zorlamadan tamamlarsınız. Hayat tarzlarınızın örtüşmesi günlük kararları büyük ölçüde kolaylaştırır. Birlikte yeni bir düzen kurmak ikiniz için de çok akıcı ilerler.|Your social pace, manner and way of stepping into new rooms align naturally. You walk at the same rhythm and complement each other effortlessly around other people. Matching lifestyles make daily choices smooth and light. Starting fresh chapters together flows without friction.',
   'Dış dünyaya verdiğiniz ilk tepkiler tamamen zıt kutuplardan gelir; biri hızla öne atılırken diğeri durumu ölçüp bekler. Sosyal ortamda bu fark birbirinizi ayrı yönlere çektiğiniz için yorucu olur. Oysa iki farklı bakış açısını birleştirdiğinizde tek başınıza göremediğiniz fırsatları yakalarsınız. Birbirinizin tarzını değiştirmeye çalışmadığınızda bu zıtlık harika bir denge kurar.|Your first instincts in the outer world pull from opposite poles: one leaps in while the other pauses to read the room. Around friends that mismatch can feel tugged in two directions. Combine both angles, though, and you catch opportunities neither sees alone. Stop trying to remake each other’s style, and contrast becomes balance.'
+ ],
+ '0-10':[
+  'Yol kesişmesi ve büyüme bağı|Fated meeting and growth bond',
+  'Birbirinizin hayat yönünü açan, tesadüf gibi durmayan güçlü bir karşılaşmadır. Yan yana geldiğinizde eski alışkanlıklar geride kalır ve ikiniz de potansiyelinizi daha cesur kullanmaya başlarsınız. Uzun yıllar geçse de birbirinize öğretecek yeni bir şey bulursunuz. Birlikte geleceğe baktığınızda kendinizi tam olmanız gereken yerde hissedersiniz.|A rare crossing that opens each other’s real path rather than feeling accidental. Together outdated habits drop away and both step more boldly into your true potential. Even years later you keep sparking fresh growth in one another. Looking ahead side by side feels right where you belong.'
+ ],
+ '1-10':[
+  'Kalpten tanıdıklık bağı|Deep emotional recognition',
+  'İlk tanışmadan itibaren garip bir yakınlık ve kalpten gelen koruma hissi oluşur. Birbirinizin duygusal yaralarını büyütmeden sarar, geleceğe doğru güvenle yol alırsınız. Aile ve yuva kurma fikri bu bağda son derece doğal biçimde filizlenir. Yıllar içinde aranızdaki sıcaklık zayıflamaz, tersine olgunlaşır.|An unmistakable warmth and instinctive sense of recognition show up right away. You soothe old emotional bruises without drama and move forward with quiet trust. Talk of building a shared home rises naturally here. Years deepen your tenderness instead of dimming it.'
+ ],
+ '3-10':[
+  'Unutulmaz sevgi ve çekim bağı|Unforgettable love bond',
+  'Aşk, güzellik ve kalıcı çekim açısından sinastrinin en tatlı bağlarından biridir. Birbirinizin yanında neşeniz artar; sevgiyi paylaşmak ve ortak keyifler üretmek ikinize de zahmetsiz gelir. Zor dönemlerde bile aradaki beğeni ve yumuşaklık sizi yeniden birleştirir. Yıllar geçse de birbirinizin gözündeki sıcaklığı korursunuz.|One of synastry’s sweetest ties for lasting affection, charm and shared joy. Life feels brighter side by side, and expressing love flows without effort. Even after rough patches, genuine warmth pulls you back together fast. Years pass without dulling the fondness in your eyes.'
  ]
 };
 
 const keyOf=(a,b)=>a<=b?a+'-'+b:b+'-'+a;
 
-export function synastry(birthA,birthB,hasTimeB,{t,en,name,zodiac,kinds}){
+// Pure sign-and-rising compatibility (used by the measurement-free Signs & Compatibility Guide too).
+export function pairCompatibility(sunA,sunB,risingA,risingB,{t,en,zodiac}){
+ const signText=say(signPairs[keyOf(sunA,sunB)],en);
+ const rel=signRelation(sunA,sunB);
+ const risingRel=risingA!=null&&risingB!=null?signRelation(risingA,risingB):null;
+ const risingText=risingRel?say(risingBonds[risingRel],en):'';
+ // Midpoint of two signs on the zodiac wheel (centre of each sign: s*30+15).
+ const midSign=Math.floor(midpoint(sunA*30+15,sunB*30+15)/30);
+ const sharedText=say(compositeSun[midSign],en);
+ const relLabel={
+  same:t('Aynı burç · Güçlü ayna etkisi','Same sign · Strong mirror bond'),
+  opposite:t('Karşıt burç · Mıknatıs ve tamamlanma','Opposite signs · Magnetic completion'),
+  trine:t('Aynı element · Doğal ve akıcı uyum','Same element · Effortless harmony'),
+  sextile:t('Uyumlu element · Canlı ve besleyici bağ','Complementary elements · Lively spark'),
+  square:t('Dik açı · Yüksek çekim ve tempo farkı','Square signs · High spark and contrast'),
+  adjust:t('Farklı dünyalar · Merak ve keşif bağı','Contrasting worlds · Discovery bond')
+ }[rel];
+ return {
+  title:`${zodiac[sunA]} – ${zodiac[sunB]}`,
+  relLabel,
+  signText,
+  risingTitle:risingRel?`${zodiac[risingA]} – ${zodiac[risingB]}`:'',
+  risingText,
+  midSign,
+  midName:zodiac[midSign],
+  sharedText
+ };
+}
+
+export function synastry(birthA,birthB,hasTimeB,{t,en,name,zodiac,kinds,areas}){
  const cross=crossAspects(birthA,birthB,hasTimeB);
- // Compute 4 transparent scores (35..98) from real element harmony + cross aspects.
- const bucket={emotion:50+elemScore(sign(birthA.x[1]),sign(birthB.x[1])),spark:50+elemScore(sign(birthA.x[3]),sign(birthB.x[3])),talk:50+elemScore(sign(birthA.x[2]),sign(birthB.x[2])),longterm:50+elemScore(sign(birthA.x[0]),sign(birthB.x[0]))};
+ const sunA=sign(birthA.x[0]),sunB=sign(birthB.x[0]);
+ const moonA=sign(birthA.x[1]),moonB=sign(birthB.x[1]);
+ const venA=sign(birthA.x[3]),venB=sign(birthB.x[3]);
+ const marsB=sign(birthB.x[4]);
+ const ascA=sign(birthA.x[16]),ascB=hasTimeB?sign(birthB.x[16]):null;
+ // Compute 4 transparent scores (38..96) from real element harmony + cross aspects.
+ const bucket={emotion:50+elemScore(moonA,moonB),spark:50+elemScore(venA,venB),talk:50+elemScore(sign(birthA.x[2]),sign(birthB.x[2])),longterm:50+elemScore(sunA,sunB)};
  const add=(k,delta)=>{bucket[k]+=delta};
  for(const [a,b,ang,err] of cross){
   const k=keyOf(a,b),soft=ang===0||ang===60||ang===120,w=(1-err/8)*(soft?11:-5);
-  if(['0-1','1-1','1-3','1-16'].includes(k))add('emotion',w);
-  if(['3-4','3-3','0-3','3-16','4-4','1-4'].includes(k))add('spark',w*(k==='3-4'?1.35:1));
+  if(['0-1','1-1','1-3','1-16','1-10'].includes(k))add('emotion',w);
+  if(['3-4','3-3','0-3','3-16','4-4','1-4','3-10'].includes(k))add('spark',w*(k==='3-4'?1.35:1));
   if(['2-2','0-2','1-2','2-3','2-16','2-4'].includes(k))add('talk',w);
-  if(['0-6','1-6','3-6','6-6','0-0','0-1','4-6','6-16'].includes(k))add('longterm',k.includes('6')&&ang===0?8:w);
+  if(['0-6','1-6','3-6','6-6','0-0','0-1','4-6','6-16','0-10'].includes(k))add('longterm',k.includes('6')&&ang===0?8:w);
  }
+ if(hasTimeB&&signRelation(ascA,ascB)==='opposite')add('spark',8);
  const clamp=v=>Math.max(38,Math.min(96,Math.round(v)));
  const pillars=[
   {id:'emotion',label:t('Duygusal bağ','Emotional bond'),score:clamp(bucket.emotion)},
@@ -214,18 +272,30 @@ export function synastry(birthA,birthB,hasTimeB,{t,en,name,zodiac,kinds}){
   const k=keyOf(a,b);
   if(seen.has(k)||!pairNotes[k])continue;
   seen.add(k);
-  const soft=ang===0&&![4,6].includes(Math.max(a,b))||ang===60||ang===120||(ang===0&&a===b&&a<4);
+  const soft=ang===0&&![4,6].includes(Math.max(a,b))||ang===60||ang===120||(ang===0&&a===b&&a<4)||Math.max(a,b)===10;
   const [head,good,hard]=pairNotes[k];
   highlights.push({
    a,b,ang,err,soft,
    title:say(head,en),
    cap:`${name[a]} – ${name[b]} · ${kinds[ang]}`,
-   text:say(soft?good:hard,en)
+   text:say(soft?good:hard||good,en)
   });
   if(highlights.length>=5)break;
  }
- const eA=sign(birthA.x[0])%4,eB=sign(birthB.x[0])%4;
- const summary=say(elementBonds[keyOf(eA,eB)],en);
+ // Bespoke 78 Sun-sign pair reading + Rising comparison + House overlay + Partner love portrait + Composite Midpoint Sun!
+ const signReading=say(signPairs[keyOf(sunA,sunB)],en);
+ const sunRelLabel=pairCompatibility(sunA,sunB,ascA,ascB,{t,en,zodiac}).relLabel;
+ const risingRel=hasTimeB?signRelation(ascA,ascB):null;
+ const risingText=risingRel?say(risingBonds[risingRel],en):'';
+ const sunOverlayHouse=houseAt(birthB.x[0],birthA.c);
+ const venOverlayHouse=houseAt(birthB.x[3],birthA.c);
+ const overlayText=say(overlayNotes[sunOverlayHouse],en);
+ const overlayArea=areas?areas[sunOverlayHouse]:'';
+ const venOverlayArea=areas?areas[venOverlayHouse]:'';
+ const partnerProfile=say(partnerVenus[venB],en)+' '+say(partnerMoon[moonB],en)+' '+say(partnerMars[marsB],en);
+ const compSunSign=Math.floor(midpoint(birthA.x[0],birthB.x[0])/30);
+ const sharedText=say(compositeSun[compSunSign],en);
+ const summary=signReading;
  const overall=Math.round(pillars.reduce((s,p)=>s+p.score,0)/pillars.length);
  const topPillar=[...pillars].sort((a,b)=>b.score-a.score)[0];
  const headline=overall>=78
@@ -234,11 +304,33 @@ export function synastry(birthA,birthB,hasTimeB,{t,en,name,zodiac,kinds}){
   ?t('Canlı denge ve öğretici bağ','Lively balance and rewarding bond')
   :t('Yüksek kıvılcım, açık çaba isteyen bağ','High spark that rewards honest effort');
  const pairSigns={
-  a:[zodiac[sign(birthA.x[0])],zodiac[sign(birthA.x[1])]],
-  b:[zodiac[sign(birthB.x[0])],zodiac[sign(birthB.x[1])]]
+  a:[zodiac[sunA],zodiac[moonA],zodiac[ascA],zodiac[venA]],
+  b:[zodiac[sunB],zodiac[moonB],hasTimeB?zodiac[ascB]:'',zodiac[venB]]
  };
- return {overall,headline,summary,pillars,highlights,topPillar,pairSigns,hasTimeB};
+ return {
+  overall,headline,summary,sunRelLabel,
+  signTitle:`${zodiac[sunA]} – ${zodiac[sunB]}`,
+  risingTitle:hasTimeB?`${zodiac[ascA]} – ${zodiac[ascB]}`:'',
+  risingText,
+  overlayHouse:sunOverlayHouse+1,
+  overlayArea,
+  venOverlayHouse:venOverlayHouse+1,
+  venOverlayArea,
+  overlayText,
+  partnerProfile,
+  partnerSigns:{sun:zodiac[sunB],moon:zodiac[moonB],venus:zodiac[venB],mars:zodiac[marsB]},
+  compSign:zodiac[compSunSign],
+  sharedText,
+  pillars,highlights,topPillar,pairSigns,hasTimeB
+ };
 }
 
-// Exported for automated quality tests across all texts.
-export const allSynastryTexts=()=>[...Object.values(elementBonds),...Object.values(pairNotes).flatMap(([,g,h])=>[g,h])];
+// Exported for automated quality tests across every single synastry text.
+export const allSynastryTexts=()=>[
+ ...Object.values(signPairs),
+ ...Object.values(risingBonds),
+ ...overlayNotes,
+ ...compositeSun,
+ ...Object.values(pairNotes).flatMap(([,g,h])=>h?[g,h]:[g])
+];
+export const allPartnerParts=()=>[...partnerVenus,...partnerMoon,...partnerMars];
