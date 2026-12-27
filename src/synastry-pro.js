@@ -130,6 +130,132 @@ export const eclipseText={
  lunar:'Ay tutulması ilişkinizde bir süredir biriken duyguları ve gerçek ihtiyaçları tam berraklıkla görünür kılar. Yıpranmış alışkanlıklar geride kalırken samimi bir konuşma aranızdaki dengeyi tazeler.|A Lunar Eclipse brings accumulated feelings and real needs into sharp focus. Tired habits clear out as honest conversation resets emotional balance cleanly.'
 };
 
+// 6. Real Swiss Ephemeris Juno (Asteroid #3) — Marriage & Committed Partnership Model (12 signs + cross-chart contacts).
+export const junoSignText=[
+ 'Uzun vadeli ilişkide cesur, canlı, kendi ayakları üzerinde duran ve dürüst bir yol arkadaşı arar. İlişki monotonluğa teslim olmadıkça bağlılığı ve sadakati güçlü kalır.|Seeks a bold, candid, self-reliant spouse who keeps daily life energetic. Loyalty runs strong as long as partnership stays active rather than stale.',
+ 'Evlilikte güven, sadakat, huzurlu bir ev düzeni ve sözünün arkasında duran sakin bir eş arar. Maddi ve duygusal istikrar kurulduğunda bu bağ kolay kolay sarsılmaz.|Seeks a loyal, steady spouse who builds calm home comfort and honours every word. Once emotional and practical footing locks in, devotion stays rock-solid.',
+ 'Uzun ömürlü bağlılıkta zeki sohbet, merak, mizah ve birlikte öğrenme hevesi arar. İletişimin taze ve açık kaldığı bir ortaklıkta gerçek huzuru bulur.|Seeks a witty, curious partner with whom conversation and discovery never dry up. Lasting devotion thrives where open dialogue stays fresh.',
+ 'Evlilikte koruyucu, şefkatli, aile sıcaklığına değer veren ve duygusal güven sunan bir eş ister. Aynı çatıyı gerçek bir sığınağa çeviren bağlarda derin bağlılık kurar.|Seeks a tender, protective spouse who treasures family warmth and emotional shelter. Commitment deepens quickly under a peaceful, caring roof.',
+ 'Uzun vadeli ilişkide cömert, sıcak, gurur duyacağı ve kalbini açıkça gösteren bir eş arar. Karşılıklı takdir ve romantik özen sürdükçe sadakati ışıl ışıl kalır.|Seeks a warm, generous, proud partner who expresses affection openly. Loyalty shines brightly wherever mutual admiration and romance stay alive.',
+ 'Evlilikte güvenilir, özenli, günlük hayatı birlikte kolaylaştıran ve somut emek veren bir ortak arar. Boş vaatler yerine tutarlı davranışlar bu kişinin kalbini kazanır.|Seeks a dependable, attentive partner who shares everyday care through real action. Consistent follow-through wins far deeper trust than grand speeches.',
+ 'Uzun vadeli bağda zarafet, adalet, nezaket ve kararları eşit paylaşan uyumlu bir eş ister. Kaba güç savaşlarından uzak, dengeli ortaklıklarda gerçek mutluluğu yakalar.|Seeks a gracious, fair-minded spouse who treats partnership as an equal team. Balanced dialogue without harsh ego contests anchors lasting happiness.',
+ 'Evlilikte yüzeysel nezaketten fazlasını; tam dürüstlük, derin sadakat ve güçlü bir tutku arar. Tam güven oluştuğunda zor günlerde bile eşini bırakmayan çelik bir bağ kurar.|Seeks complete honesty, deep devotion and real passion far beyond surface politeness. Once trust is earned, loyalty stands unshakable through every storm.',
+ 'Uzun ömürlü ilişkide ufkunu genişleten, iyimser, özgürlüğüne güvenen ve birlikte keşfe çıkacağı bir eş arar. Baskıdan uzak, samimi yol arkadaşlığı bağlılığını büyütür.|Seeks an optimistic, open-minded partner who shares travel, learning and wide horizons. Honest companionship without tight cages deepens commitment.',
+ 'Evlilikte olgun, sorumluluk sahibi, uzun vadeli hedefleri olan ve hayata sağlam basan bir ortak arar. Birlikte saygın bir düzen ve gelecek kurmak bu bağın temelidir.|Seeks a mature, steady spouse with clear long-range aims and calm dependability. Building lasting standing and shared security anchors lifelong devotion.',
+ 'Uzun vadeli ilişkide önce en iyi dost olacağı, özgür, özgün ve baskısız bir eş ister. Kalıplara sıkışmadan birbirinin bireyselliğine saygı duyan bağlarda sadık kalır.|Seeks a true best friend first—independent, original and free of rigid scripts. Loyalty holds firm wherever both partners keep personal breathing room.',
+ 'Evlilikte şefkatli, sezgisel, ince ruhlu ve kalpten empati kuran yumuşak bir yol arkadaşı arar. Yargısız anlayış ve ortak hayaller bu kişinin bağlılığını derinden besler.|Seeks a compassionate, intuitive, gentle spouse who offers quiet empathy. Kind acceptance and shared inspiration nourish lifelong devotion deeply.'
+];
+
+export const junoAspectText={
+ 'juno-juno':[
+  'Ortak Evlilik Vizyonu (Juno – Juno)|Shared Marriage Vision (Juno – Juno)',
+  'İkinizin de uzun vadeli bağlılıktan ve evlilikten beklediği temel değerler doğal biçimde örtüşür. Birlikte nasıl bir aile ve ortak gelecek kuracağınız konusunda aynı dili konuşursunuz.|Both of you share a remarkably aligned vision of marriage and lasting partnership. You speak the same language on how to build a shared future and home.',
+  'Uzun vadeli bağlılıktan beklediğiniz roller ve evlilik ritmi birbirinden belirgin biçimde ayrılır. Haklar, özgürlük alanı ve ortak düzen baştan açıkça konuşulduğunda sağlam bir orta yol kurulur.|Your pictures of marriage and long-term roles pull in contrasting directions. Naming duties, freedom and shared agreements openly builds strong middle ground.'
+ ],
+ 'juno-0':[
+  'Eş Kimliği ve Evlilik Çekimi (Juno – Güneş)|Spouse Identity & Marriage Pull (Juno – Sun)',
+  'Evlilik astrolojisinin en klasik bağlarından biridir; biriniz diğerinin uzun vadede aradığı eş modelini doğrudan yansıtır. Yan yana durmak ikinize de doğal bir gurur ve aidiyet verir.|One of classic marriage astrology’s clearest markers: one partner directly embodies the long-term spouse the other seeks. Standing together feels naturally proud and grounded.',
+  'Ciddi bağlanma çekimi çok güçlüdür ama ilişkide kimin sözünün önde gideceği zaman zaman gerilim üretir. Karşılıklı saygı ve eşit söz hakkı korunduğunda bu bağ uzun yıllar ayakta kalır.|The pull towards commitment runs strong, yet deciding who leads can spark friction. Protecting equal voice and mutual respect keeps this union sturdy for years.'
+ ],
+ 'juno-1':[
+  'Yuva ve Duygusal Evlilik Bağı (Juno – Ay)|Home & Emotional Marriage Tie (Juno – Moon)',
+  'Duygusal şefkat ile uzun vadeli bağlılık isteği birbirini doğrudan besler; aynı evin içinde huzur kurmak kolay akar. Aile olma ve birbirine özen gösterme duygusu erkenden uyanır.|Emotional care and long-term commitment reinforce each other cleanly, making shared home life calm. Urges to build a warm family feel natural early on.',
+  'Birlikte yaşama düzeni ve duygusal beklentiler zaman zaman küçük kırılganlıklar yaratır. Ev içi ihtiyaçları saklamadan sakin cümlelerle paylaşmak aradaki güveni hızla pekiştirir.|Domestic expectations and emotional needs run slightly out of step at times. Naming household wishes calmly without hints strengthens trust fast.'
+ ],
+ 'juno-3':[
+  'Romantik Bağlılık ve Zarafet (Juno – Venüs)|Romantic Devotion & Grace (Juno – Venus)',
+  'Aşk çekimi ile ciddi evlilik isteğini tek potada birleştiren çok tatlı bir sinastri bağıdır. Birbirinize yalnız görevle değil, kalpten gelen beğeni ve zarafetle bağlı kalırsınız.|A sweet synastry tie uniting romantic fondness with genuine desire for lifelong commitment. Warm admiration stays active right beside steady loyalty.',
+  'Sevgiyi gösterme biçimi ile bağlılık beklentisi arasında zaman zaman küçük kıskançlık ya da sitem doğar. Açık takdir ve adil özen bu hassasiyeti hızla sıcaklığa çevirir.|Affection styles and commitment expectations stir minor jealousy or slights at times. Open praise and consistent care turn that sensitivity into warmth quickly.'
+ ],
+ 'juno-4':[
+  'Tutkulu Bağlılık ve Cesur Ortaklık (Juno – Mars)|Passionate Commitment (Juno – Mars)',
+  'Bağlılık hissi ile fiziksel çekim ve ortak hareket gücü birbirini canlı biçimde destekler. İlişkinizde hem ciddi bir takım ruhu hem de sönmeyen bir kıvılcım bir arada yürür.|Commitment and physical desire reinforce each other vividly here. Your partnership blends dependable teamwork with a bright, lasting spark.',
+  'Çekim güçlüdür ama inatlaşma ve sabırsızlık yükseldiğinde ilişkideki güven kolayca gerilir. Öfkeyi büyümeden sakin diyaloğa çevirdiğinizde aranızdaki tutku yapıcı kalır.|Attraction runs sharp, yet stubbornness and impatience strain harmony fast during clashes. Cooling arguments early keeps your passion healthy and loyal.'
+ ],
+ 'juno-5':[
+  'Bereketli ve Büyüten Evlilik Bağı (Juno – Jüpiter)|Expansive Marriage Tie (Juno – Jupiter)',
+  'Ortak geleceğinize bereket, neşe, cömertlik ve iyimser bir büyüme getiren çok şanslı bir evlilik göstergesidir. Birbirinizin ufkunu açarak birlikte uzun ve ferah bir yol yürürsünüz.|A generous marriage marker bringing warmth, optimism and shared growth to your future. Expanding each other’s horizons keeps your long road bright.',
+  'Büyük hedefler ve yüksek beklentiler gerçekçi sınırlar olmadan zaman zaman yorgunluk çıkarır. Heyecanı net planlarla desteklediğinizde bu cömert destek harika sonuçlar verir.|Big hopes and grand promises tire patience unless paired with realistic limits. Backing vision with clear steps unlocks rich shared rewards.'
+ ],
+ 'juno-6':[
+  'Zaman Testinden Geçen Sadakat (Juno – Satürn)|Time-Tested Loyalty (Juno – Saturn)',
+  'Verilen sözün ağırlığını, uzun vadeli sorumluluğu ve sarsılmaz sadakati mühürleyen son derece sağlam bir bağdır. Kurduğunuz ortaklık yıllar geçtikçe daha oturaklı ve güvenilir hâle gelir.|A durable anchor sealing serious vows, steady accountability and lifelong faithfulness. Your partnership grows calmer and sturdier with every passing decade.',
+  'Ciddi bağlanma isteği yüksektir ancak aşırı kontrol, eleştiri ya da soğuk mesafe sevgiyi çabuk yorar. Sorumlulukların yanına şefkat ve esneklik kattığınızda bu bağ çok dayanıklı olur.|Commitment runs serious, yet tight control or cool criticism wears down warmth fast. Pairing accountability with kindness turns this tie rock-solid.'
+ ],
+ 'juno-10':[
+  'Geleceğe Yönelik Eş Kesişmesi (Juno – KAD)|Future-Facing Marriage Crossing (Juno – North Node)',
+  'Birbirinizin hayat yönünü ve uzun vadeli olgunlaşmasını destekleyen özel bir ortaklık kesişmesidir. Birlikte attığınız ciddi adımlar ikinizi de daha sağlam bir geleceğe taşır.|A notable partnership crossing that supports each other’s real direction and maturity. Serious shared choices carry both of you onto firmer ground.'
+ ],
+ 'juno-11':[
+  'Tanıdık Bağlılık ve Yeni Denge (Juno – GAD)|Familiar Bond & Fresh Balance (Juno – South Node)',
+  'Daha ilk dönemden itibaren eski bir evlilik ya da uzun bir yol arkadaşlığı tanıdıklığı hissedilir. Eski alışkanlıklara saplanmadan eşit ve güncel anlaşmalar kurmak bu bağı çok güçlendirir.|An instant sense of long-standing partnership familiarity rises early between you. Replacing old automatic habits with fair, modern agreements keeps this tie thriving.'
+ ],
+ 'juno-16':[
+  'İlk Bakışta Eş Uyumu (Juno – Yükselen)|Instant Partner Fit (Juno – Rising)',
+  'Birbirinizin duruşu ve yaşam tarzı uzun vadeli eş beklentisiyle ilk andan itibaren doğal biçimde örtüşür. Çevreniz de sizi yan yana son derece uyumlu ve yakışan bir çift olarak görür.|Your outward manner and daily lifestyle match each other’s spouse ideal from the start. Everyone around senses an easy, natural fit when you stand side by side.',
+  'İlk çekim keskindir ancak dış dünyaya yansıyan ritim farkları zaman zaman küçük sürtüşmeler çıkarır. Birbirinizin tarzını değiştirmeye çalışmadan ortak tempo kurduğunuzda uyum hızla oturur.|Immediate attraction runs clear, yet contrasting outward tempos stir early friction. Respecting each other’s personal style settles partnership rhythm fast.'
+ ]
+};
+
+// Analyze real Swiss Ephemeris Juno in both charts, Composite Juno, and tight Juno synastry contacts!
+export function analyzeJuno(a,b,comp,hasTimeA,hasTimeB,nameA,nameB,c){
+ if(!a?.juno||!b?.juno)return null;
+ const {t,en,name,zodiac,kinds}=c;
+ const aSign=sign(a.juno.lon),bSign=sign(b.juno.lon);
+ const compSign=comp?.juno?sign(comp.juno.lon):null;
+ const hits=[];
+ const addHit=(key,labelA,labelB,ang,err,allowHard=true)=>{
+  const soft=ang===60||ang===120||!allowHard||(ang===0&&key!=='juno-6'&&key!=='juno-4');
+  const [title,good,hard]=junoAspectText[key];
+  hits.push({
+   key,ang,err,soft,
+   title:say(title,en),
+   cap:`${labelA} – ${labelB} · ${kinds[ang]}`,
+   text:say(soft?good:hard||good,en)
+  });
+ };
+ // Juno – Juno
+ const dJJ=Math.abs(diff(a.juno.lon,b.juno.lon));
+ for(const [ang,orb] of [[0,5],[120,4.5],[60,3.5],[180,4.5],[90,4]]){
+  const err=Math.abs(dJJ-ang);
+  if(err<=orb){addHit('juno-juno',`${nameA} Juno`,`${nameB} Juno`,ang,err,true);break}
+ }
+ // Juno × Sun, Moon, Venus, Mars, Jupiter, Saturn, North/South Node, Rising
+ const targets=(hasT)=>hasT?[0,1,3,4,5,6,10,11,16]:[0,1,3,4,5,6,10,11];
+ const scanSide=(jLon,jOwner,other,oOwner,oHasT)=>{
+  for(const k of targets(oHasT)){
+   if(other.x[k]==null)continue;
+   const d=Math.abs(diff(jLon,other.x[k]));
+   const angs=(k===10||k===11)?[[0,4]]:[[0,4.5],[120,4],[60,3.5],[180,4.5],[90,4]];
+   for(const [ang,orb] of angs){
+    const err=Math.abs(d-ang);
+    if(err<=orb){
+     const ptLbl=k===16?t('Yükselen','Rising'):name[k];
+     addHit('juno-'+k,`${jOwner} Juno`,`${oOwner} ${ptLbl}`,ang,err,k!==10&&k!==11);
+     break;
+    }
+   }
+  }
+ };
+ scanSide(a.juno.lon,nameA,b,nameB,hasTimeB);
+ scanSide(b.juno.lon,nameB,a,nameA,hasTimeA);
+ hits.sort((u,v)=>u.err-v.err);
+ const uniq=[],seenK=new Set();
+ for(const h of hits){
+  if(seenK.has(h.key))continue;
+  seenK.add(h.key);uniq.push(h);
+  if(uniq.length===4)break;
+ }
+ return {
+  aSign:zodiac[aSign],aHouse:hasTimeA?a.juno.h:null,aText:say(junoSignText[aSign],en),
+  bSign:zodiac[bSign],bHouse:hasTimeB?b.juno.h:null,bText:say(junoSignText[bSign],en),
+  compSign:compSign!=null?zodiac[compSign]:'',
+  compHouse:comp?.hasAsc&&comp?.juno?.h?comp.juno.h:null,
+  compText:compSign!=null?say(junoSignText[compSign],en):'',
+  hits:uniq
+ };
+}
+
 // Analyze 4 Core Relationship Axes (Duygu, Çekim/Ten, Akıl, Sadakat/Çimento) from real chart geometry.
 export function analyzeCoreAxes(a,b,cross,hasTimeA,hasTimeB,nameA,nameB,c){
  const {t,en,name,kinds}=c;
@@ -404,7 +530,14 @@ export function techTableHtml(a,b,comp,hasTimeA,hasTimeB,nameA,nameB,c){
   };
   return `<tr><th>${name[i]}</th><td>${cell(a,hasTimeA)}</td><td>${cell(b,hasTimeB)}</td><td>${cell(comp,comp?.hasAsc)}</td></tr>`;
  }).join('');
- return `<details class="tech syncTech"><summary>${t('Teknik konum tablosu (Dereceler, Retrolar ve Kompozit)','Technical positions table (Degrees, Retrogrades & Composite)')}</summary><div class="syncTableWrap"><table class="syncTable"><thead><tr><th>${t('Nokta','Point')}</th><th>${esc(nameA)}</th><th>${esc(nameB)}</th><th>${t('Kompozit','Composite')}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+ const jCell=(ch,hasT)=>{
+  if(!ch?.juno)return '—';
+  const rx=ch.juno.v<0?' ℞':'';
+  const h=hasT&&ch.juno.h?` · ${t(`${ch.juno.h}. ev`,`H${ch.juno.h}`)}`:'';
+  return `${degree(ch.juno.lon)}${rx}${h}`;
+ };
+ const jRow=(a?.juno||b?.juno)?`<tr><th>Juno</th><td>${jCell(a,hasTimeA)}</td><td>${jCell(b,hasTimeB)}</td><td>${jCell(comp,comp?.hasAsc)}</td></tr>`:'';
+ return `<details class="tech syncTech"><summary>${t('Teknik konum tablosu (Dereceler, Retrolar ve Kompozit)','Technical positions table (Degrees, Retrogrades & Composite)')}</summary><div class="syncTableWrap"><table class="syncTable"><thead><tr><th>${t('Nokta','Point')}</th><th>${esc(nameA)}</th><th>${esc(nameB)}</th><th>${t('Kompozit','Composite')}</th></tr></thead><tbody>${rows}${jRow}</tbody></table></div></details>`;
 }
 
 // Export every prose entry for automated evidence.test.js auditing!
@@ -414,5 +547,7 @@ export const allSynastryProTexts=()=>[
  ...compNodeSign,
  ...elemDominantText,
  ...elemMissingText,
- ...Object.values(eclipseText)
+ ...Object.values(eclipseText),
+ ...junoSignText,
+ ...Object.values(junoAspectText).flatMap(([,g,h])=>h?[g,h]:[g])
 ];

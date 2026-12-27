@@ -1,35 +1,46 @@
-// 5-Method Birth Time Rectification (Rektifikasyon) Engine.
+// 7-Method Birth Time Rectification (Rektifikasyon) Engine.
 // Combines: (1) Solar Arc Directions to ASC/MC, (2) Outer Transits to Angles & Event Cusps,
-// (3) Secondary Progressed ASC/MC & Progressed Moon House, (4) Annual Profection & Solar Return Rising House,
-// and (5) Pre-Event Eclipses to ASC/MC — plus optional MC Career calibration.
-// Two-stage search: 4-minute coarse scan across chosen window -> 1-minute refinement around top distinct peaks.
-import {owner,sign} from './evidence.js';
+// (3) Secondary Progressed ASC/MC, Progressed Moon House & Progressed Lunations,
+// (4) Annual Profection, Solar Return Rising House & SR Sun/Moon Houses,
+// (5) Pre-Event Eclipses to ASC/MC, (6) Event House Ruler (Dispositor) Activation,
+// and (7) Optional MC Career + ASC Temperament Calibration.
+// Adaptive resolution: direct 1-minute scan for narrow ranges (e.g. 17:40-17:59),
+// 2-minute -> 1-minute for 6-hour windows, and 4-minute -> 1-minute for full 24-hour scans.
+import {owner} from './evidence.js';
 import {chart,skyAt,wrap} from './engine.js';
 
-const say=(v,en)=>v.split('|')[+en];
 const diff=(a,b)=>wrap(a-b+180)-180;
 const deg=x=>Math.floor(wrap(x)/30);
 const houseOf=(lon,c)=>1+c.findIndex((z,i)=>wrap(lon-z)<wrap(c[(i+1)%12]-z));
 const flags=4|256;
 
-// 10 major life turning-point categories mapped to natal houses, primary angles & significator planets.
+// 16 distinct real-life milestone categories mapped to natal houses, primary angles & significator planets.
 export const rectifyEvents=[
- {id:'marriage',label:'Evlilik / Nişan / Ciddi Birliktelik|Marriage / Engagement / Major Partnership',houses:[7,5,1],angles:[16,17],planets:[3,5,6,0,1]},
+ {id:'marriage',label:'Evlilik / Nikâh|Marriage / Wedding',houses:[7,1,5],angles:[16,17],planets:[3,5,6,0,1]},
+ {id:'engagement',label:'Nişan / Büyük Aşk Başlangıcı|Engagement / Major Love Start',houses:[5,7,1],angles:[16],planets:[3,5,4,1]},
  {id:'divorce',label:'Ayrılık / Boşanma|Separation / Divorce',houses:[7,1,8,12],angles:[16],planets:[7,6,9,4,3]},
- {id:'career',label:'İşe Giriş / Terfi / Meslek Zirvesi|Job Start / Promotion / Career Peak',houses:[10,6,1,2],angles:[17,16],planets:[6,5,0,4,9]},
- {id:'jobloss',label:'İşten Ayrılma / Kariyer Değişimi|Career Change / Job Exit',houses:[10,6,12,8],angles:[17],planets:[7,6,9,8]},
+ {id:'child',label:'Çocuk Doğumu|Birth of a Child',houses:[5,4,1,11],angles:[16,17],planets:[5,1,3,0]},
+ {id:'firstjob',label:'İlk İş / Büyük İşe Giriş|First Job / Major Job Start',houses:[10,6,2,1],angles:[17,16],planets:[6,5,0,2]},
+ {id:'promotion',label:'Terfi / Unvan / Kendi İşini Kurma|Promotion / Title / Launching Venture',houses:[10,1,11,2],angles:[17,16],planets:[5,0,6,4,9]},
+ {id:'jobloss',label:'İşten Ayrılma / Sektör Değişimi|Job Exit / Career Pivot',houses:[10,6,12,8],angles:[17],planets:[7,6,9,8]},
  {id:'move',label:'Taşınma / Ev Alımı / Şehir Değişimi|Relocation / Buying a Home / Moving',houses:[4,9,1,3],angles:[17,16],planets:[1,7,5,6]},
- {id:'child',label:'Çocuk Sahibi Olma|Birth of a Child',houses:[5,4,1,11],angles:[16,17],planets:[5,1,3,0]},
- {id:'abroad',label:'Yurt Dışına Çıkış / Üniversite / Mezuniyet|Going Abroad / University / Graduation',houses:[9,3,10,1],angles:[17,16],planets:[5,2,7,0]},
- {id:'loss',label:'Ailede Büyük Değişim / Kayıp|Major Family Shift / Loss',houses:[4,8,12,10],angles:[17,16],planets:[6,9,1,7]},
- {id:'health',label:'Ameliyat / Bedensel Kırılma|Surgery / Physical Turning Point',houses:[1,6,8,12],angles:[16],planets:[4,6,9,7]},
- {id:'money',label:'Büyük Maddi Kazanç / Yatırım / Borç Kırılması|Major Financial Milestone',houses:[2,8,10,5],angles:[17,16],planets:[5,3,6,9]}
+ {id:'study',label:'Üniversiteye Başlama / Mezuniyet|University Start / Graduation',houses:[9,3,10,1],angles:[17,16],planets:[5,2,0,6]},
+ {id:'abroad',label:'Yurt Dışına Yerleşme / Uzun Seyahat|Moving Abroad / Major Travel',houses:[9,4,12,1],angles:[17,16],planets:[5,7,1,8]},
+ {id:'sibling',label:'Kardeş Doğumu / Ailede Yeni Üye|Sibling Birth / Family Expansion',houses:[3,4,5],angles:[17],planets:[1,2,5,3]},
+ {id:'loss',label:'Yakın Aile Kaybı / Büyük Yas|Major Family Loss / Bereavement',houses:[4,8,12,10],angles:[17,16],planets:[6,9,1,7]},
+ {id:'health',label:'Ameliyat / Kaza / Hastane Süreci|Surgery / Accident / Hospital Stay',houses:[1,6,8,12],angles:[16],planets:[4,6,9,7]},
+ {id:'money',label:'Büyük Maddi Kazanç / Miras / Yatırım|Major Financial Gain / Inheritance',houses:[2,8,5,10],angles:[17,16],planets:[5,3,6,9]},
+ {id:'legal',label:'Askerlik / Hukuki Dava / Resmi Kırılma|Military / Legal Case / Official Shift',houses:[9,7,12,6],angles:[16,17],planets:[6,4,5,9]},
+ {id:'award',label:'Ödül / Sahne / Medyada Görünürlük|Award / Stage / Public Recognition',houses:[10,5,11,1],angles:[17,16],planets:[0,5,3,7]}
 ];
-const evMap=Object.fromEntries(rectifyEvents.map(e=>[e.id,e]));
+const evMap={
+ ...Object.fromEntries(rectifyEvents.map(e=>[e.id,e])),
+ career:rectifyEvents.find(e=>e.id==='promotion')
+};
 
-// Optional qualitative MC / 10th-house career calibration (K0209).
+// Optional qualitative MC / 10th-house career calibration.
 export const careerOptions=[
- {id:'none',label:'Belirtmek istemiyorum (yalnızca olay tarihleriyle tara)|Do not specify (scan by event dates only)',signs:[],planets:[]},
+ {id:'none',label:'Belirtmek istemiyorum|Do not specify',signs:[],planets:[]},
  {id:'leader',label:'Yönetim, Liderlik, Girişimcilik, Siyaset|Management, Leadership, Entrepreneurship, Politics',signs:[0,4,9],planets:[0,6,4,5]},
  {id:'tech',label:'Mühendislik, Yazılım, Bilim, Teknoloji|Engineering, Software, Science, Technology',signs:[10,5,2,7],planets:[7,2,6]},
  {id:'art',label:'Sanat, Tasarım, Medya, Müzik, Moda|Art, Design, Media, Music, Fashion',signs:[6,1,4,11],planets:[3,8,0]},
@@ -38,6 +49,34 @@ export const careerOptions=[
  {id:'fin',label:'Finans, Bankacılık, Ticaret, Gayrimenkul|Finance, Banking, Trade, Real Estate',signs:[1,9,7,3],planets:[3,6,5,9]}
 ];
 const careerMap=Object.fromEntries(careerOptions.map(c=>[c.id,c]));
+
+// Optional qualitative ASC / First-Impression Temperament calibration (Method 7b).
+export const ascOptions=[
+ {id:'none',label:'Belirtmek istemiyorum|Do not specify',signs:[]},
+ {id:'fire',label:'Atılgan, hızlı, enerjik ilk izlenim (Ateş)|Bold, brisk, high-energy presence (Fire)',signs:[0,4,8]},
+ {id:'earth',label:'Sakin, ölçülü, güven veren duruş (Toprak)|Calm, composed, grounded presence (Earth)',signs:[1,5,9]},
+ {id:'air',label:'Konuşkan, meraklı, genç ve hareketli hava (Hava)|Talkative, curious, lively presence (Air)',signs:[2,6,10]},
+ {id:'water',label:'Sezgisel, derin bakışlı, koruyucu tavır (Su)|Intuitive, deep-eyed, protective presence (Water)',signs:[3,7,11]}
+];
+const ascMap=Object.fromEntries(ascOptions.map(a=>[a.id,a]));
+
+// Check whether an exact Secondary Progressed Lunation (New, First Quarter, Full, Last Quarter) occurs within +-1.2 years of age.
+function nearProgLunation(swe,midJd,age){
+ const lo=Math.max(0.5,age-1.2),hi=age+1.2;
+ const sun=d=>swe.calc_ut(midJd+d,0,flags)[0],moon=d=>swe.calc_ut(midJd+d,1,flags)[0];
+ for(let d=lo;d<hi;d+=.6){
+  const d1=Math.min(hi,d+.6);
+  const s0=sun(d),s1=sun(d1),m0=moon(d),m1=moon(d1);
+  for(const [kind,off] of [['new',0],['first',90],['full',180],['last',270]]){
+   const a=diff(m0,s0+off),z=diff(m1,s1+off);
+   if(Math.abs(a)<28&&a*z<=0){
+    const u=Math.abs(a)/(Math.abs(a)+Math.abs(z)+1e-6);
+    return {kind,lon:moon(d+u*(d1-d))};
+   }
+  }
+ }
+ return null;
+}
 
 // Find Solar & Lunar Eclipses within 180 days prior to eventJd (used for Method 5).
 function preEventEclipses(swe,eventJd){
@@ -72,15 +111,15 @@ function tightHit(u,v,orb,angs=[0,90,180]){
  return best;
 }
 
-// Run full 2-stage multi-method rectification in the worker (or directly in tests).
-// dayStartJd = JD of local 00:00 on birth date; startMin..endMin = local minutes offset (e.g. 0..1439).
-export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1436,events=[],career='none'}){
+// Run full adaptive 7-method rectification (supports narrow minute ranges like 17:40-17:59 up to full 24h!).
+export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1439,events=[],career='none',ascHint='none'}){
  if(!events.length)throw Error('rectify events required');
- const sMin=Math.max(0,Math.min(1436,Math.floor(startMin)));
+ const sMin=Math.max(0,Math.min(1439,Math.floor(startMin)));
  const eMin=Math.max(sMin,Math.min(1439,Math.floor(endMin)));
+ const span=eMin-sMin;
  const midJd=dayStartJd+(sMin+eMin)/2/1440;
 
- // 1. Precompute birth-day endpoints (00:00 and 24:00) for fast interpolation during Stage 1.
+ // 1. Precompute birth-day endpoints (00:00 and 24:00) for fast interpolation during coarse scan.
  const sky0=skyAt(swe,dayStartJd),sky1=skyAt(swe,dayStartJd+1);
  const birthPosAt=frac=>sky0.x.map((u,i)=>wrap(u+diff(sky1.x[i],u)*frac));
 
@@ -92,53 +131,54 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1436,eve
   const sun0=swe.calc_ut(midJd,0,flags)[0],sunP=swe.calc_ut(midJd+age,0,flags)[0];
   const solarArc=wrap(sunP-sun0);
   const trSky=skyAt(swe,ev.jd);
-  // Progressed Moon endpoints across the 24h birth window (at birthJd + age)
   const pm0=swe.calc_ut(dayStartJd+age,1,flags)[0],pm1=swe.calc_ut(dayStartJd+1+age,1,flags)[0];
-  // Solar Return Ascendant for that event's birthday year (at event's Solar Return moment)
+  const progLun=nearProgLunation(swe,midJd,age);
   const srT0=swe.solcross_ut(sky0.x[0],dayStartJd+ageInt*365.2422-3,4);
   const srT1=swe.solcross_ut(sky1.x[0],dayStartJd+1+ageInt*365.2422-3,4);
+  const srMoon0=swe.calc_ut(srT0,1,flags)[0],srMoon1=swe.calc_ut(srT1,1,flags)[0];
   const eclipses=preEventEclipses(swe,ev.jd);
-  return {...ev,idx,meta,age,ageInt,solarArc,trSky,pm0,pm1,srT0,srT1,eclipses};
+  return {...ev,idx,meta,age,ageInt,solarArc,trSky,pm0,pm1,progLun,srT0,srT1,srMoon0,srMoon1,eclipses};
  });
 
  const careerRule=careerMap[career]||careerOptions[0];
+ const ascRule=ascMap[ascHint]||ascOptions[0];
 
  // Core evaluator for one candidate minute `m` (detailed=true collects human-readable proof objects).
  function evaluate(m,detailed=false){
   const frac=m/1440,candJd=dayStartJd+frac;
-  const x=detailed?chart(swe,candJd,site).x:birthPosAt(frac);
+  const x=detailed?chart(swe,candJd,site,false).x:birthPosAt(frac);
   const {cusps,ascmc}=swe.houses(candJd,site.lat,site.lon,'P');
   const c=Array.from(cusps.slice(1)),asc=ascmc[0],mc=ascmc[1];
   const ascSign=deg(asc),mcSign=deg(mc);
-  const total={score:0,sa:0,transit:0,prog:0,sr:0,eclipse:0};
+  const total={score:0,sa:0,transit:0,prog:0,sr:0,eclipse:0,ruler:0};
   const proofs=[];
 
   for(const ev of prep){
-   const {meta,age,ageInt,solarArc,trSky,pm0,pm1,srT0,srT1,eclipses}=ev;
+   const {meta,age,ageInt,solarArc,trSky,pm0,pm1,progLun,srT0,srT1,srMoon0,srMoon1,eclipses,approxDay}=ev;
    const evHits=[];
    let evScore=0;
    const primH=meta.houses[0];
    const primRuler=owner(c[primH-1]);
    const sigSet=new Set([...meta.planets,primRuler]);
+   const orbPad=approxDay?.35:0;
 
    // --- Method 1: Solar Arc Directions (<= 1.25 deg orb) ---
-   // (a) SA(ASC) & SA(MC) -> Natal planets; (b) SA(planets) -> Natal ASC & MC
    const saAsc=wrap(asc+solarArc),saMc=wrap(mc+solarArc);
    let bestSa=null;
    for(let p=0;p<=10;p++){
     const sigBoost=sigSet.has(p)?1.45:0.85;
-    for(const [angPt,saPt,dir] of [[16,saAsc,'saAngle'],[17,saMc,'saAngle']]){
-     const h=tightHit(saPt,x[p],1.25);
+    for(const [angPt,saPt] of [[16,saAsc],[17,saMc]]){
+     const h=tightHit(saPt,x[p],1.25+orbPad*.4);
      if(h){
-      const pts=9.5*sigBoost*(1-h.err/1.4)*(meta.angles.includes(angPt)?1.18:0.9);
-      if(!bestSa||pts>bestSa.pts)bestSa={pts,dir,angPt,p,ang:h.ang,err:h.err};
+      const pts=9.5*sigBoost*(1-h.err/(1.4+orbPad*.4))*(meta.angles.includes(angPt)?1.18:0.9);
+      if(!bestSa||pts>bestSa.pts)bestSa={pts,dir:'saAngle',angPt,p,ang:h.ang,err:h.err};
      }
     }
     const saP=wrap(x[p]+solarArc);
     for(const [angPt,natAng] of [[16,asc],[17,mc]]){
-     const h=tightHit(saP,natAng,1.25);
+     const h=tightHit(saP,natAng,1.25+orbPad*.4);
      if(h){
-      const pts=9.5*sigBoost*(1-h.err/1.4)*(meta.angles.includes(angPt)?1.18:0.9);
+      const pts=9.5*sigBoost*(1-h.err/(1.4+orbPad*.4))*(meta.angles.includes(angPt)?1.18:0.9);
       if(!bestSa||pts>bestSa.pts)bestSa={pts,dir:'saPlanet',angPt,p,ang:h.ang,err:h.err};
      }
     }
@@ -154,9 +194,9 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1436,eve
    for(const p of [5,6,7,8,9,10]){
     const sigBoost=sigSet.has(p)?1.3:0.95;
     for(const [tgtType,tgtLon,orb,w] of [
-     [16,asc,1.8,meta.angles.includes(16)?8.5:5.5],
-     [17,mc,1.8,meta.angles.includes(17)?8.5:5.5],
-     ['cusp',cuspLon,1.5,7.2]
+     [16,asc,1.8+orbPad,meta.angles.includes(16)?8.5:5.5],
+     [17,mc,1.8+orbPad,meta.angles.includes(17)?8.5:5.5],
+     ['cusp',cuspLon,1.5+orbPad,7.2]
     ]){
      const h=tightHit(trSky.x[p],tgtLon,orb,tgtType==='cusp'?[0,180]:[0,90,180]);
      if(h){
@@ -177,9 +217,9 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1436,eve
    for(let p=0;p<=9;p++){
     const sigBoost=sigSet.has(p)?1.35:0.85;
     for(const [angPt,pVal] of [[16,pAsc],[17,pMc]]){
-     const h=tightHit(pVal,x[p],1.3);
+     const h=tightHit(pVal,x[p],1.3+orbPad*.4);
      if(h){
-      const pts=7.5*sigBoost*(1-h.err/1.45);
+      const pts=7.5*sigBoost*(1-h.err/(1.45+orbPad*.4));
       if(!bestProg||pts>bestProg.pts)bestProg={pts,angPt,p,ang:h.ang,err:h.err};
      }
     }
@@ -197,21 +237,38 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1436,eve
     if(!bestProg)total.prog++;
     if(detailed)evHits.push({method:'progMoon',pmH,pts});
    }
+   if(progLun){
+    const lunH=houseOf(progLun.lon,c);
+    const lunAng=tightHit(progLun.lon,asc,3.2,[0,180])?16:tightHit(progLun.lon,mc,3.2,[0,180])?17:null;
+    const lunMatch=meta.houses.indexOf(lunH);
+    if(lunAng||lunMatch>=0){
+     const pts=lunAng?3.8:lunMatch===0?3.0:1.6;
+     evScore+=pts;
+     if(!bestProg&&pmHit<0)total.prog++;
+     if(detailed)evHits.push({method:'progLun',kind:progLun.kind,lunH,lunAng,pts});
+    }
+   }
 
-   // --- Method 4: Solar Return Rising House & Annual Profection ---
+   // --- Method 4: Solar Return Rising House, SR Sun/Moon House & Annual Profection ---
    const srT=srT0+(srT1-srT0)*frac;
-   const srAsc=swe.houses(srT,site.lat,site.lon,'P').ascmc[0];
+   const srH=swe.houses(srT,site.lat,site.lon,'P');
+   const srAsc=srH.ascmc[0],srCusps=Array.from(srH.cusps.slice(1));
    const srNatH=houseOf(srAsc,c);
    const srMatch=meta.houses.indexOf(srNatH);
+   const srSunH=houseOf(x[0],srCusps);
+   const srMoonLon=wrap(srMoon0+diff(srMoon1,srMoon0)*frac);
+   const srMoonH=houseOf(srMoonLon,srCusps);
+   const srSunHit=meta.houses.indexOf(srSunH);
+   const srMoonHit=meta.houses.indexOf(srMoonH);
    const profH=(ageInt%12)+1;
    const profMatch=meta.houses.indexOf(profH);
    const profLord=owner(((ascSign+ageInt)%12)*30);
    const profLordH=houseOf(x[profLord],c);
    const profLordMatch=meta.houses.indexOf(profLordH);
-   if(srMatch>=0||profMatch>=0||profLordMatch>=0){
-    const pts=(srMatch===0?4.0:srMatch>0?2.0:0)+(profMatch===0?2.5:profMatch>0?1.2:0)+(profLordMatch===0?1.8:0);
+   if(srMatch>=0||srSunHit===0||srMoonHit===0||profMatch>=0||profLordMatch>=0){
+    const pts=(srMatch===0?4.0:srMatch>0?2.0:0)+(srSunHit===0?2.2:0)+(srMoonHit===0?1.8:0)+(profMatch===0?2.5:profMatch>0?1.2:0)+(profLordMatch===0?1.8:0);
     evScore+=pts;total.sr++;
-    if(detailed)evHits.push({method:'sr',srNatH,profH,profLord,profLordH,srHit:srMatch>=0,profHit:profMatch>=0||profLordMatch>=0,pts});
+    if(detailed)evHits.push({method:'sr',srNatH,srSunH,srMoonH,srSunMatch:srSunHit===0,srMoonMatch:srMoonHit===0,profH,profLord,profLordH,srHit:srMatch>=0,profHit:profMatch>=0||profLordMatch>=0,pts});
    }
 
    // --- Method 5: Pre-Event Eclipses × ASC/DSC or MC/IC ---
@@ -230,67 +287,114 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1436,eve
     if(detailed)evHits.push({method:'eclipse',...bestEcl});
    }
 
+   // --- Method 6: Classical Event-House Ruler Activation (Outer Transits or Solar Arc hitting primary house ruler!) ---
+   let bestRuler=null;
+   const rLon=x[primRuler];
+   for(const p of [5,6,7,8,9,10]){
+    const h=tightHit(trSky.x[p],rLon,1.65+orbPad,[0,90,180]);
+    if(h){
+     const pts=6.2*(1-h.err/(1.9+orbPad));
+     if(!bestRuler||pts>bestRuler.pts)bestRuler={pts,src:'transit',p,primH,primRuler,ang:h.ang,err:h.err};
+    }
+   }
+   for(let p=0;p<=9;p++){
+    const h=tightHit(wrap(x[p]+solarArc),rLon,1.15+orbPad*.35,[0,90,180]);
+    if(h){
+     const pts=5.8*(1-h.err/(1.35+orbPad*.35));
+     if(!bestRuler||pts>bestRuler.pts)bestRuler={pts,src:'sa',p,primH,primRuler,ang:h.ang,err:h.err};
+    }
+   }
+   if(bestRuler){
+    evScore+=bestRuler.pts;total.ruler++;
+    if(detailed)evHits.push({method:'ruler',...bestRuler});
+   }
+
    total.score+=evScore;
    if(detailed)proofs.push({evId:ev.type,dateStr:ev.dateStr,note:ev.note||'',score:+evScore.toFixed(1),hits:evHits});
   }
 
-  // Optional Career / MC qualitative calibration (gentle tie-breaker)
-  let careerHit=false;
+  // Method 7: Optional Career / MC & First-Impression / ASC qualitative calibration (gentle tie-breakers)
+  let careerHit=false,ascHit=false;
   if(careerRule.id!=='none'){
    if(careerRule.signs.includes(mcSign)){total.score+=3.2;careerHit=true}
    for(const p of careerRule.planets){
     if(houseOf(x[p],c)===10){total.score+=2.2;careerHit=true;break}
    }
   }
+  if(ascRule.id!=='none'&&ascRule.signs.includes(ascSign)){
+   total.score+=3.5;ascHit=true;
+  }
 
+  const ascRuler=owner(asc),mcRuler=owner(mc);
   return {
    min:m,jd:candJd,asc,mc,ascSign,mcSign,
+   ascRuler,ascRulerSign:deg(x[ascRuler]),ascRulerHouse:houseOf(x[ascRuler],c),
+   mcRuler,mcRulerHouse:houseOf(x[mcRuler],c),
+   sunHouse:houseOf(x[0],c),moonHouse:houseOf(x[1],c),
    score:total.score,
-   counts:{sa:total.sa,transit:total.transit,prog:total.prog,sr:total.sr,eclipse:total.eclipse},
-   careerHit,
+   counts:{sa:total.sa,transit:total.transit,prog:total.prog,sr:total.sr,eclipse:total.eclipse,ruler:total.ruler},
+   careerHit,ascHit,
    proofs
   };
  }
 
- // Stage 1: Coarse 4-minute scan across [sMin, eMin]
+ // Adaptive resolution based on search window span!
+ // Narrow minute ranges (<= 90 min, e.g. 17:40-17:59): direct 1-minute scan of EVERY single minute!
+ const coarseStep=span<=90?1:span<=360?2:4;
+ const minSep=span<=10?1:span<=45?3:span<=120?8:span<=360?18:36;
+
  const coarse=[];
- for(let m=sMin;m<=eMin;m+=4)coarse.push(evaluate(m,false));
+ for(let m=sMin;m<=eMin;m+=coarseStep)coarse.push(evaluate(m,false));
+ if(coarse.at(-1)?.min!==eMin)coarse.push(evaluate(eMin,false));
  const avgScore=coarse.reduce((s,r)=>s+r.score,0)/Math.max(1,coarse.length);
 
- // Non-maximum suppression: pick up to 6 distinct peaks separated by >= 36 minutes
+ // Pick distinct peaks separated by adaptive minSep
  const sorted=[...coarse].sort((a,b)=>b.score-a.score);
  const peaks=[];
  for(const cand of sorted){
-  if(peaks.some(p=>Math.abs(p.min-cand.min)<36))continue;
+  if(peaks.some(p=>Math.abs(p.min-cand.min)<minSep))continue;
   peaks.push(cand);
   if(peaks.length===6)break;
  }
 
- // Stage 2: 1-minute precision refinement (+/- 10 minutes) around each distinct peak
+ // Refine each peak at 1-minute precision (skip redundant scan when coarseStep is already 1!)
  const refined=[];
  for(const pk of peaks){
-  const lo=Math.max(sMin,pk.min-10),hi=Math.min(eMin,pk.min+10);
   let best=pk;
-  for(let m=lo;m<=hi;m++){
-   const r=evaluate(m,false);
-   if(r.score>best.score)best=r;
+  if(coarseStep>1){
+   const pad=coarseStep===2?6:10;
+   const lo=Math.max(sMin,pk.min-pad),hi=Math.min(eMin,pk.min+pad);
+   for(let m=lo;m<=hi;m++){
+    const r=evaluate(m,false);
+    if(r.score>best.score)best=r;
+   }
   }
-  if(!refined.some(x=>Math.abs(x.min-best.min)<30))refined.push(evaluate(best.min,true));
+  if(!refined.some(x=>Math.abs(x.min-best.min)<Math.max(1,minSep-2)))refined.push(evaluate(best.min,true));
  }
  refined.sort((a,b)=>b.score-a.score);
  const top=refined.slice(0,3);
 
- // Normalize transparent match confidence (48..95%) using both saturation & lift above average!
- const maxExpected=prep.length*22+(careerRule.id!=='none'?4:0);
+ const maxExpected=prep.length*27+(careerRule.id!=='none'?4:0)+(ascRule.id!=='none'?3.5:0);
  const candidates=top.map((r,rank)=>{
   const sat=Math.min(1,r.score/Math.max(1,maxExpected));
-  const lift=Math.min(1,Math.max(0,(r.score-avgScore)/Math.max(6,avgScore*1.1)));
+  const lift=Math.min(1,Math.max(0,(r.score-avgScore)/Math.max(5,avgScore*1.05)));
   const confidence=Math.max(46,Math.min(95,Math.round(44+sat*34+lift*20)));
   const hh=String(Math.floor(r.min/60)).padStart(2,'0'),mm=String(r.min%60).padStart(2,'0');
   return {...r,rank:rank+1,timeStr:`${hh}:${mm}`,hh,mm,confidence};
  });
 
- return {candidates,scanned:coarse.length,eventCount:prep.length,avgScore:+avgScore.toFixed(1)};
+ const gapPct=candidates.length>=2?Math.round((candidates[0].score-candidates[1].score)/Math.max(1,candidates[0].score)*100):100;
+ const separation=gapPct>=10?'clear':'close';
+
+ // For narrow ranges (<= 60 min, e.g. 17:40-17:59), return minute-by-minute score profile for visual clarity!
+ const maxS=Math.max(1,...coarse.map(r=>r.score));
+ const minuteProfile=span<=60?coarse.map(r=>({
+  timeStr:`${String(Math.floor(r.min/60)).padStart(2,'0')}:${String(r.min%60).padStart(2,'0')}`,
+  pct:Math.max(12,Math.round(r.score/maxS*100)),
+  best:r.min===top[0]?.min
+ })):[];
+
+ return {candidates,scanned:coarse.length,coarseStep,span,eventCount:prep.length,avgScore:+avgScore.toFixed(1),separation,gapPct,minuteProfile};
 }
 
 // Format one rectification proof hit cleanly in Turkish or English (zero degree symbols in reading view!).
@@ -312,11 +416,23 @@ export function formatRectifyHit(h,c){
  if(h.method==='progMoon'){
   return t(`Progress Ay ${h.pmH}. evde (${areas[h.pmH-1]})`,`Progressed Moon in house ${h.pmH} (${areas[h.pmH-1]})`);
  }
+ if(h.method==='progLun'){
+  const lunLbl={new:t('Progress Yeni Ay','Progressed New Moon'),first:t('Progress İlk Dördün','Progressed First Quarter'),full:t('Progress Dolunay','Progressed Full Moon'),last:t('Progress Son Dördün','Progressed Last Quarter')}[h.kind];
+  return h.lunAng
+   ?t(`${lunLbl} – ${h.lunAng===16?'Yükselen ekseni':'MC ekseni'} (${h.lunH}. ev)`,`${lunLbl} – ${h.lunAng===16?'Ascendant axis':'MC axis'} (H${h.lunH})`)
+   :t(`${lunLbl} ${h.lunH}. evde (${areas[h.lunH-1]})`,`${lunLbl} in house ${h.lunH} (${areas[h.lunH-1]})`);
+ }
  if(h.method==='sr'){
   const bits=[];
   if(h.srHit)bits.push(t(`Solar Return Yükseleni natal ${h.srNatH}. evde`,`Solar Return Rising in natal house ${h.srNatH}`));
+  if(h.srSunMatch)bits.push(t(`SR Güneş ${h.srSunH}. evde`,`SR Sun in house ${h.srSunH}`));
+  if(h.srMoonMatch)bits.push(t(`SR Ay ${h.srMoonH}. evde`,`SR Moon in house ${h.srMoonH}`));
   if(h.profHit)bits.push(t(`Profeksiyon ${h.profH}. ev (${name[h.profLord]})`,`Profection house ${h.profH} (${name[h.profLord]})`));
   return bits.join(' · ');
+ }
+ if(h.method==='ruler'){
+  const srcLbl=h.src==='sa'?t('Solar Arc','Solar Arc'):t('Transit','Transiting');
+  return t(`${h.primH}. Ev Yöneticisi (${name[h.primRuler]}) ← ${srcLbl} ${name[h.p]} (${kinds[h.ang]})`,`House ${h.primH} Ruler (${name[h.primRuler]}) ← ${srcLbl} ${name[h.p]} (${kinds[h.ang]})`);
  }
  if(h.method==='eclipse'){
   return t(`${h.kind==='solar'?'Güneş':'Ay'} Tutulması – ${angLbl} (${kinds[h.ang]})`,`${h.kind==='solar'?'Solar':'Lunar'} Eclipse – ${angLbl} (${kinds[h.ang]})`);
@@ -326,8 +442,8 @@ export function formatRectifyHit(h,c){
 
 // Quality-audited static explanatory notes for the Rectification UI (Turkish|English).
 export const rectifyNotes={
- intro:'Doğum saatini tam bilmiyorsan hayatındaki büyük kırılmaları (evlilik, taşınma, terfi, mezuniyet, çocuk, ayrılık) gir. Motor beş ayrı tekniği (Solar Arc, Ağır Transitler, İkincil Progress, Solar Return ve Tutulmalar) aynı anda tarayıp en tutarlı aday doğum saatlerini çıkarır.|If you do not know your exact birth time, enter major life milestones (marriage, relocation, promotion, graduation, child, separation). Our engine cross-checks five methods at once (Solar Arc, Outer Transits, Secondary Progressions, Solar Return and Eclipses) to rank your strongest candidate birth times.',
- honesty:'En isabetli sonuç için en az 4, ideal olarak 5–8 farklı ve kesin tarihli kırılım ekle. Sabah, öğle veya akşam gibi kaba bir aralık biliyorsan seçmen isabeti belirgin biçimde artırır. Bu hesap resmi kayıt yerine astrolojik tutarlılığı en yüksek aday saatleri gösterir.|For sharp accuracy, enter at least 4—ideally 5 to 8—dated milestones across different life areas. Narrowing to morning, afternoon or night improves precision dramatically. Rather than replacing official records, this calculation ranks the astrologically most consistent candidate times.'
+ intro:'Doğum saatini tam bilmiyorsan hayatındaki büyük kırılımları gir. Motor yedi ayrı tekniği birlikte tarar: Solar Arc, Ağır Transit, İkincil Progress, Solar Return, Tutulmalar, Ev Yöneticisi ve MC–Yükselen kalibrasyonu. Böylece en tutarlı aday doğum saatlerini çıkarır.|If you do not know your exact birth time, enter major life milestones. Our engine cross-checks seven methods together: Solar Arc, Outer Transits, Secondary Progressions, Solar Return, Eclipses, Event House Rulers and MC–Rising calibration. It then ranks your strongest candidate birth times.',
+ honesty:'En isabetli sonuç için en az 5–8 farklı kırılım gir; gününü hatırlamıyorsan sadece ay ve yıl da yeterlidir. Kesin bir dakika aralığı biliyorsan (ör. 17:40–17:59) motor o aralıktaki her dakikayı tek tek ölçer.|For sharp accuracy, enter 5 to 8 milestones across different life areas; if you only remember month and year, leave the day blank. If you know a narrow minute range such as 17:40–17:59, the engine tests every single minute directly.'
 };
 
 export const allRectifyTexts=()=>[rectifyNotes.intro,rectifyNotes.honesty];
