@@ -1,22 +1,25 @@
+import {houseMenu,houseHtml} from './ask.js';
+import {aspectReading,theme} from './aspect-readings.js';
 import {topics} from './connections.js';
 import {overview} from './overview.js';
 import {owner,sign,structure} from './evidence.js';
 const $=id=>document.getElementById(id);
 export const MAX_ASPECTS=5;
-export function readChart({natal},profile,c){
+export function readChart({natal},profile,c,mode='general'){
  const {t,en,name,kinds,dm,degree,num,house}=c;
- const b=natal[1],{main,chains,paths}=structure(b);
+ const b=natal[1],chart=structure(b),{main,chains,paths}=chart;
  $('overview').innerHTML=overview(b,c);
- const paragraphs=topics(b,paths,c).map(({id,title,text})=>`<section class="portrait" id="${id}"><h3>${title}</h3><p>${text}</p></section>`);
- $('signature').innerHTML=paragraphs.slice(0,2).join('');
- $('life').innerHTML=paragraphs.slice(2).join('');
+ const mood=topics(b,paths,c)[0];
+ $('signature').innerHTML=`<section class="portrait" id="p1"><h3>${mood.title}</h3><p>${mood.text}</p></section>`;
+ $('ask').innerHTML=houseMenu(c,mode);
+ $('life').innerHTML=houseHtml(b,c,mode,chart);
  const personal=main.filter(([a])=>a<5).slice(0,MAX_ASPECTS);
- $('yearIntro').textContent=t('Her yıl doğum gününde başlar. İşaretli yıllarda önemli değişimler öne çıkar.','Each year starts on your birthday. Marked years include a turning point.');
- $('period').textContent=t('Aynı konunun öne çıktığı yaşları birlikte görebilirsin.','Ages that share a subject are grouped together.');
+ $('connections').innerHTML=personal.map(([a,p,k])=>`<section class="portrait" data-pair="${a}-${p}"><small>${name[a]} · ${name[p]}</small><h3>${theme(a,p,en)}</h3><p>${aspectReading(a,p,k,en)}</p></section>`).join('');
+ $('yearIntro').textContent=t('Her dönem doğum gününde başlar.','Each period begins on your birthday.');
+ $('period').textContent=t('Tarihler bir konunun astrolojide ne zaman öne çıktığını gösterir. Bir olayın gerçekleşeceği günü haritadan bilemeyiz.','Dates mark symbolic themes. A chart cannot tell when an event will happen.');
  $('citiesInfo').textContent=t('Bir konu seçip şehirleri karşılaştır.','Choose a subject to compare cities.');
- // Everything numerical lives in one closed section.
  const table=(head,rows)=>`<h3>${head}</h3><div class="values">${rows.map(([a,v])=>`<div><b>${a}</b>${v}</div>`).join('')}</div>`;
- const angle=row=>{const [a,p,k,e,m]=row;return `<div class="angle"${personal.includes(row)?` data-pair="${a}-${p}"`:""}><b>${name[a]} – ${name[p]}</b><span>${kinds[k]} ${k}°</span><span>${dm(e)}</span><small>${m>0?t('Yaklaşan','Applying'):m<0?t('Ayrılan','Separating'):t('Sabit nokta','Fixed point')}</small></div>`};
+ const angle=row=>{const [a,p,k,e,m]=row;return `<div class="angle"><b>${name[a]} – ${name[p]}</b><span>${kinds[k]} ${k}°</span><span>${dm(e)}</span><small>${m>0?t('Yaklaşan','Applying'):m<0?t('Ayrılan','Separating'):t('Sabit nokta','Fixed point')}</small></div>`};
  const count=(labels,n)=>labels.map((v,i)=>v+' '+b.x.slice(0,10).filter(x=>sign(x)%n===i).length).join(' · ');
  const moved=natal.map(ch=>name.slice(0,10).flatMap((n,i)=>ch.h[i]===b.h[i]?[]:[n+' '+b.h[i]+' → '+ch.h[i]]));
  const unsure=[...new Set(moved.flat().map(x=>x.split(' ')[0]))];

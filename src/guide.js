@@ -7,7 +7,7 @@ import {roleReading} from './captions.js';
 import {en} from './language.js';
 import {reach} from './find.js';
 import {figures} from './card.js';
-import {answerQuestion,nowCard,questions} from './ask.js';
+import {answerQuestion} from './ask.js';
 import {synastry} from './synastry.js';
 import {hydrateSynastryReport,renderSynastryReport} from './synastry-view.js';
 import {openCustomCard} from './share.js';
@@ -70,7 +70,8 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   return svg+'</svg>';
  }
  if(preview)return wheel(birth,0);
- readChart(sky,profile,context);
+ let relationship=extras.relationship||'general';
+ readChart(sky,profile,context,relationship);
  $('bigThree').innerHTML=[0,1,16].map(i=>{const s=Math.floor(birth.x[i]/30);return `<a href="#${i===1?'p1':'overview'}">${miniStar(s)}<span>${name[i]}</span><b>${zodiac[s]}</b></a>`}).join('');
 
  // The wheel shows where a planet stands. Its reading has one place in the report.
@@ -78,13 +79,13 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   <p class="wheelkey"><span>━</span> ${t('Zorlayan açı','Challenging aspect')} · <span>━</span> ${t('Destekleyen açı','Supporting aspect')} · ${t('Çemberdeki bir sembole dokun','Tap a symbol on the wheel')}</p>`;
  const pick=$('planet');
  function render(){
-  const i=+pick.value,target=({0:'overview',1:'p1',2:'p2',3:'love',4:'p2',6:'work',16:'overview',17:'work'})[i];
+  const i=+pick.value,target=i<10||i>=16?`placement-${i}`:null;
   const met=(i===11?birth.aspects.filter(([,b])=>b===10).map(([a,b,k])=>[a,11,180-k]):birth.aspects.filter(([a,b])=>a===i||b===i)).slice(0,6);
   $('natal').querySelector('.orbit').innerHTML=wheel(birth,i);
   $('natal').querySelector('.explain').innerHTML=`<strong>${name[i]} · ${zodiac[Math.floor(birth.x[i]/30)]}</strong><p>${roleReading(i,en)}</p><small class="cap">${areas[birth.h[i]-1]} · ${house(birth.h[i])}</small>${target?`<a class="jump" href="#${target}">${t('Yorumunu oku','Read about it')} ↓</a>`:''}${met.length?`<div class="miniangles">${met.map(([a,b,k])=>`<button data-dot="${a===i?b:a}">${name[a===i?b:a]} · ${kinds[k]}</button>`).join('')}</div>`:''}`;
  }
  pick.onchange=render;
- $('natal').onclick=e=>{const el=e.target.closest('[data-dot]');if(el){pick.value=el.dataset.dot;render();if(el.tagName==='BUTTON')pick.focus({preventScroll:true})}};
+ $('natal').onclick=e=>{const jump=e.target.closest('.jump');if(jump){e.preventDefault();reach($(jump.hash.slice(1)));return}const el=e.target.closest('[data-dot]');if(el){pick.value=el.dataset.dot;render();if(el.tagName==='BUTTON')pick.focus({preventScroll:true})}};
  render();
 
  // Birthdays. The list is drawn once at first with the subject alone, then with the meetings of each year.
@@ -187,38 +188,17 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  $('skyCity').onchange=()=>{const j=+$('skyCity').value,l=nearest(birth,...places[cities[j]])[0];show({j,i:l.i,k:l.k})};
  first();
 
- // Instant zero-AI Q&A chips & live "right now" card
- let askId=extras.askId||'',liveList=null,liveTurns=null;
- const cityPicks=()=>themes.map(([label],ti)=>{
-  const [m]=cityMatches(ti,{cities,places,birth,nearest});
-  return m?{topic:label.split('|')[+en],city:display(cities[m.j]),j:m.j,i:m.i,k:m.k,strength:strength(m.d,t)}:null;
- }).filter(Boolean);
- function renderAsk(){
-  const host=$('ask');if(!host)return;
-  const chips=questions.map(q=>`<button type="button" data-ask="${q.id}" aria-pressed="${askId===q.id}">${q.label.split('|')[+en]}</button>`).join('');
-  let panel='';
-  if(askId){
-   const today=new Date().toISOString().slice(0,10),alive=ageAt(today+' 12.00')<=100;
-   const ans=answerQuestion(askId,{birth,list:liveList||[],turns:liveTurns,solar,start:profile.start,today:alive?today:'',ageAt,cityPicks:cityPicks(),c:context});
-   panel=`<div id="askAnswer" class="askPanel" data-figure="${ans.figure}" data-tone="${ans.tone}" data-mood="${ans.mood}" data-kicker="${esc(ans.kicker)}" data-share="${esc(ans.text)}"><h4>${ans.title}</h4><p>${ans.text}</p>${ans.html}</div>`;
-  }
-  host.innerHTML=`<h3 id="askHeading">${t('Haritana hızlı sor','Ask your chart')}</h3><div class="askChips">${chips}</div>${panel}`;
- }
  $('ask').onclick=e=>{
-  const btn=e.target.closest('[data-ask]');
-  if(btn){askId=askId===btn.dataset.ask?'':btn.dataset.ask;renderAsk();if(askId)soften($('askAnswer'));return}
-  const yr=e.target.closest('[data-year]');
-  if(yr){$('year').value=yr.dataset.year;renderYear();$('yillar').scrollIntoView();$('year').focus({preventScroll:true});return}
-  const ct=e.target.closest('[data-city]');
-  if(ct){show({j:+ct.dataset.city,i:+ct.dataset.body,k:+ct.dataset.line});reach($('cityReading'));return}
-  visit(e);
+  const link=e.target.closest('.houseLinks a');
+  if(link){e.preventDefault();reach($(link.hash.slice(1)));return}
+  const btn=e.target.closest('[data-mode]');
+  if(!btn)return;
+  relationship=btn.dataset.mode;
+  for(const option of $('ask').querySelectorAll('[data-mode]'))option.setAttribute('aria-pressed',String(btn===option));
+  for(const id of ['love','marriage','trust']){
+   $(id).querySelector('p').textContent=answerQuestion(id,{birth,c:context,context:relationship}).text;
+  }
  };
- $('nowCard').onclick=e=>{
-  const yr=e.target.closest('[data-year]');
-  if(yr){$('year').value=yr.dataset.year;renderYear();$('yillar').scrollIntoView();$('year').focus({preventScroll:true});return}
-  visit(e);
- };
- renderAsk();
 
  // Two-chart compatibility (Synastry + Composite + Relationship Transits) — runs completely locally in the browser
  const syncHost=$('synastry');
@@ -300,7 +280,6 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  }
 
  const fill=(list,turns)=>{
-  liveList=list;liveTurns=turns;
   events.splice(0,events.length,...list);
   $('trRows').innerHTML=list.filter(([d])=>+d.slice(0,4)>=profile.start).map(([d,p,k,r])=>`<div class="transit"><b>${date(d)}</b><span>${name[p]} – ${name[k]}${r?' ℞':''}</span><small>${t('Yaş','Age')} ${ageAt(d)}</small></div>`).join('')||t('Bu aralıkta geçiş yok.','No transits in this range.');
   const today=new Date().toISOString().slice(0,10),alive=ageAt(today+' 12.00')<=100;
@@ -309,11 +288,8 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   $('timeline').innerHTML=rows.timeline;
   lifeLine($('lifeline'),rows.marks,ageAt,alive?ageAt(today+' 12.00'):0,t);
   drawYears(turns,rows.marks);
-  const cardHtml=nowCard({solar,present,years,marks:rows.marks,today:alive?today:'',ageAt,c:context});
-  if(cardHtml){$('nowCard').innerHTML=cardHtml;$('nowCard').hidden=false}
-  if(askId)renderAsk();
  };
  // The page restores the same reading after a change of language.
- fill.city=()=>chosen;fill.show=show;fill.state=()=>({askId,partnerState:getPartner?.()||null});
+ fill.city=()=>chosen;fill.show=show;fill.state=()=>({relationship,partnerState:getPartner?.()||null});
  return fill;
 }
