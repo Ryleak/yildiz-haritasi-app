@@ -1,9 +1,9 @@
-// 7-Method Birth Time Rectification (Rektifikasyon) Engine.
+// 8-Method Birth Time Rectification (Rektifikasyon) Engine.
 // Combines: (1) Solar Arc Directions to ASC/MC, (2) Outer Transits to Angles & Event Cusps,
 // (3) Secondary Progressed ASC/MC, Progressed Moon House & Progressed Lunations,
 // (4) Annual Profection, Solar Return Rising House & SR Sun/Moon Houses,
 // (5) Pre-Event Eclipses to ASC/MC, (6) Event House Ruler (Dispositor) Activation,
-// and (7) Optional MC Career + ASC Temperament Calibration.
+// (7) Classical Persian Firdaria (Day/Night Time Lords), and (8) Optional MC Career + ASC Temperament Calibration.
 // Adaptive resolution: direct 1-minute scan for narrow ranges (e.g. 17:40-17:59),
 // 2-minute -> 1-minute for 6-hour windows, and 4-minute -> 1-minute for full 24-hour scans.
 import {owner} from './evidence.js';
@@ -60,6 +60,25 @@ export const ascOptions=[
 ];
 const ascMap=Object.fromEntries(ascOptions.map(a=>[a.id,a]));
 
+// Classical Persian Firdaria (75-year cycle, Day vs Night Sect order; sub-periods in Chaldean order).
+const chaldean=[0,3,2,1,6,5,4];
+const firdariaDay=[[0,10],[3,8],[2,13],[1,9],[6,11],[5,12],[4,7],[10,3],[11,2]];
+const firdariaNight=[[1,9],[6,11],[5,12],[4,7],[0,10],[3,8],[2,13],[10,3],[11,2]];
+export function firdariaAt(isDay,age){
+ const seq=isDay?firdariaDay:firdariaNight;
+ let rem=((age%75)+75)%75;
+ for(const [main,dur] of seq){
+  if(rem<dur){
+   if(main>=10)return {main,sub:main};
+   const idx=chaldean.indexOf(main);
+   const sub=chaldean[(idx+Math.min(6,Math.floor(rem/(dur/7))))%7];
+   return {main,sub};
+  }
+  rem-=dur;
+ }
+ return {main:0,sub:0};
+}
+
 // Check whether an exact Secondary Progressed Lunation (New, First Quarter, Full, Last Quarter) occurs within +-1.2 years of age.
 function nearProgLunation(swe,midJd,age){
  const lo=Math.max(0.5,age-1.2),hi=age+1.2;
@@ -111,7 +130,7 @@ function tightHit(u,v,orb,angs=[0,90,180]){
  return best;
 }
 
-// Run full adaptive 7-method rectification (supports narrow minute ranges like 17:40-17:59 up to full 24h!).
+// Run full adaptive 8-method rectification (supports narrow minute ranges like 17:40-17:59 up to full 24h!).
 export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1439,events=[],career='none',ascHint='none'}){
  if(!events.length)throw Error('rectify events required');
  const sMin=Math.max(0,Math.min(1439,Math.floor(startMin)));
@@ -119,9 +138,18 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1439,eve
  const span=eMin-sMin;
  const midJd=dayStartJd+(sMin+eMin)/2/1440;
 
- // 1. Precompute birth-day endpoints (00:00 and 24:00) for fast interpolation during coarse scan.
+ // 1. Precompute birth-day endpoints (00:00 and 24:00) + fast 15-minute solar altitude curve for exact Day/Night Sect!
  const sky0=skyAt(swe,dayStartJd),sky1=skyAt(swe,dayStartJd+1);
  const birthPosAt=frac=>sky0.x.map((u,i)=>wrap(u+diff(sky1.x[i],u)*frac));
+ const altGrid=Array.from({length:97},(_,k)=>{
+  const jd=dayStartJd+k/96;
+  const sun=swe.calc_ut(jd,0,flags);
+  return swe.azalt(jd,0,[site.lon,site.lat,0],0,15,Array.from(sun.slice(0,3))).trueAltitude;
+ });
+ const isDayAtMin=m=>{
+  const pos=m/15,i=Math.min(95,Math.floor(pos)),f=pos-i;
+  return altGrid[i]+(altGrid[i+1]-altGrid[i])*f>=0;
+ };
 
  // 2. Precompute each event's astronomical context ONCE!
  const prep=events.map((ev,idx)=>{
@@ -149,8 +177,8 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1439,eve
   const x=detailed?chart(swe,candJd,site,false).x:birthPosAt(frac);
   const {cusps,ascmc}=swe.houses(candJd,site.lat,site.lon,'P');
   const c=Array.from(cusps.slice(1)),asc=ascmc[0],mc=ascmc[1];
-  const ascSign=deg(asc),mcSign=deg(mc);
-  const total={score:0,sa:0,transit:0,prog:0,sr:0,eclipse:0,ruler:0};
+  const ascSign=deg(asc),mcSign=deg(mc),isDay=isDayAtMin(m);
+  const total={score:0,sa:0,transit:0,prog:0,sr:0,eclipse:0,ruler:0,firdaria:0};
   const proofs=[];
 
   for(const ev of prep){
@@ -304,16 +332,39 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1439,eve
      if(!bestRuler||pts>bestRuler.pts)bestRuler={pts,src:'sa',p,primH,primRuler,ang:h.ang,err:h.err};
     }
    }
+   // Reverse Solar Arc: SA(primRuler) meeting natal ASC or MC!
+   const saRuler=wrap(rLon+solarArc);
+   for(const [angPt,natAng] of [[16,asc],[17,mc]]){
+    const h=tightHit(saRuler,natAng,1.2+orbPad*.35,[0,90,180]);
+    if(h){
+     const pts=6.0*(1-h.err/(1.4+orbPad*.35));
+     if(!bestRuler||pts>bestRuler.pts)bestRuler={pts,src:'saRev',p:angPt,primH,primRuler,ang:h.ang,err:h.err};
+    }
+   }
    if(bestRuler){
     evScore+=bestRuler.pts;total.ruler++;
     if(detailed)evHits.push({method:'ruler',...bestRuler});
+   }
+
+   // --- Method 7: Classical Persian Firdaria (Day vs Night Time Lords at event age!) ---
+   const fird=firdariaAt(isDay,age);
+   let fPts=0;
+   if(fird.sub===primRuler)fPts+=2.6;
+   if(fird.main===primRuler)fPts+=1.8;
+   if(meta.planets.includes(fird.sub))fPts+=1.5;
+   else if(meta.planets.includes(fird.main))fPts+=1.0;
+   if(fird.sub<=11&&houseOf(x[fird.sub],c)===primH)fPts+=1.4;
+   fPts=Math.min(4.2,fPts);
+   if(fPts>=1.5){
+    evScore+=fPts;total.firdaria++;
+    if(detailed)evHits.push({method:'firdaria',isDay,main:fird.main,sub:fird.sub,pts:fPts});
    }
 
    total.score+=evScore;
    if(detailed)proofs.push({evId:ev.type,dateStr:ev.dateStr,note:ev.note||'',score:+evScore.toFixed(1),hits:evHits});
   }
 
-  // Method 7: Optional Career / MC & First-Impression / ASC qualitative calibration (gentle tie-breakers)
+  // Method 8: Optional Career / MC & First-Impression / ASC qualitative calibration (gentle tie-breakers)
   let careerHit=false,ascHit=false;
   if(careerRule.id!=='none'){
    if(careerRule.signs.includes(mcSign)){total.score+=3.2;careerHit=true}
@@ -327,12 +378,12 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1439,eve
 
   const ascRuler=owner(asc),mcRuler=owner(mc);
   return {
-   min:m,jd:candJd,asc,mc,ascSign,mcSign,
+   min:m,jd:candJd,asc,mc,ascSign,mcSign,isDay,
    ascRuler,ascRulerSign:deg(x[ascRuler]),ascRulerHouse:houseOf(x[ascRuler],c),
    mcRuler,mcRulerHouse:houseOf(x[mcRuler],c),
    sunHouse:houseOf(x[0],c),moonHouse:houseOf(x[1],c),
    score:total.score,
-   counts:{sa:total.sa,transit:total.transit,prog:total.prog,sr:total.sr,eclipse:total.eclipse,ruler:total.ruler},
+   counts:{sa:total.sa,transit:total.transit,prog:total.prog,sr:total.sr,eclipse:total.eclipse,ruler:total.ruler,firdaria:total.firdaria},
    careerHit,ascHit,
    proofs
   };
@@ -374,7 +425,7 @@ export function rectifyBirthTime(swe,{dayStartJd,site,startMin=0,endMin=1439,eve
  refined.sort((a,b)=>b.score-a.score);
  const top=refined.slice(0,3);
 
- const maxExpected=prep.length*27+(careerRule.id!=='none'?4:0)+(ascRule.id!=='none'?3.5:0);
+ const maxExpected=prep.length*30+(careerRule.id!=='none'?4:0)+(ascRule.id!=='none'?3.5:0);
  const candidates=top.map((r,rank)=>{
   const sat=Math.min(1,r.score/Math.max(1,maxExpected));
   const lift=Math.min(1,Math.max(0,(r.score-avgScore)/Math.max(5,avgScore*1.05)));
@@ -431,8 +482,16 @@ export function formatRectifyHit(h,c){
   return bits.join(' · ');
  }
  if(h.method==='ruler'){
+  if(h.src==='saRev'){
+   const tgt=h.p===16?t('Yükselen (ASC)','Ascendant (ASC)'):t('Tepe Noktası (MC)','Midheaven (MC)');
+   return t(`Solar Arc ${h.primH}. Ev Yöneticisi (${name[h.primRuler]}) – Natal ${tgt} (${kinds[h.ang]})`,`Solar Arc House ${h.primH} Ruler (${name[h.primRuler]}) – Natal ${tgt} (${kinds[h.ang]})`);
+  }
   const srcLbl=h.src==='sa'?t('Solar Arc','Solar Arc'):t('Transit','Transiting');
   return t(`${h.primH}. Ev Yöneticisi (${name[h.primRuler]}) ← ${srcLbl} ${name[h.p]} (${kinds[h.ang]})`,`House ${h.primH} Ruler (${name[h.primRuler]}) ← ${srcLbl} ${name[h.p]} (${kinds[h.ang]})`);
+ }
+ if(h.method==='firdaria'){
+  const sectLbl=h.isDay?t('Gündüz','Day'):t('Gece','Night');
+  return t(`Firdaria (${sectLbl}): ${name[h.main]} / ${name[h.sub]} dönemi`,`Firdaria (${sectLbl}): ${name[h.main]} / ${name[h.sub]} period`);
  }
  if(h.method==='eclipse'){
   return t(`${h.kind==='solar'?'Güneş':'Ay'} Tutulması – ${angLbl} (${kinds[h.ang]})`,`${h.kind==='solar'?'Solar':'Lunar'} Eclipse – ${angLbl} (${kinds[h.ang]})`);
@@ -442,7 +501,7 @@ export function formatRectifyHit(h,c){
 
 // Quality-audited static explanatory notes for the Rectification UI (Turkish|English).
 export const rectifyNotes={
- intro:'Doğum saatini tam bilmiyorsan hayatındaki büyük kırılımları gir. Motor yedi ayrı tekniği birlikte tarar: Solar Arc, Ağır Transit, İkincil Progress, Solar Return, Tutulmalar, Ev Yöneticisi ve MC–Yükselen kalibrasyonu. Böylece en tutarlı aday doğum saatlerini çıkarır.|If you do not know your exact birth time, enter major life milestones. Our engine cross-checks seven methods together: Solar Arc, Outer Transits, Secondary Progressions, Solar Return, Eclipses, Event House Rulers and MC–Rising calibration. It then ranks your strongest candidate birth times.',
+ intro:'Doğum saatini tam bilmiyorsan hayatındaki büyük kırılımları gir. Motor sekiz ayrı tekniği birlikte tarar: Solar Arc, Ağır Transit, İkincil Progress, Solar Return, Tutulmalar, Ev Yöneticisi, Firdaria ve MC–Yükselen kalibrasyonu. Böylece en tutarlı aday doğum saatlerini çıkarır.|If you do not know your exact birth time, enter major life milestones. Our engine cross-checks eight methods together: Solar Arc, Outer Transits, Secondary Progressions, Solar Return, Eclipses, Event House Rulers, Firdaria and MC–Rising calibration. It then ranks your strongest candidate birth times.',
  honesty:'En isabetli sonuç için en az 5–8 farklı kırılım gir; gününü hatırlamıyorsan sadece ay ve yıl da yeterlidir. Kesin bir dakika aralığı biliyorsan (ör. 17:40–17:59) motor o aralıktaki her dakikayı tek tek ölçer.|For sharp accuracy, enter 5 to 8 milestones across different life areas; if you only remember month and year, leave the day blank. If you know a narrow minute range such as 17:40–17:59, the engine tests every single minute directly.'
 };
 

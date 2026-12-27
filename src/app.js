@@ -300,9 +300,10 @@ function computeRectify({day:dayStr,site,startMin,endMin,events,career,ascHint})
  return new Promise((resolve,reject)=>{
   try{
    const home=site||fallbackSite();
-   const startTimes=localTimes(moment,dayStr,'00:00',home.zone);
-   if(!startTimes.length)throw Error(T('Doğum tarihi bu konum için geçersiz.','Birth date is invalid for this location.'));
-   const dayStartJd=startTimes[0]/86400000+2440587.5;
+   // Compute birth-day midnight via local noon minus 12h so historical midnight DST jumps never fail!
+   const noonTimes=localTimes(moment,dayStr,'12:00',home.zone);
+   if(!noonTimes.length)throw Error(T('Doğum tarihi bu konum için geçersiz.','Birth date is invalid for this location.'));
+   const dayStartJd=(noonTimes[0]-43200000)/86400000+2440587.5;
    const evRows=events.map(ev=>{
     const ts=localTimes(moment,ev.day,'12:00',home.zone);
     if(!ts.length)throw Error(T('Olay tarihlerinden biri geçersiz.','One of the event dates is invalid.'));
@@ -364,24 +365,25 @@ function draw(sky,profile,saved={}){
 // Round in local time. Old local mean times have offsets with seconds.
 const toLocal=(t,z)=>moment.tz(Math.round((t-2440587.5)*86400)*1000,z).add(30,'s').format('YYYY-MM-DD HH.mm');
 function start(profile,preview=false){
- job?.terminate();
- const w=job=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+ if(!preview)job?.terminate();
+ const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+ if(!preview)job=w;
  let fill;
  function fail(){
-  w.terminate();busy(false);
+  w.terminate();if(!preview)busy(false);else $('demo').disabled=false;
   const msg=T('Hesap tamamlanamadı. Bağlantını ve konumu kontrol edip yeniden dene.','Calculation failed. Check the connection and coordinates.');
-  if(fill)$('trRows').textContent=msg;else message(msg);
+  if(fill)$('trRows').textContent=msg;else if(!preview)message(msg);
  }
  w.onerror=fail;
  w.onmessage=e=>{
-  if(w!==job)return;
+  if(!preview&&w!==job)return;
   try{
    const {sky,events,turns,failed}=e.data;
    if(failed)return fail();
    if(sky){
     for(const ch of [...sky.natal,...sky.rel])ch.date=toLocal(ch.t,profile.home.zone);
     for(const ch of sky.solar)ch.date=toLocal(ch.t,profile.base.zone);
-    if(preview){sample={sky,profile};$('sampleChart').innerHTML=skyGuide(sky,profile,true);w.terminate();busy(false);return}
+    if(preview){sample={sky,profile};$('sampleChart').innerHTML=skyGuide(sky,profile,true);w.terminate();if(!job)busy(false);else $('demo').disabled=false;return}
     sky.coast=coast;sky.events=[];latest={sky,profile};fill=draw(sky,profile);latest.fill=fill;busy(false);
    }else if(events){
     const local=rows=>rows.map(([t,...a])=>[toLocal(t,profile.base.zone),...a]);

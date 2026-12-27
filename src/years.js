@@ -6,6 +6,7 @@ import {main} from './year-main.js';
 import {moods} from './year-moon.js';
 import {contactKey,contactName,contactText,headOf,isDoor,month,periodsOf} from './periods.js';
 import {owner,sign} from './evidence.js';
+import {yearEclipsesHtml} from './master-astro.js';
 import {
  buildProgMoonReading,buildProgPhaseReading,buildSrAscReading,buildSrLordReading,
  buildSrLunationReading,buildYearLunationImpact,buildYearSynthesis,lunationMeta,
@@ -108,13 +109,14 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
 
   // Compact 4-card year telemetry dashboard (no degree symbols in reading view).
   const lunTag=sr.sunMoon?' · '+say(sunMoonTags[sr.sunMoon],en):'';
-  const profHouse=((sign(b.x[16])+ch.age)%12)+1;
+  const profHouse=(ch.age%12)+1;
+  const profSign=(sign(b.x[16])+ch.age)%12;
   const progLunBadge=p?.lunation?` · ${say(lunationMeta[p.lunation.kind].badge,en)}`:'';
   const yrGrid=`<ul class="yrGrid">
    <li><small>${t('Solar Return Yükselen','Solar Return Rising')}</small><b>${zodiac[sr.ascSign]} · ${t(`Natal ${sr.ascNatalHouse}. ev`,`Natal H${sr.ascNatalHouse}`)}</b><span>${t('Yılın lordu:','Year lord:')} ${name[sr.lord]} (${t(`${sr.lordHouse}. ev`,`H${sr.lordHouse}`)})</span></li>
    <li><small>${t('Solar Return Güneş & Ay','Solar Return Sun & Moon')}</small><b>${t(`Güneş ${sr.sunHouse}. ev · Ay ${sr.moonHouse}. ev`,`Sun H${sr.sunHouse} · Moon H${sr.moonHouse}`)}</b><span>${zodiac[sr.moonSign]} ${t('Ay','Moon')}${lunTag}</span></li>
    ${p?`<li><small>${t('Progress Haritası','Progressed Chart')}</small><b>${t(`Ay ${p.moonHouse}. ev (${zodiac[p.moonSign]})`,`Moon H${p.moonHouse} (${zodiac[p.moonSign]})`)}</b><span>${t(`Güneş ${p.sunHouse}. ev (${zodiac[p.sunSign]})`,`Sun H${p.sunHouse} (${zodiac[p.sunSign]})`)}${progLunBadge}</span></li>
-   <li><small>${t('Yaşam Döngüsü','Life Cycle')}</small><b>${say(progPhaseMeta[p.phase].name,en)}</b><span>${t(`Profeksiyon ${profHouse}. burç · ${name[rulerOfYear(b,ch.age)]}`,`Profection · ${name[rulerOfYear(b,ch.age)]}`)}</span></li>`:''}
+   <li><small>${t('Yaşam Döngüsü','Life Cycle')}</small><b>${say(progPhaseMeta[p.phase].name,en)}</b><span>${t(`Profeksiyon ${profHouse}. ev (${zodiac[profSign]}) · ${name[rulerOfYear(b,ch.age)]}`,`Profection H${profHouse} (${zodiac[profSign]}) · ${name[rulerOfYear(b,ch.age)]}`)}</span></li>`:''}
   </ul>`;
 
   const synthesis=buildYearSynthesis(b,ch,sr,fresh,breaks,c,ownPeriods);
@@ -188,7 +190,8 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
     srRefs.push(refBtn(srAspSeen.get(aKey),aspHead,`${name[0]} – ${name[ap]} (${kinds[aAng]})`,'sr'));
    }
   }
-  const tabSR=srParts.join('')+block(t('Diğer Solar Return konuları','Other Solar Return themes'),srRefs.join(''));
+  const eclHitCount=(ch.eclipses||[]).filter(e=>e.hit).length;
+  const tabSR=srParts.join('')+yearEclipsesHtml(ch.eclipses||[],c)+block(t('Diğer Solar Return konuları','Other Solar Return themes'),srRefs.join(''));
 
   // Tab 3: Secondary Progression & 29.5-Year Life Cycle
   const progParts=[],progRefs=[];
@@ -218,7 +221,7 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
 
   const tabs=`<div class="yrTabs" role="tablist" aria-label="${t('Yıl bölümleri','Year sections')}">
    <button type="button" role="tab" data-ytab="overview" aria-selected="true">${t('Sentez ve Transitler','Synthesis & Transits')}</button>
-   <button type="button" role="tab" data-ytab="sr" aria-selected="false">${t(`Solar Return (${sr.ascNatalHouse}. Ev)`,`Solar Return (H${sr.ascNatalHouse})`)}</button>
+   <button type="button" role="tab" data-ytab="sr" aria-selected="false">${t(`Solar Return (${sr.ascNatalHouse}. Ev)`,`Solar Return (H${sr.ascNatalHouse})`)}${eclHitCount?` · ${t('Tutulma','Eclipse')}`:''}</button>
    <button type="button" role="tab" data-ytab="prog" aria-selected="false">${t('Progress & Döngü','Progress & Cycle')}${progLunBadge}</button>
   </div>
   <div class="yrPanel" data-ypanel="overview">${tabOverview}</div>

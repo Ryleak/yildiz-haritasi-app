@@ -94,6 +94,29 @@ export function progressedYear(s,b,home,age){
   phase,shift,lunation,hit:best?best.slice(0,3):null
  };
 }
+// Fast single-sweep finder for all Solar & Lunar Eclipses across [beginJd, endJd] (jumps +12d after each syzygy!).
+export function eclipsesInSpan(s,beginJd,endJd){
+ const list=[],sepOf=t=>diff(s.calc_ut(t,1,flags)[0],s.calc_ut(t,0,flags)[0]);
+ let t=beginJd,u=sepOf(t);
+ while(t<endJd){
+  const to=Math.min(endJd,t+2.5),w=sepOf(to);
+  let found=false;
+  for(const [kind,off] of [['solar',0],['lunar',180]]){
+   const a=diff(u,off),z=diff(w,off);
+   if(Math.abs(a)<45&&a*z<=0&&a!==0){
+    let lo=t,hi=to;
+    for(let i=0;i<14;i++){const m=(lo+hi)/2;if(a*diff(sepOf(m),off)<=0)hi=m;else lo=m}
+    const tx=(lo+hi)/2;
+    const sun=s.calc_ut(tx,0,flags)[0],moon=s.calc_ut(tx,1,flags)[0],node=s.calc_ut(tx,11,flags)[0];
+    const nd=Math.min(Math.abs(diff(sun,node)),Math.abs(diff(sun,wrap(node+180))));
+    if(nd<=16.5)list.push({t:tx,kind,lon:kind==='solar'?sun:moon});
+    t=Math.min(endJd,tx+12);u=sepOf(t);found=true;break;
+   }
+  }
+  if(!found){t=to;u=w}
+ }
+ return list;
+}
 export function calculate(s,{jd,home,base,locations,birthYear,start}){
  const natal=[-10,0,10].map(m=>chart(s,jd+m/1440,home,m===0));
  const b=natal[1];
@@ -110,6 +133,23 @@ export function calculate(s,{jd,home,base,locations,birthYear,start}){
   a.prog=progressedYear(s,b,home,age);
   return a;
  });
+ // Single fast sweep finds every Solar & Lunar Eclipse across all shown birthday years and maps them to natal houses & tight angle/light hits!
+ const houseOf=l=>1+b.c.findIndex((z,i)=>wrap(l-z)<wrap(b.c[(i+1)%12]-z));
+ const allEcl=solar.length?eclipsesInSpan(s,solar[0].t,solar.at(-1).t+366):[];
+ for(let i=0;i<solar.length;i++){
+  const t0=solar[i].t,t1=solar[i+1]?.t||t0+365.25;
+  solar[i].eclipses=allEcl.filter(e=>e.t>=t0&&e.t<t1).map(e=>{
+   let hit=null;
+   for(const k of [0,1,16,17]){
+    const d=Math.abs(diff(e.lon,b.x[k]));
+    for(const ang of [0,180,90]){
+     const err=Math.abs(d-ang);
+     if(err<=4.5&&(!hit||err<hit[2]))hit=[k,ang,err];
+    }
+   }
+   return {t:e.t,kind:e.kind,lon:e.lon,sign:deg(e.lon),house:houseOf(e.lon),hit:hit?hit.slice(0,2):null};
+  });
+ }
  const rel=locations.map(site=>chart(s,jd,site,false));
  const places=Object.fromEntries(locations.map(r=>[r.city,[r.lat,r.lon]]));
  return {natal,solar,rel,places};

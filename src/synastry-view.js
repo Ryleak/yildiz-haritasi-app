@@ -148,8 +148,8 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
  const comp=res.composite;
  const compGrid=`<ul class="yrGrid compGrid">
    <li><small>${t('Kompozit Güneş','Composite Sun')}</small><b>${comp.sunSign}${comp.sunHouse?` · ${t(`${comp.sunHouse}. ev`,`H${comp.sunHouse}`)}`:''}</b><span>${t('İlişkinin ortak kimliği ve sahnesi','Shared couple identity & stage')}</span></li>
-   <li><small>${t('Kompozit Ay','Composite Moon')}</small><b>${comp.moonSign}</b><span>${t('Evin duygusal iklimi','Domestic emotional mood')}</span></li>
-   <li><small>${t('Kompozit Venüs & Mars','Composite Venus & Mars')}</small><b>${comp.venusSign} · ${comp.marsSign}</b><span>${t('Ortak sevgi ve tutku dili','Shared love & drive')}</span></li>
+   <li><small>${t('Kompozit Ay','Composite Moon')}</small><b>${comp.moonSign}${comp.moonHouse?` · ${t(`${comp.moonHouse}. ev`,`H${comp.moonHouse}`)}`:''}</b><span>${t('Evin duygusal iklimi','Domestic emotional mood')}</span></li>
+   <li><small>${t('Kompozit Venüs & Mars','Composite Venus & Mars')}</small><b>${comp.venusSign}${comp.venusHouse?` (${t(`${comp.venusHouse}. ev`,`H${comp.venusHouse}`)})`:''} · ${comp.marsSign}${comp.marsHouse?` (${t(`${comp.marsHouse}. ev`,`H${comp.marsHouse}`)})`:''}</b><span>${t('Ortak sevgi ve tutku dili','Shared love & drive')}</span></li>
    <li><small>${t('Kompozit Yükselen & KAD','Composite Rising & Node')}</small><b>${comp.ascSign||t('Saat gerekli','Times needed')}${comp.nodeSign?` · ${t('KAD','Node')} ${comp.nodeSign}`:''}</b><span>${t('Dış imaj ve ortak yön','Outward image & growth path')}</span></li>
   </ul>`;
 

@@ -295,12 +295,17 @@ export function analyzeCoreAxes(a,b,cross,hasTimeA,hasTimeB,nameA,nameB,c){
  }
  const chemHits=[...vm,...vp,...vv,...mp,...marsM].slice(0,2);
  const chemBadge=(vm.length||vp.length||hotHouses.length)?t('Yüksek Kimya ve Ten Çekimi','High Chemistry & Magnetism'):t('Sıcak Romantik Çekim','Warm Romantic Pull');
+ const rxLove=(a.v?.[3]<0||b.v?.[3]<0)
+  ?' '+t('Birinizin doğum haritasında Venüs geri harekette olduğu için sevgi ve güven zamana yayılarak derinleşir.','With natal Venus retrograde in one chart, affection and trust deepen steadily over time.')
+  :(a.v?.[4]<0||b.v?.[4]<0)
+  ?' '+t('Birinizin doğum haritasında Mars geri harekette olduğu için arzu ve tepkiler ani patlamadan çok sabırlı bir ritimle açılır.','With natal Mars retrograde in one chart, desire and drive unfold at a deliberate, steady rhythm.')
+  :'';
  const chemSummary=(chemHits.length
   ?t(`${chemHits.map(fmt).join(' ve ')} bağlantısı romantik ve fiziksel çekiminizin motorudur. `,`${chemHits.map(fmt).join(' and ')} drives your romantic and physical magnetism. `)
   :t('Venüs ve Mars yerleşimleriniz arasında doğrudan keskin açı yoktur; çekim burç uyumu ve ortak zevklerle beslenir. ','No tight Venus–Mars cross-aspect sits between your charts; attraction grows steadily through shared taste and warmth. '))
   +(hotHouses.length
    ?t(`Ayrıca ${hotHouses.slice(0,2).join(' ve ')} yerleşimi tutkuyu ve romantik heyecanı doğrudan ateşler.`,`In addition, ${hotHouses.slice(0,2).join(' and ')} fires up romance and deep passion directly.`)
-   :t('İlişkide oyun alanını, dokunuşu ve karşılıklı beğeniyi canlı tuttuğunuzda aranızdaki kıvılcım uzun yıllar sürer.','Protecting playful affection and open admiration keeps attraction vivid across the years.'));
+   :t('İlişkide oyun alanını, dokunuşu ve karşılıklı beğeniyi canlı tuttuğunuzda aranızdaki kıvılcım uzun yıllar sürer.','Protecting playful affection and open admiration keeps attraction vivid across the years.'))+rxLove;
 
  // 3. Mind & Communication Axis (Mercury-Mercury, Mercury-Moon, Mercury-Sun, Mercury-Venus + Natal Mercury Rx)
  const mercHits=[...findPair(2,2),...findPair(1,2),...findPair(0,2),...findPair(2,3)].slice(0,2);
@@ -480,7 +485,7 @@ export function biWheelSvg(a,b,cross,hasTimeA,hasTimeB,nameA,nameB,c){
   }
   return pts;
  };
- let svg=`<svg viewBox="-250 -250 500 500" class="wheel biwheel" role="img" aria-label="${esc(nameA)} & ${esc(nameB)} ${t('Sinastri Çift Çemberi','Synastry BiWheel')}">`;
+ let svg=`<svg viewBox="-264 -264 528 528" class="wheel biwheel" role="img" aria-label="${esc(nameA)} & ${esc(nameB)} ${t('Sinastri Çift Çemberi','Synastry BiWheel')}">`;
  svg+='<circle r="236" class="zband"/><circle r="206" class="paper"/><circle r="158" class="biRing"/><circle r="110" class="paper"/>';
  for(let i=0;i<360;i+=10)svg+=line(i,206,i,i%30?201:236,'tick');
  zodiac.forEach((z,i)=>{
