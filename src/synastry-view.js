@@ -63,11 +63,28 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
      <p>${res.elements.dominantText} ${res.elements.missingText}</p>
     </div>`:'';
 
+ const dynHtml=res.dynamics
+  ?`<div class="coupleDynGrid">
+     <section class="coupleDynCard isGood">
+      <h4>${t('Bu Bağı Taşıyan Somut Güçler','Concrete Strengths Holding You Together')}</h4>
+      <ul>${res.dynamics.strengths.map(s=>`<li>${s}</li>`).join('')}</ul>
+     </section>
+     <section class="coupleDynCard isWarn">
+      <h4>${t('En Sık Çıkacak Sürtüşme ve Çözüm Anahtarı','Main Friction Points & Practical Fix')}</h4>
+      <ul>${res.dynamics.frictions.map(f=>`<li>${f}</li>`).join('')}</ul>
+     </section>
+    </div>
+    <section class="portrait coupleHomeCard">
+     <h4>${t('Evlilik ve Aynı Çatı Altında Yaşam Gerçeği','Marriage & Life Under One Roof')}</h4>
+     <p>${res.dynamics.homeMarriage}</p>
+    </section>`:'';
+
  const tabOverview=`<section class="portrait">
    <h3>${res.signTitle} · ${t('Haritalarınızın genel özeti','Overall chart synthesis')}</h3>
    <small>${res.sunRelLabel}</small>
    <p>${res.summary}</p>
   </section>
+  ${dynHtml}
   ${coreAxesHtml}
   ${elemHtml}
   ${liveTeaser}
@@ -80,6 +97,7 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
   <section class="portrait syncAspectCard">
    <div class="syncAspHead"><h3>${h.title}</h3><span class="syncPill ${h.soft?'tr-good':'tr-sat'}">${h.soft?t('Destekleyen bağ','Supporting tie'):t('Çekim ve sınav','Spark & growth')}</span></div>
    <small>${h.cap}</small>
+   ${h.role?`<p class="syncRoleLine">${h.role}</p>`:''}
    <p>${h.text}</p>
   </section>`).join('');
  const tabAspects=biBlock+(aspectCards||`<p class="look">${t('Haritalar arasında keskin bir temel açı oluşmuyor; burç, ev ve kompozit etkileşimi daha belirleyicidir.','No tight major cross-aspects appear; sign, house overlay and composite ties carry the main weight.')}</p>`)+(res.techTable||'');
@@ -227,7 +245,7 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
 
  const upHtml=tr?.timeline?.length
   ?`<div class="syncTrBlock">
-     <h4 class="syncSubHead">${t('Önümüzdeki 24 ayın kritik ilişki transitleri','Key relationship transits over the next 24 months')}</h4>
+     <h4 class="syncSubHead">${t('Önümüzdeki 24 ayın diğer kritik ilişki transitleri','Other key relationship transits over the next 24 months')}</h4>
      <ul class="lunationList">${tr.timeline.map(h=>`
       <li class="lunationItem${h.isNow?' isNow':''}">
        <div class="lunTop"><span class="syncPill ${h.cls}">${h.tag}</span><strong>${h.when}</strong>${h.isNow?`<b class="lunState now">${t('Şu an aktif','Active now')}</b>`:''}</div>

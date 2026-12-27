@@ -260,27 +260,27 @@ export const compAspectText={
  ]
 };
 
-// 4. Concise Bidirectional House Overlay planet-in-house snippets (5 core planets × 12 houses via crisp modular combination).
+// 4. Concrete, non-echoing Bidirectional House Overlay readings (5 core planets × 12 houses).
 const planetOverlayRole={
- 0:'varlığı ve yönü|presence and core drive',
- 1:'duygusal ritmi ve şefkati|emotional rhythm and care',
- 3:'sevgisi ve çekimi|affection and charm',
- 4:'tutkusu ve hareketi|passion and momentum',
- 6:'ciddiyeti ve sorumluluğu|steadiness and structure'
+ 0:'kişiliği, kararlılığı ve yaşam yönü|personality, confidence and life direction',
+ 1:'duygusal tepkileri, şefkati ve alışkanlıkları|emotional rhythm, care and daily habits',
+ 3:'sevgisi, beğenisi ve zarafeti|affection, taste and charm',
+ 4:'tutkusu, hızı ve cesareti|desire, pace and initiative',
+ 6:'ciddiyeti, sadakati ve sınır anlayışı|steadiness, loyalty and clear limits'
 };
 const houseOverlayImpact=[
- 'doğrudan kimliğini, özgüvenini ve dışarıya duruşunu canlandırır.|activates identity, confidence and outward presence directly.',
- 'maddi güven, huzur, öz değer ve birlikte konfor kurma alanını besler.|stirs financial footing, comfort, self-worth and tangible stability.',
- 'iletişim, sohbet, merak ve günlük hareket trafiğini canlandırır.|sparks lively banter, curiosity, learning and daily motion.',
- 'yuva, aile, duygusal kökler ve aynı çatı altında huzur isteğini uyandırır.|touches home, family roots and deep comfort under one roof.',
- 'aşk, flört, kahkaha, yaratıcılık ve romantik heyecanı ateşler.|lights up romance, playfulness, laughter and creative joy.',
- 'günlük düzen, çalışma ritmi ve birbirinin hayatını kolaylaştıran emeği öne çıkarır.|shapes daily habits, practical care and teamwork in everyday life.',
- 'evlilik, ciddi ortaklık ve birebir bağlılık eksenine doğrudan oturur.|focuses directly on the marriage and committed one-to-one partnership axis.',
- 'derin güven, manyetik tutku, mahremiyet ve ortak kaynakları harekete geçirir.|awakens deep intimacy, magnetism, trust and shared resources.',
- 'yolculuk, yeni ufuklar, öğrenme ve birlikte dünyayı keşfetme arzusunu büyütür.|expands travel, broader vision, learning and shared exploration.',
- 'kariyer, toplumsal itibar ve dışarıda birlikte görünür olma hedeflerini güçlendirir.|lifts career goals, public standing and visible joint milestones.',
- 'dostluk, ortak hayaller, ekipler ve geleceğe dönük idealleri besler.|energises friendship, shared dreams, social circles and future plans.',
- 'sezgi, mahrem duygular ve kelimesiz içsel yakınlık alanına dokunur.|reaches private intuition, quiet empathy and unspoken inner depth.'
+ 'doğrudan dış duruşunu, özgüvenini ve hayata başlangıç cesaretini hareketlendirir; yanında kendini daha görünür hissedersin.|stirs outward confidence, presence and fresh personal nerve directly; you feel more visible side by side.',
+ 'maddi güvence, ortak konfor ve değer görme hissini besler; birlikte somut birikim ve rahat bir yaşam kurma isteği artar.|strengthens financial grounding, comfort and self-worth; urges to build tangible security grow fast.',
+ 'günlük sohbeti, merakı ve kısa yolculuk trafiğini canlandırır; konuşarak çözüm bulmak aranızda çok doğal akar.|energises everyday talk, curiosity and short trips; sorting ideas through lively dialogue comes naturally.',
+ 'aynı çatı altında yuva kurma, aile sıcaklığı ve iç huzur ihtiyacını uyandırır; ev ortamı ilişkinin kalbine dönüşür.|awakens deep comfort, family warmth and urges to build a calm sanctuary under one roof.',
+ 'romantik flörtü, kahkahayı, oyun alanını ve yaratıcı kıvılcımı ateşler; yan yana kaldıkça neşeniz ve çekiminiz yükselir.|sparks lively romance, playfulness, laughter and creative chemistry whenever you spend time together.',
+ 'günlük işleri paylaşmayı, hayatı kolaylaştırmayı ve pratik emeği öne çıkarır; sevgi somut yardımlarla hissedilir.|focuses love on practical teamwork, clean daily rhythm and thoughtful everyday support.',
+ 'doğrudan ciddi eş seçimi, evlilik ve eşit ortaklık eksenine oturur; aranızdaki bağ geçici flört yerine kalıcı söz ister.|lands squarely on the marriage and equal partnership axis, nudging the bond towards lasting commitment.',
+ 'yoğun tensel çekimi, tam mahremiyeti ve ortak bütçe paylaşımını tetikler; yüzeysel kalmayan derin bir güven bağı doğar.|triggers intense magnetism, private intimacy and deep shared trust far beyond polite surface chat.',
+ 'birlikte seyahat etme, yeni şehirler görme ve ufkunu genişletme isteğini büyütür; birbirinize yeni bakış açıları kazandırırsınız.|expands travel, broader horizons and learning together, opening fresh perspectives for both sides.',
+ 'kariyer hedeflerini, toplumsal itibarı ve dışarıda güçlü bir çift duruşunu destekler; başarıyı omuz omuza büyütürsünüz.|lifts career milestones, public respect and a visible joint presence that backs each other’s ambitions.',
+ 'sarsılmaz dostluk, ortak arkadaş çevreleri ve geleceğe yönelik büyük hayalleri canlandırır; ekip ruhunuz çok güçlü akar.|fuels genuine friendship, shared social circles and forward-looking plans with effortless team spirit.',
+ 'kelimesiz sezgiyi, mahrem duyguları ve şefkatli anlayışı derinleştirir; açık konuştukça birbirinize gerçek sığınak olursunuz.|deepens quiet intuition, private empathy and gentle healing once feelings stay spoken cleanly.'
 ];
 
 export function bidirectionalOverlays(a,b,hasTimeA,hasTimeB,nameA,nameB,c){
@@ -295,15 +295,15 @@ export function bidirectionalOverlays(a,b,hasTimeA,hasTimeB,nameA,nameB,c){
   for(const it of items){
    if(seenH.has(it.h)&&picked.length>=2)continue;
    seenH.add(it.h);picked.push(it);
-   if(picked.length===3)break;
+   if(picked.length===4)break;
   }
   return picked.map(({p,h})=>({
    p,h,
    title:`${srcName} ${name[p]} → ${dstName} ${t(`${h}. evi`,`H${h}`)}`,
    sub:cap(areas[h-1],en),
    text:t(
-    `${srcName} kişisinin ${name[p]} yerleşimi (${say(planetOverlayRole[p],false)}), ${dstName} haritasında ${areas[h-1]} alanına düşerek ${say(houseOverlayImpact[h-1],false)}`,
-    `${srcName}’s ${name[p]} (${say(planetOverlayRole[p],true)}) lands in ${dstName}’s house of ${areas[h-1]} and ${say(houseOverlayImpact[h-1],true)}`
+    `${srcName} kişisinin ${say(planetOverlayRole[p],false)}, ${dstName} haritasının ${h}. evinde ${say(houseOverlayImpact[h-1],false)}`,
+    `${srcName}’s ${say(planetOverlayRole[p],true)} lands in ${dstName}’s house ${h} and ${say(houseOverlayImpact[h-1],true)}`
    )
   }));
  };
@@ -322,26 +322,37 @@ export const relTransitMeta={
  9:{tag:'Derin Dönüşüm|Deep Transformation',cls:'tr-plu'}
 };
 
+// Target-specific concrete focus added to general outer-planet transits so two hits by the same planet never read identically!
+const relTargetFocus={
+ 0:'Etki doğrudan çift olarak ortak hedeflerinize, dış dünyadaki görünürlüğünüze ve büyük kararlarınıza yansır.|This lands squarely on your shared direction, outer visibility and biggest joint decisions.',
+ 1:'Etki doğrudan ev içi duygusal iklime, şefkat dengesine ve aynı çatı altındaki huzurunuza dokunur.|This touches your domestic emotional mood, everyday comfort and peace under one roof directly.',
+ 3:'Etki romantik çekim, sevgi dili, ortak bütçe ve birbirine duyulan beğeni alanında kendini gösterir.|This plays out through romance, affection, shared spending and how warmly you appreciate one another.',
+ 4:'Etki tutku, fiziksel enerji, karar hızı ve tartışma biçiminizde belirgin bir hareketlilik yaratır.|This stirs desire, physical momentum, pace of action and how you handle heated moments.',
+ 16:'Etki doğrudan eş eksenine oturarak ilişkinin statüsünü, ortak yaşam kararlarını ve dış imajınızı öne çıkarır.|This hits the partnership axis directly, spotlighting relationship status and joint life steps.',
+ 19:'Etki evlilik sözü, uzun vadeli bağlılık şartları ve adil ortaklık dengesi üzerinde somut sonuç üretir.|This brings concrete developments around marriage vows, long-term fairness and lasting commitment.'
+};
+
+// 5. Relationship Transit Readings (5 outer planets × [soft (0/120), hard (90/180)] — 1 punchy core sentence paired with relTargetFocus).
 export const relTransitText={
  5:[
-  'Jüpiter geçişi ilişkinize bereket, neşe, ortak yolculuklar ve büyüyen bir güven getirir. Birlikte yeni bir eve geçmek, resmi adım atmak ya da büyük bir planı başlatmak için son derece verimli bir penceredir.|A Jupiter transit brings warmth, shared travel, optimism and expanding trust to your bond. This is a remarkably fertile window for taking a serious step, moving or launching a joint plan.',
-  'Jüpiter’in gerilimli açısı beklentileri ve harcamaları hızla yükseltir; küçük farklar abartılarak büyüyen sözlere dönüşür. Ölçüyü koruyup gerçekçi plan kurduğunuzda bu dönemin büyüme fırsatını kaçırmazsınız.|A stretching Jupiter angle inflates expectations and spending quickly, magnifying small mismatches. Keep promises realistic and budgets steady, and you capture real growth cleanly.'
+  'Jüpiter geçişi ilişkinize bereket, neşe, ortak yolculuklar ve büyüyen bir güven getirir.|A Jupiter transit brings warmth, shared travel, optimism and expanding trust to your bond.',
+  'Jüpiter’in gerilimli açısı beklentileri ve harcamaları hızla yükseltir; ölçüyü koruyup gerçekçi plan kurduğunuzda fırsat kaçmaz.|A stretching Jupiter angle inflates expectations and spending quickly; realistic plans capture real growth cleanly.'
  ],
  6:[
-  'Satürn’ün destekleyici geçişi ilişkiye kalıcı ciddiyet, sağlam güven ve uzun ömürlü bir düzen kazandırır. Verilen sözler somutlaşır; birlikte gelecek kurma kararları taş gibi oturur.|A steady Saturn transit anchors lasting seriousness, quiet trust and durable structure in your bond. Promises turn concrete as long-range shared plans lock firmly into place.',
-  'Satürn’ün sınayan açısı ilişkideki gerçek temeli, sadakati ve sorumluluk paylaşımını açıkça test eder. Zayıf noktaları ertelemeden dürüstçe onardığınızda bu dönem bağınızı yıllarca sarsılmaz kılar.|A testing Saturn angle examines real trust, fairness and shared responsibility plainly. Addressing weak spots directly instead of stalling leaves your bond far sturdier for years.'
+  'Satürn’ün destekleyici geçişi ilişkiye kalıcı ciddiyet, sağlam güven ve uzun ömürlü bir düzen kazandırır.|A steady Saturn transit anchors lasting seriousness, quiet trust and durable structure in your bond.',
+  'Satürn’ün sınayan açısı ilişkideki gerçek temeli ve sorumluluk paylaşımını test eder; eksikleri dürüstçe onardığınızda bağ çelikleşir.|A testing Saturn angle examines real trust and fairness plainly; fixing weak spots makes your bond sturdier.'
  ],
  7:[
-  'Uranüs’ün canlı geçişi ilişkinize taze heyecan, sürpriz gelişmeler ve eski rutini kıran özgür bir soluk getirir. Birlikte yenilikçi bir karar almak ya da yeni bir düzene geçmek aranızdaki kıvılcımı yükseltir.|A lively Uranus transit injects fresh excitement, welcome surprises and liberating air into tired routines. Embracing an inventive shared pivot lifts your spark immediately.',
-  'Uranüs’ün keskin geçişi sıkışmış kuralları ve eski alışkanlıkları ani bir sarsıntıyla masaya koyar. Birbirinizi kısıtlamak yerine yeni bir denge ve özgürlük alanı açtığınızda ilişki yenilenerek devam eder.|A sharp Uranus angle shakes up tight rules and stale habits abruptly. Opening fresh breathing room instead of clamping down lets your bond upgrade cleanly.'
+  'Uranüs’ün canlı geçişi ilişkinize taze heyecan, sürpriz gelişmeler ve eski rutini kıran özgür bir soluk getirir.|A lively Uranus transit injects fresh excitement, welcome surprises and liberating air into tired routines.',
+  'Uranüs’ün keskin geçişi sıkışmış kuralları ani bir sarsıntıyla masaya koyar; birbirinize yeni alan açtığınızda ilişki yenilenir.|A sharp Uranus angle shakes up tight rules abruptly; opening fresh breathing room lets your bond upgrade cleanly.'
  ],
  8:[
-  'Neptün’ün yumuşak geçişi ilişkinizde romantizmi, şefkati, empatiyi ve ortak hayal gücünü belirgin biçimde güçlendirir. Kalpten gelen incelik ve anlayış aranızdaki kırgınlıkları kolayca yumuşatır.|A flowing Neptune transit deepens romance, tenderness, empathy and shared imagination noticeably. Gentle understanding melts old edges and restores quiet closeness.',
-  'Neptün’ün sisli açısı belirsiz beklentiler, yanlış anlamalar ve hayal kırıklığı riski üretir. Varsayım yapmak yerine maddi, duygusal ve pratik her konuyu şeffaf konuştuğunuzda sis hızla dağılır.|A misty Neptune angle breeds mixed signals, wishful assumptions and avoidable confusion. Keeping emotional, practical and financial terms completely transparent clears the fog fast.'
+  'Neptün’ün yumuşak geçişi ilişkinizde romantizmi, şefkati, empatiyi ve ortak hayal gücünü belirgin biçimde güçlendirir.|A flowing Neptune transit deepens romance, tenderness, empathy and shared imagination noticeably.',
+  'Neptün’ün sisli açısı belirsiz beklentiler ve yanlış anlamalar üretir; maddi ve duygusal her konuyu şeffaf konuştuğunuzda sis dağılır.|A misty Neptune angle breeds mixed signals and assumptions; keeping practical and emotional terms transparent clears fog fast.'
  ],
  9:[
-  'Plüton’un destekleyici geçişi aranızdaki tutkuyu, sadakati ve birlikte küllerinden güçlenme iradesini zirveye taşır. Ortak bir hedef ya da derin bir karar ilişkinize kalıcı ağırlık kazandırır.|A potent Pluto transit raises passion, loyalty and shared resilience to a decisive peak. Committing to deep renewal gives your partnership lasting weight.',
-  'Plüton’un sert açısı bastırılmış meseleleri, kıskançlığı ve kontrol mücadelelerini kaçınılmaz biçimde yüzeye çıkarır. Güç yarışını bırakıp tam dürüstlükle yenilendiğinizde eski kabuk düşer ve çok daha sağlam bir bağ doğar.|A hard Pluto angle pulls buried resentments, jealousy and power contests straight to the surface. Dropping control games in favour of radical honesty sheds old shells and forges deeper strength.'
+  'Plüton’un destekleyici geçişi aranızdaki tutkuyu, sadakati ve birlikte güçlenme iradesini zirveye taşır.|A potent Pluto transit raises passion, loyalty and shared resilience to a decisive peak.',
+  'Plüton’un sert açısı bastırılmış meseleleri ve kontrol mücadelelerini yüzeye çıkarır; güç yarışını bırakıp tam dürüstlükle yenilendiğinizde bağ sağlamlaşır.|A hard Pluto angle pulls buried resentments and power contests up; choosing radical honesty forges deeper strength.'
  ]
 };
 
@@ -422,10 +433,12 @@ export function analyzeRelationshipTransits(rel,a,b,hasTimeA,hasTimeB,nameA,name
   const hard=h.ang===90||h.ang===180?1:0;
   const dual=byPlanet.get(h.p).size>=2;
   const meta=relTransitMeta[h.p]||{tag:'Canlı Tetik|Live Trigger',cls:'tr-live'};
-  const baseText=relTransitText[h.p]?say(relTransitText[h.p][hard],en):t(
-   `Gökyüzündeki ${name[h.p]} şu an ${targetLabel(h.who,h.k)} noktasına ${kinds[h.ang]} açısıyla değerek bu günlerde ilişkinizdeki duygu ve çekim akışını doğrudan hızlandırır.`,
-   `Transiting ${name[h.p]} currently forms a ${kinds[h.ang]} to ${targetLabel(h.who,h.k)}, stirring immediate momentum in feelings and attraction.`
-  );
+  const baseText=relTransitText[h.p]
+   ?say(relTransitText[h.p][hard],en)+' '+say(relTargetFocus[h.k]||relTargetFocus[0],en)
+   :t(
+    `Gökyüzündeki ${name[h.p]} şu an ${targetLabel(h.who,h.k)} noktasına ${kinds[h.ang]} açısıyla değerek bu günlerde ilişkinizdeki duygu ve çekim akışını doğrudan hızlandırır.`,
+    `Transiting ${name[h.p]} currently forms a ${kinds[h.ang]} to ${targetLabel(h.who,h.k)}, stirring immediate momentum in feelings and attraction.`
+   );
   live.push({
    ...h,dual,
    tag:dual?t('Çifte Eşzamanlı Etki','Dual Shared Trigger'):say(meta.tag,en),
@@ -474,15 +487,27 @@ export function analyzeRelationshipTransits(rel,a,b,hasTimeA,hasTimeB,nameA,name
     cls:commitKind==='jupiter'?'tr-good':commitKind==='saturn'?'tr-sat':meta.cls,
     title:`${t('Transit','Transiting')} ${name[p]} – ${targetLabel(who,k)}`,
     sub:`${kinds[ang]} · ${who==='comp'?t('Ortak Kompozit Harita','Shared Composite Chart'):t('Kişisel İlişki Noktası','Personal Relationship Point')}`,
-    text:commitKind?say(commitmentText[commitKind+'-'+k]||commitmentText[commitKind+'-3'],en):say(relTransitText[p][hard],en)
+    text:commitKind?say(commitmentText[commitKind+'-'+k]||commitmentText[commitKind+'-3'],en):say(relTransitText[p][hard],en)+' '+say(relTargetFocus[k]||relTargetFocus[0],en)
    };
    timeline.push(item);
    if(commitKind)commitPool.push(item);
   }
  }
- // Keep up to 10 highest-impact windows sorted chronologically, plus top 4 Commitment/Marriage windows!
- const picked=timeline.sort((u,v)=>v.pri-u.pri).slice(0,10).sort((u,v)=>u.t-v.t);
- const commitmentWindows=commitPool.sort((u,v)=>v.pri-u.pri).slice(0,4).sort((u,v)=>u.t-v.t);
+ // Pick top 4 Commitment/Marriage windows first (preferring distinct targets so copy never repeats!),
+ // then exclude those exact items AND already-shown live items from the general 24-month timeline so ZERO cards duplicate!
+ const commitSeen=new Set(),commitmentWindows=[];
+ for(const item of commitPool.sort((u,v)=>v.pri-u.pri)){
+  const tKey=`${item.commitKind}-${item.k}`;
+  if(commitSeen.has(tKey)&&commitmentWindows.length>=2)continue;
+  commitSeen.add(tKey);commitmentWindows.push(item);
+  if(commitmentWindows.length===4)break;
+ }
+ commitmentWindows.sort((u,v)=>u.t-v.t);
+ const shownCommit=new Set(commitmentWindows.map(x=>`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`));
+ const shownLive=new Set(live.map(x=>`${x.p}-${x.who}-${x.k}-${x.ang}`));
+ const picked=timeline
+  .filter(x=>!shownCommit.has(`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`)&&!(x.isNow&&shownLive.has(`${x.p}-${x.who}-${x.k}-${x.ang}`)))
+  .sort((u,v)=>v.pri-u.pri).slice(0,8).sort((u,v)=>u.t-v.t);
  return {live,timeline:picked,commitmentWindows};
 }
 
@@ -546,6 +571,7 @@ export function analyzeMeetingChart(meet,a,b,comp,hasTimeA,hasTimeB,nameA,nameB,
 }
 
 // Export every prose entry for automated evidence.test.js auditing!
+const joinBi=(a,b)=>`${a.split('|')[0]} ${b.split('|')[0]}|${a.split('|')[1]} ${b.split('|')[1]}`;
 export const allSynastryTransitTexts=()=>[
  ...Object.values(extraPairNotes).flatMap(([,g,h])=>h?[g,h]:[g]),
  ...compMoonSign,
@@ -553,7 +579,7 @@ export const allSynastryTransitTexts=()=>[
  ...compMarsSign,
  ...compAscSign,
  ...Object.values(compAspectText).flatMap(([,g,h])=>h?[g,h]:[g]),
- ...Object.values(relTransitText).flat(),
+ ...Object.values(relTransitText).flat().map((x,i)=>joinBi(x,Object.values(relTargetFocus)[i%6])),
  ...Object.values(meetPhaseText),
  ...Object.values(meetRetroText),
  ...Object.values(commitmentText)

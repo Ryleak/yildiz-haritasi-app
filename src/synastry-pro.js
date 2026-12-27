@@ -197,6 +197,132 @@ export const junoAspectText={
  ]
 };
 
+// Dedicated 12-sign Composite Juno couple readings (distinct from personal junoSignText — zero repetition!).
+export const compJunoSign=[
+ 'Evliliğinizin ve uzun vadeli sözünüzün yakıtı ortak cesaret, dürüstlük ve birbirinin özgürlüğünü boğmadan yan yana yürümektir. Rutine saplanmadan birlikte yeni hedefler açtığınızda bağlılığınız hep diri kalır.|Shared courage, candour and letting each other breathe keep your long-term vows alive. Launching fresh joint goals past dull routine keeps commitment vivid.',
+ 'Ortak bağlılığınız sakin bir yuva, maddi sağlamlık, güzel sofralar ve sözünün eri davranışlarla kökleşir. Hızlı krizlerden uzak, sabırlı bir düzen kurduğunuzda evliliğiniz yıllara karşı taş gibi durur.|Your commitment roots itself in calm home comfort, steady finances and dependable follow-through. Patient order free of needless drama makes your union rock-solid.',
+ 'Uzun ömürlü ortaklığınızı ayakta tutan ana köprü kesintisiz sohbet, ortak merak ve birlikte gülmektir. Sorunları içine atmak yerine masaya yatırıp konuşmak evliliğinizi her yıl tazeler.|Continuous dialogue, curiosity and shared humour keep your marriage fresh across the years. Talking problems out calmly instead of bottling them restores balance fast.',
+ 'Evliliğinizin kalbinde şefkatli bir aile yuvası, koruyucu sadakat ve dış dünyadan arınmış güvenli bir sığınak durur. Birbirinizin duygusal kırılganlığına özen gösterdiğinizde kopmaz bir bağ kurarsınız.|A warm home sanctuary, protective devotion and real emotional shelter sit at the centre of your union. Tending each other’s feelings builds an unbreakable bond.',
+ 'Ortak sözünüzü parlatan şey karşılıklı gurur, cömert romantizm ve birbirini açıkça takdir etmektir. Özel günleri kutlamayı ve sevginizi görünür kılmayı sürdürdüğünüzde bağlılığınız ışıldar.|Mutual pride, generous romance and open appreciation keep your long-term bond radiant. Celebrating milestones and showing fondness proudly sustains lasting warmth.',
+ 'Evliliğiniz süslü vaatlerden çok günlük hayatı paylaşan ince özen, net iş bölümü ve somut destekle büyür. Küçük emekleri fark edip teşekkür etmek aranızdaki güveni hızla derinleştirir.|Everyday care, fair teamwork and tangible support grow your partnership far more than grand speeches. Noticing and thanking small efforts deepens trust rapidly.',
+ 'Ortak bağlılığınızın omurgası nezaket, adil söz hakkı, ortak estetik ve kavgasız diplomasi kurmaktır. Tek taraflı inat yerine ikinizin de içine sinen ortak kararlar evliliğinize zarafet katar.|Courtesy, equal voice, refined taste and calm compromise anchor your marriage. Choosing shared fairness over solo stubbornness keeps the union graceful.',
+ 'Evliliğiniz yüzeysel nezaketle yetinmez; tam şeffaflık, derin mahremiyet ve krizlerde omuz omuza duran çelik bir sadakat ister. Güven tam kurulduğunda bu bağ dış rüzgârlara karşı sarsılmaz olur.|Your marriage demands total candour, deep intimacy and steel loyalty during hard seasons. Once complete trust locks in, outside storms cannot shake your bond.',
+ 'Uzun vadeli ortaklığınız birlikte seyahat etmek, yeni fikirler keşfetmek ve birbirinin ufkunu büyütmekle beslenir. Aşırı kıskançlık yerine güvene dayalı özgürlük verdiğinizde evliliğiniz neşeyle akar.|Shared travel, open horizons and trusting each other’s freedom nourish your lasting vows. Choosing generous optimism over tight control keeps marriage joyful.',
+ 'Evliliğiniz ciddi bir gelecek planı, karşılıklı saygı ve yıllar içinde büyüyen toplumsal sağlamlık üzerine kurulur. Görevlerin yanına sıcak molalar eklediğinizde zamana en dayanıklı ortaklıklardan biri doğar.|Long-range vision, mutual respect and durable standing anchor your marriage solidly. Pairing steady ambition with warm downtime builds an alliance that endures decades.',
+ 'Ortak sözünüz önce sarsılmaz bir dostluk, sonra baskısız özgürlük ve kendi kurallarınızı koyan özgün bir yaşam tarzıdır. Toplumsal kalıplara sıkışmadan birbirini seçmek bağınızı daima taze tutar.|True best-friendship, open air and living on your own original terms define your commitment. Choosing each other freely outside rigid moulds keeps love vibrant.',
+ 'Evliliğiniz ince bir empati, affedicilik, yaratıcı ilham ve birbirinin kalbini yumuşatan derin bir şefkatle yürür. Sınırları net tutup kalbi açık bıraktığınızda birbirinize eşsiz bir huzur verirsiniz.|Quiet empathy, kindness, creative dreams and gentle understanding guide your long-term vows. Pairing clear practical limits with an open heart creates rare serenity.'
+];
+
+// Asymmetric planet-role descriptions so Cross-Aspects clearly say WHO brings WHAT!
+const planetRoleInBond={
+ 0:'iradesi, özgüveni ve yaşam yönü|willpower, confidence and core direction',
+ 1:'duygusal ritmi ve şefkat ihtiyacı|emotional rhythm and need for shelter',
+ 2:'düşünme hızı ve konuşma dili|mind, phrasing and dialogue style',
+ 3:'sevgisi, beğenisi ve estetik zevki|affection, charm and love language',
+ 4:'tutkusu, hızı ve aksiyon cesareti|passion, drive and bold initiative',
+ 5:'iyimserliği, cömertliği ve büyüten desteği|optimism, generosity and uplifting faith',
+ 6:'ciddiyeti, sınırları ve uzun vadeli güven çıpası|steadiness, boundaries and long-term anchor',
+ 7:'özgürlük isteği ve sürprizli elektriği|independence and electric originality',
+ 8:'romantizmi, sezgisi ve hayal gücü|romance, intuition and tender empathy',
+ 9:'derin tutkusu ve dönüştürücü iradesi|deep intensity and transformative pull',
+ 10:'gelecek yönü ve büyüme hedefi|future growth direction',
+ 11:'tanıdık alışkanlıkları ve geçmiş konforu|familiar instincts and old comfort',
+ 12:'hassas yarası ve şifa noktası|tender spot and healing mirror',
+ 13:'filtresiz cazibesi ve ham çekimi|raw allure and unfiltered magnetism',
+ 15:'kadersel dönüm ekseni|turning-point meeting axis',
+ 16:'dış duruşu ve ilk izlenimi|outward presence and first impression',
+ 17:'kariyer hedefleri ve toplumsal duruşu|career standing and public ambitions'
+};
+
+export function aspectRoleLine(pA,pB,nameA,nameB,c){
+ const {t,en}=c;
+ const rA=say(planetRoleInBond[pA]||'etkisi|influence',en);
+ const rB=say(planetRoleInBond[pB]||'alanı|side',en);
+ return t(
+  `Rol dağılımı: ${nameA} bu bağa ${rA} taşırken, ${nameB} cephesinde ${rB} doğrudan uyanır.`,
+  `Who brings what: ${nameA} brings ${rA}, directly awakening ${nameB}’s ${rB}.`
+ );
+}
+
+// Concrete "Bu İlişkide Gerçekte Neler Yaşarsınız?" diagnostic for Overview (Strengths · Friction & Fix · Home/Marriage Reality).
+export function analyzeCoupleDynamics(a,b,cross,seventhAndReceptions,juno,elements,hasTimeA,hasTimeB,nameA,nameB,c){
+ const {t,en,name,kinds}=c;
+ const isSoft=([p,q,ang])=>{
+  const hi=Math.max(p,q);
+  return ang===60||ang===120||hi===10||(ang===0&&![4,6,7,8,9,12,13].includes(hi))||(ang===0&&hi===5);
+ };
+ const isHard=([p,q,ang])=>ang===90||ang===180||(ang===0&&[6,7,8,9,12,13].includes(Math.max(p,q)));
+
+ // 1. Top 3 concrete strengths pulled from real soft cross-aspects, mutual receptions & Juno!
+ const strengths=[];
+ const softList=cross.filter(isSoft);
+ const seenS=new Set();
+ for(const [pA,pB,ang] of softList){
+  const k=keyOf(pA,pB);
+  if(seenS.has(k)||Math.max(pA,pB)>16)continue;
+  seenS.add(k);
+  const what=k==='3-4'?t('yüksek fiziksel kimya ve canlı flört','vivid physical chemistry and lively romance')
+   :k==='0-1'||k==='1-1'||k==='1-3'?t('doğal ev içi huzur ve kelimesiz duygusal anlaşma','effortless domestic peace and emotional comfort')
+   :k==='0-6'||k==='1-6'||k==='3-6'?t('sözünün arkasında duran uzun vadeli sadakat','dependable long-term loyalty and staying power')
+   :k==='2-2'||k==='0-2'||k==='1-2'||k==='2-3'?t('tıkanmayan sohbet ve konuşarak kolay uzlaşma','fluid conversation and easy problem-solving')
+   :k==='3-5'||k==='0-5'||k==='1-5'?t('birbirinin ufkunu açan neşe ve bereket','uplifting warmth, travel and shared optimism')
+   :t('birbirini yormadan destekleyen doğal uyum','smooth, reinforcing everyday harmony');
+  strengths.push(t(
+   `${nameA} ${name[pA]} – ${nameB} ${name[pB]} (${kinds[ang]}): ${what}.`,
+   `${nameA}’s ${name[pA]} – ${nameB}’s ${name[pB]} (${kinds[ang]}): ${what}.`
+  ));
+  if(strengths.length===2)break;
+ }
+ if(seventhAndReceptions?.receptions?.length){
+  strengths.push(t('İki harita arasında Karşılıklı Ağırlama var; zor anlarda bile birbirinizin niyetini hızla anlayıp destek olursunuz.','Mutual Reception connects your charts, helping you read each other’s intent and back one another naturally.'));
+ }else if(juno?.hits?.some(h=>h.soft)){
+  const jh=juno.hits.find(h=>h.soft);
+  strengths.push(t(`${jh.cap}: evlilik ve uzun vadeli eş beklentiniz birbirini doğrudan besler.`,`${jh.cap}: your long-term marriage expectations reinforce each other cleanly.`));
+ }else{
+  strengths.push(t(`Baskın ${elements.dominantLabel} elementi ilişkinize belirgin bir ortak tempo ve canlılık kazandırır.`,`Dominant ${elements.dominantLabel} energy across both charts anchors a natural shared rhythm.`));
+ }
+
+ // 2. Top 2 concrete friction patterns + practical fix pulled from real hard cross-aspects & missing element!
+ const frictions=[];
+ const hardList=cross.filter(isHard);
+ const seenH=new Set();
+ for(const [pA,pB,ang] of hardList){
+  const k=keyOf(pA,pB);
+  if(seenH.has(k)||Math.max(pA,pB)>16)continue;
+  seenH.add(k);
+  const fix=k==='4-6'?t('biri gaza basarken diğeri frene basar; büyük kararları küçük deneme adımlarına bölün.','one hits the gas while the other taps the brake; split big moves into small test steps.')
+   :k==='3-9'||k==='1-9'||k==='4-9'||k==='0-9'?t('kıskançlık ve kontrol dürtüsü yükselir; susup sınamak yerine tam açıklık seçin.','jealousy and control tests flare fast; choose total candour over silent testing.')
+   :k==='0-4'||k==='4-4'||k==='1-4'||k==='2-4'?t('tartışmalarda ses ve tempo hızla yükselir; kızgınken 20 dakika mola verip sonra konuşun.','voices and pace spike fast in arguments; take a brief timeout before answering.')
+   :k==='0-6'||k==='1-6'||k==='3-6'?t('eleştiri ve mesafe sıcaklığı azaltır; görev listesinin yanına açık takdir ve şefkat ekleyin.','critique and distance cool warmth quickly; pair duties with open appreciation.')
+   :k==='3-7'||k==='1-7'||k==='0-7'?t('yakınlık ile özgürlük alanı sık sık çatışır; alan istemenin kopuş olmadığını baştan konuşun.','closeness collides with sudden urges for space; agree plainly that breathing room is not distance.')
+   :k==='0-8'||k==='1-8'||k==='3-8'||k==='4-8'?t('belirsiz beklentiler hayal kırıklığı üretir; para ve planları varsayıma bırakmadan netleştirin.','vague hopes breed letdowns; state practical and financial terms plainly.')
+   :t('tempo ve beklenti farkı sürtüşme çıkarır; ima yerine kısa ve net cümleler kullanın.','contrasting tempos stir friction; trade hints for brief, direct words.');
+  frictions.push(t(
+   `${nameA} ${name[pA]} – ${nameB} ${name[pB]} (${kinds[ang]}): ${fix}`,
+   `${nameA}’s ${name[pA]} – ${nameB}’s ${name[pB]} (${kinds[ang]}): ${fix}`
+  ));
+  if(frictions.length===2)break;
+ }
+ if(frictions.length<2){
+  frictions.push(t(
+   `İki haritada en düşük element ${elements.missingLabel}; bu alandaki eksiği bilinçli alışkanlıklarla dengelemek ilişkinizi çok rahatlatır.`,
+   `${elements.missingLabel} sits lowest across both charts; tending that side consciously keeps balance effortless.`
+  ));
+ }
+
+ // 3. Concrete Marriage & Living-Together Reality
+ const hasSatSoft=cross.some(([p,q,ang])=>((p===6&&[0,1,3].includes(q))||(q===6&&[0,1,3].includes(p)))&&(ang===0||ang===60||ang===120));
+ const hasMoonFlow=sign(a.x[1])%4===sign(b.x[1])%4||cross.some(([p,q,ang])=>p===1&&q===1&&(ang===0||ang===60||ang===120));
+ const homeMarriage=hasSatSoft&&hasMoonFlow
+  ?t('Aynı evin içinde huzur kurmak ve verilen sözü yıllarca taşımak bu ikili için son derece doğal akar; uzun ömürlü evlilik temeli çok sağlamdır.','Building a calm home and keeping vows across decades flows naturally here; long-term marriage footing is remarkably strong.')
+  :hasSatSoft
+  ?t('Bağlılık ve sadakat omurganız güçlüdür; günlük ev alışkanlıklarındaki ritim farkını baştan adil paylaşımla çözdüğünüzde çok dayanıklı bir yuva kurarsınız.','Your loyalty spine is strong; sorting everyday household routines fairly early on creates a very durable home.')
+  :hasMoonFlow
+  ?t('Aynı çatı altında yaşamak ve birbirinin hâlinden anlamak çok rahat akar; ortak gelecek planlarını net takvime bağladığınızda uzun vadeli güven taş gibi oturur.','Living under one roof feels naturally soothing; backing warm daily comfort with concrete long-term plans secures lasting stability.')
+  :t('İlişkinizde çekim ve heyecan kolay doğar; aynı evde uzun ömürlü huzur için kişisel dinlenme alanlarınızı, ortak bütçeyi ve sorumluluk paylaşımını baştan açıkça belirlemek büyük fark yaratır.','Attraction sparks easily here; agreeing clearly on personal space, shared budgets and household duties turns excitement into lasting peace.');
+
+ return {strengths,frictions,homeMarriage};
+}
 // Analyze real Swiss Ephemeris Juno in both charts, Composite Juno, and tight Juno synastry contacts!
 export function analyzeJuno(a,b,comp,hasTimeA,hasTimeB,nameA,nameB,c){
  if(!a?.juno||!b?.juno)return null;
@@ -251,7 +377,7 @@ export function analyzeJuno(a,b,comp,hasTimeA,hasTimeB,nameA,nameB,c){
   bSign:zodiac[bSign],bHouse:hasTimeB?b.juno.h:null,bText:say(junoSignText[bSign],en),
   compSign:compSign!=null?zodiac[compSign]:'',
   compHouse:comp?.hasAsc&&comp?.juno?.h?comp.juno.h:null,
-  compText:compSign!=null?say(junoSignText[compSign],en):'',
+  compText:compSign!=null?say(compJunoSign[compSign],en):'',
   hits:uniq
  };
 }
@@ -554,5 +680,6 @@ export const allSynastryProTexts=()=>[
  ...elemMissingText,
  ...Object.values(eclipseText),
  ...junoSignText,
+ ...compJunoSign,
  ...Object.values(junoAspectText).flatMap(([,g,h])=>h?[g,h]:[g])
 ];

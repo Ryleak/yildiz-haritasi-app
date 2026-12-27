@@ -3,6 +3,8 @@
 // Transit × Progress × Life Cycle synthesis engine. Turkish|English.
 import {owner,sign} from './evidence.js';
 import {wrap} from './engine.js';
+import {houseConcrete} from './year-events-concrete.js';
+import {month} from './periods.js';
 
 const say=(v,e)=>v.split('|')[+e];
 const diff=(a,b)=>wrap(a-b+180)-180;
@@ -363,50 +365,51 @@ export function buildProgMoonReading(p,c){
 }
 
 // Dynamic Transit × Progress × Life Cycle × Solar Return synthesis for a single year.
-// Every sentence weaves year-specific Solar Return, Progress, Life Cycle and Transit variables together (zero cross-year repetition).
+// Speaks in concrete real-life events (promotion, relocation, marriage, contracts, finances) rather than abstract house lists!
 export function buildYearSynthesis(b,ch,sr,fresh,breaks,c,ownPeriods=[]){
  const {t,en,areas,name,zodiac,kinds}=c;
  const p=ch.prog;
- const risingArea=areas[sr.ascNatalHouse-1];
- const sunArea=areas[sr.sunHouse-1];
- const moonArea=areas[sr.moonHouse-1];
+ const hc=h=>say(houseConcrete[h-1],en);
+ const riseTopic=hc(sr.ascNatalHouse);
+ const sunTopic=hc(sr.sunHouse);
+ const moonTopic=hc(sr.moonHouse);
  const lordName=name[sr.lord];
- const lordArea=areas[sr.lordHouse-1];
+ const lordTopic=hc(sr.lordHouse);
+ const toIso=jd=>new Date((jd-2440587.5)*864e5).toISOString().slice(0,10);
+ const hotEcl=(ch.eclipses||[]).find(e=>e.hit)||(ch.eclipses||[])[0];
  const parts=[];
 
- // Sentence 1: Solar Return stage anchored to this exact age (Rising natal house + SR Sun & Moon houses)
+ // Sentence 1: Concrete headline of what actually dominates this birthday year!
  if(sr.sunHouse===sr.ascNatalHouse){
   parts.push(t(
-   `${ch.age} yaşında Güneş dönüşünde ${zodiac[sr.ascSign]} yükselir; doğum haritanın ${hOrd(sr.ascNatalHouse,false)} evi ile Güneş aynı konuda birleşir (${sunArea}).`,
-   `At age ${ch.age}, ${zodiac[sr.ascSign]} rises on your Solar Return and locks both your natal ${hOrd(sr.ascNatalHouse,true)} house and Sun onto ${sunArea}.`
+   `${ch.age} yaşında (${ch.year}) yılın ana gündemi tek eksende toplanır: ${riseTopic}.`,
+   `At age ${ch.age} (${ch.year}), the year concentrates squarely on one arena: ${riseTopic}.`
   ));
  }else{
   parts.push(t(
-   `${ch.age} yaşında Güneş dönüşünde ${zodiac[sr.ascSign]} yükselir; doğum haritanın ${hOrd(sr.ascNatalHouse,false)} evi (${risingArea}) sahneye çıkar.`,
-   `At age ${ch.age}, ${zodiac[sr.ascSign]} rises on your Solar Return and brings your natal ${hOrd(sr.ascNatalHouse,true)} house (${risingArea}) to the front.`
-  ));
-  parts.push(t(
-   `${ch.year} takviminde Güneş ${hOrd(sr.sunHouse,false)} evde (${sunArea}), Ay ${hOrd(sr.moonHouse,false)} evde (${moonArea}), yıl lordu ${lordName} ise ${hOrd(sr.lordHouse,false)} evde (${lordArea}) çalışır.`,
-   `Across ${ch.year}, the Sun works in the ${hOrd(sr.sunHouse,true)} house (${sunArea}), the Moon in the ${hOrd(sr.moonHouse,true)} house (${moonArea}) and year ruler ${lordName} in the ${hOrd(sr.lordHouse,true)} house (${lordArea}).`
+   `${ch.age} yaşında (${ch.year}) hayatında iki somut başlık öne çıkar: ${riseTopic} ile ${sunTopic}.`,
+   `At age ${ch.age} (${ch.year}), two concrete storylines lead your calendar: ${riseTopic} alongside ${sunTopic}.`
   ));
  }
 
- // Sentence 2: Secondary Progress + 29.5-year life cycle linked to this exact Solar Return
+ // Sentence 2: Year Lord + Solar Return Moon concrete focus + direct Eclipse month if present
+ if(hotEcl){
+  const eclM=month(toIso(hotEcl.t),en),eclKind=hotEcl.kind==='solar'?t('Güneş Tutulması','Solar Eclipse'):t('Ay Tutulması','Lunar Eclipse');
+  parts.push(t(
+   `Yılın yöneticisi ${lordName} odağı ${lordTopic} alanına taşırken, ${eclM} ayındaki ${eclKind} doğrudan ${hc(hotEcl.house)} konusunda somut karar tetikler.`,
+   `Year ruler ${lordName} channels results into ${lordTopic}, while the ${eclM} ${eclKind} triggers concrete decisions around ${hc(hotEcl.house)}.`
+  ));
+ }else{
+  parts.push(t(
+   `Yılın yöneticisi ${lordName} somut sonucu ${lordTopic} tarafında toplar; duygusal önceliğin ise ${moonTopic} etrafında şekillenir.`,
+   `Year ruler ${lordName} gathers tangible results in ${lordTopic}, while emotional priority centres on ${moonTopic}.`
+  ));
+ }
+
+ // Sentence 3: Secondary Progress + Life Cycle + Exact Transit/Lunation trigger with month!
  if(p){
   const phName=say(progPhaseMeta[p.phase].name,en).split(' · ')[0];
-  const pmArea=areas[p.moonHouse-1];
-  const aligned=p.moonHouse===sr.ascNatalHouse||p.moonHouse===sr.sunHouse||p.moonHouse===sr.moonHouse;
-  parts.push(aligned
-   ?t(
-    `${ch.year} boyunca ilerletilmiş haritanda ${phName} sürer; ${zodiac[p.moonSign]} Progress Ay’ın (${hOrd(p.moonHouse,false)} ev) Güneş dönüşüyle aynı konuyu işaretler.`,
-    `Through ${ch.year}, your progressed ${phName} pairs a ${zodiac[p.moonSign]} Progressed Moon (${hOrd(p.moonHouse,true)} house) with the exact same Solar Return theme.`
-   )
-   :t(
-    `${ch.year} yılında ilerletilmiş ${phName} sürerken ${zodiac[p.moonSign]} Progress Ay’ın ${hOrd(p.moonHouse,false)} evini (${pmArea}) içeriden besler.`,
-    `Through ${ch.year}, your progressed ${phName} works alongside a ${zodiac[p.moonSign]} Progressed Moon stirring your ${hOrd(p.moonHouse,true)} house (${pmArea}) from within.`
-   ));
-
-  // Sentence 3: Exact Progressed Lunation × Transit convergence (highest priority) OR Transit × Progress × Life Cycle
+  const pmTopic=hc(p.moonHouse);
   const lead=fresh[0];
   const growing=p.phase<4;
   if(p.lunation){
@@ -415,41 +418,40 @@ export function buildYearSynthesis(b,ch,sr,fresh,breaks,c,ownPeriods=[]){
    const hitTag=conc[0]?transitTag(conc[0],c):lead?transitTag(lead,c):'';
    parts.push(hitTag
     ?t(
-     `${ch.year} içinde ${hOrd(lun.house,false)} evinde (${areas[lun.house-1]}) doğan ${lName}, gökyüzündeki ${hitTag} transitiyle birleşerek bu yılı kritik bir dönüm eşiğine taşır.`,
-     `Your ${ch.year} ${lName} in the ${hOrd(lun.house,true)} house (${areas[lun.house-1]}) converges with transiting ${hitTag}, turning this year into a decisive pivot.`
+     `İçeride ${lName} (${hc(lun.house)}) ile dışarıdaki ${hitTag} geçişi ${ch.year} yılında çakışarak kalıcı bir dönüm noktası yaratır.`,
+     `Your ${ch.year} ${lName} (${hc(lun.house)}) converges with transiting ${hitTag}, marking a lasting turning point.`
     )
     :t(
-     `${ch.year} içinde ${hOrd(lun.house,false)} evinde (${areas[lun.house-1]}) doğan ${lName}, uzun vadeli yaşam döngünde belirgin bir perde değiştirir.`,
-     `Your ${ch.year} ${lName} in the ${hOrd(lun.house,true)} house (${areas[lun.house-1]}) opens a distinct new act in your long-term cycle.`
+     `İlerletilmiş haritanda ${ch.year} içinde doğan ${lName}, ${hc(lun.house)} alanında uzun yıllar sürecek yeni bir sayfa açar.`,
+     `Your ${ch.year} ${lName} opens a multi-year chapter around ${hc(lun.house)}.`
     ));
   }else if(breaks.length){
    const bTitle=breaks[0].title;
    parts.push(growing
     ?t(
-     `${bTitle} kırılması ${ch.age} yaşında yaşam döngünün kurulum evresine düştüğü için dış baskıyı kalıcı yapıya çevirirsin.`,
-     `At age ${ch.age}, the ${bTitle} turning point lands in your building cycle and turns outer pressure into durable structure.`
+     `${bTitle} kırılması ${ch.age} yaşında kurulum evresine (${phName}) denk geldiği için bu baskı yeni ve kalıcı bir düzen doğurur.`,
+     `At age ${ch.age}, the ${bTitle} turning point lands inside your building cycle (${phName}), turning pressure into lasting structure.`
     )
     :t(
-     `${bTitle} kırılması ${ch.age} yaşında olgunluk ve ayıklama evresine düştüğü için eski yükleri bırakıp net sonuç alırsın.`,
-     `At age ${ch.age}, the ${bTitle} turning point hits your harvest and clearing cycle, delivering crisp results as old weight drops.`
+     `${bTitle} kırılması ${ch.age} yaşında hasat ve ayıklama evresine (${phName}) denk geldiği için yoran yükler biter, net sonuç gelir.`,
+     `At age ${ch.age}, the ${bTitle} turning point hits your clearing cycle (${phName}), dropping stale weight for clear outcomes.`
     ));
   }else if(lead){
-   const tPlanet=name[lead.p],tPoint=name[lead.k],tKind=kinds[lead.ang];
+   const tPlanet=name[lead.p],tPoint=name[lead.k],tKind=kinds[lead.ang],whenM=month(lead.dates[0],en);
    const hard=lead.ang===90||lead.ang===180;
    parts.push(hard
     ?t(
-     `${ch.year} gökyüzündeki ${tPlanet} – ${tPoint} (${tKind}) geçişi, Progress’teki ${pmArea} odağını sınayarak seni net karara iter.`,
-     `The ${ch.year} ${tPlanet}–${tPoint} (${tKind}) transit tests your progressed focus on ${pmArea}, pushing a clear choice.`
+     `${whenM} dönemindeki ${tPlanet} – ${tPoint} (${tKind}) geçişi, içerideki ${pmTopic} arayışını sınayarak seni net hamleye iter.`,
+     `The ${whenM} ${tPlanet}–${tPoint} (${tKind}) transit tests your inner pull towards ${pmTopic}, pushing decisive action.`
     )
     :t(
-     `${ch.year} gökyüzündeki ${tPlanet} – ${tPoint} (${tKind}) geçişi, Progress’teki ${pmArea} yönelimini destekleyerek adımlarını hızlandırır.`,
-     `The ${ch.year} ${tPlanet}–${tPoint} (${tKind}) transit backs your progressed pull towards ${pmArea}, speeding up real results.`
+     `${whenM} dönemindeki ${tPlanet} – ${tPoint} (${tKind}) geçişi, içerideki ${pmTopic} hedefini destekleyerek kapıları hızla açar.`,
+     `The ${whenM} ${tPlanet}–${tPoint} (${tKind}) transit backs your inner focus on ${pmTopic}, accelerating real results.`
     ));
-  }else if(p.hit){
-   const [hp,hk,hang]=p.hit;
+  }else{
    parts.push(t(
-    `${ch.year} yılında büyük dış geçişler sakinleşirken Progress ${name[hp]}, doğum haritandaki ${name[hk]} noktasına (${kinds[hang]}) dokunarak içsel dönüşüm başlatır.`,
-    `With outer transits quieter in ${ch.year}, Progressed ${name[hp]} meets natal ${name[hk]} (${kinds[hang]}) to spark an inner shift.`
+    `Dışarıdan sert bir gezegen baskısı olmadığı için ${ch.year} boyunca ${phName} ve ${pmTopic} odağını kendi hızınla somutlaştırırsın.`,
+    `With outer transits calmer across ${ch.year}, you shape your ${phName} and ${pmTopic} goals steadily on your own terms.`
    ));
   }
 

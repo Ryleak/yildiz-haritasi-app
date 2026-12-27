@@ -10,8 +10,8 @@ import {
  compAscSign,compAspectText,compMarsSign,compMoonSign,compVenusSign,extraPairNotes
 } from './synastry-transits.js';
 import {
- analyzeCoreAxes,analyzeDualProgress,analyzeEclipses,analyzeElements,analyzeJuno,
- analyzeSeventhAndReceptions,biWheelSvg,compNodeSign,compSunHouse,deepPointNotes,techTableHtml
+ analyzeCoreAxes,analyzeCoupleDynamics,analyzeDualProgress,analyzeEclipses,analyzeElements,analyzeJuno,
+ analyzeSeventhAndReceptions,aspectRoleLine,biWheelSvg,compNodeSign,compSunHouse,deepPointNotes,techTableHtml
 } from './synastry-pro.js';
 
 const say=(v,en)=>v.split('|')[+en];
@@ -347,6 +347,7 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
    outer:hi>=5&&hi<=15&&hi!==6,
    title:say(head,en),
    cap:`${nameA} ${name[a]} – ${nameB} ${name[b]} · ${kinds[ang]}`,
+   role:aspectRoleLine(a,b,nameA,nameB,c),
    text:say(soft?good:hard||good,en)
   });
   if(highlights.length>=9)break;
@@ -402,6 +403,7 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
  const seventhAndReceptions=analyzeSeventhAndReceptions(birthA,birthB,hasTimeA,hasTimeB,nameA,nameB,c);
  const juno=analyzeJuno(birthA,birthB,comp,hasTimeA,hasTimeB,nameA,nameB,c);
  const elements=analyzeElements(birthA,birthB,c);
+ const dynamics=analyzeCoupleDynamics(birthA,birthB,cross,seventhAndReceptions,juno,elements,hasTimeA,hasTimeB,nameA,nameB,c);
  const dualProgress=analyzeDualProgress(opts.rel?.progA,opts.rel?.progB,hasTimeA,hasTimeB,nameA,nameB,c);
  const eclipses=analyzeEclipses(opts.rel?.eclipses,nameA,nameB,c);
  const biWheel=biWheelSvg(birthA,birthB,cross,hasTimeA,hasTimeB,nameA,nameB,c);
@@ -442,6 +444,7 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
   sharedText,
   composite,
   coreAxes,
+  dynamics,
   seventhAndReceptions,
   juno,
   elements,

@@ -676,7 +676,30 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 .natalSigText{margin:0!important;font-size:.9rem;line-height:1.58;color:var(--ink)}
 .yrEclipseBox{margin:16px 0 8px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--rose) 44%,var(--paper));border:1px solid color-mix(in srgb,var(--red) 24%,var(--line))}
 .yrEclipseBox .syncSubHead{margin-top:0}
+.yrDomainGrid{list-style:none;padding:0;margin:14px 0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.yrDomainCard{background:var(--wash);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:grid;gap:7px;align-content:start}
+.yrDomainTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.yrDomainTop strong{font-size:.88rem;color:var(--ink)}
+.yrDomainTxt{font-size:.84rem;line-height:1.52;color:var(--muted)}
+.yrCalBox{margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.yrCalBox .syncSubHead{margin-top:0}
+.yrCalList{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.yrCalList li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:8px 10px;border-radius:10px;background:var(--wash);font-size:.85rem;line-height:1.45}
+.yrCalList li.isHot{background:color-mix(in srgb,var(--rose) 48%,var(--paper));border:1px solid color-mix(in srgb,var(--red) 24%,var(--line))}
+.yrCalList b{color:var(--ink);font-weight:660;white-space:nowrap}
+.yrCalList span:last-child{color:var(--muted);flex:1 1 220px}
+.coupleDynGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.coupleDynCard{border-radius:14px;padding:15px 17px;border:1px solid var(--line);background:var(--wash)}
+.coupleDynCard.isGood{background:color-mix(in srgb,#2f7d4d 7%,var(--paper));border-color:color-mix(in srgb,#2f7d4d 26%,var(--line))}
+.coupleDynCard.isWarn{background:color-mix(in srgb,var(--rose) 46%,var(--paper));border-color:color-mix(in srgb,var(--red) 24%,var(--line))}
+.coupleDynCard h4{margin:0 0 8px;font-size:.93rem;color:var(--ink)}
+.coupleDynCard ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.86rem;line-height:1.5;color:var(--ink)}
+.coupleHomeCard{padding:14px 16px;border-radius:14px;background:var(--wash);border:1px solid var(--line);margin-bottom:14px}
+.coupleHomeCard h4{margin:0 0 6px;font-size:.94rem}
+.coupleHomeCard p{margin:0;font-size:.89rem;line-height:1.58}
+.syncRoleLine{margin:4px 0 6px!important;padding:7px 10px;border-radius:9px;background:var(--paper);border-left:3px solid var(--red);font-size:.84rem!important;line-height:1.48!important;color:var(--ink)!important}
 @media(max-width:780px){
+ .yrDomainGrid,.coupleDynGrid{grid-template-columns:1fr}
  .modernForm{padding:18px 16px}
  .formRow2,.formRowDate,.rectRangeGrid{grid-template-columns:1fr}
  .rangeArrow{display:none}
