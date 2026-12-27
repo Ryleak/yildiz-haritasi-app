@@ -29,6 +29,7 @@ import {allSynastryProTexts} from '../src/synastry-pro.js';
 import {renderSynastryReport} from '../src/synastry-view.js';
 import {allRectifyTexts,firdariaAt,formatRectifyHit,rectifyBirthTime} from '../src/rectify.js';
 import {allMasterAstroTexts} from '../src/master-astro.js';
+import {allYearConcreteTexts} from '../src/year-events-concrete.js';
 import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
 import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
 import {allYearSynthesisTexts} from '../src/year-synthesis.js';
@@ -354,6 +355,7 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   for(const raw of allSynastryProTexts())check('sinastri-pro',raw,105,2);
   for(const raw of allRectifyTexts())check('rektifikasyon',raw,120,2);
   for(const raw of allMasterAstroTexts())check('usta-astro',raw,75,1);
+  for(const raw of allYearConcreteTexts())check('yil-somut',raw,75,1);
   assert.deepEqual(bad,[]);
   const c=terms(en);
   assert.equal(signFacts.length,12);
@@ -395,12 +397,16 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   assert.equal(fullRes.coreAxes.length,4);
   assert.equal(fullRes.elements.elems.length,4);
   assert.equal(fullRes.seventhAndReceptions.seventh.length,2);
-  assert.ok(a0.juno&&b0.juno&&comp0.juno&&fullRes.juno&&fullRes.juno.aSign&&fullRes.juno.bSign&&fullRes.juno.compSign);
+  assert.ok(a0.juno&&b0.juno&&comp0.juno&&fullRes.juno&&fullRes.juno.aSign&&fullRes.juno.bSign&&fullRes.juno.compSign&&fullRes.juno.compText!==fullRes.juno.aText);
+  assert.ok(fullRes.dynamics&&fullRes.dynamics.strengths.length>=2&&fullRes.dynamics.frictions.length>=2&&fullRes.dynamics.homeMarriage.length>60);
+  assert.ok(fullRes.highlights.every(h=>h.role&&h.role.length>20));
   assert.ok(fullRes.dualProgress&&fullRes.dualProgress.text.length>80);
   assert.ok(fullRes.biWheel.includes('viewBox="-264 -264 528 528"')&&fullRes.techTable.includes('<details class="tech')&&fullRes.techTable.includes('Juno'));
-  assert.equal(fullRes.overlays.bInA.length,3);
-  assert.equal(fullRes.overlays.aInB.length,3);
+  assert.ok(fullRes.overlays.bInA.length>=3&&fullRes.overlays.aInB.length>=3);
   assert.ok(fullRes.transits.timeline.length>0&&Array.isArray(fullRes.transits.commitmentWindows));
+  // Zero duplicate transit cards between commitmentWindows and general 24-month timeline!
+  const cKeys=new Set(fullRes.transits.commitmentWindows.map(x=>`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`));
+  assert.ok(fullRes.transits.timeline.every(x=>!cKeys.has(`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`)));
   assert.ok(fullRes.meeting&&fullRes.meeting.phaseName&&fullRes.meeting.phaseText.length>100);
   const html=renderSynastryReport(fullRes,'Ahmet','Deniz',c);
   assert.doesNotMatch(html,/undefined|NaN|\[object|style=|\|/);

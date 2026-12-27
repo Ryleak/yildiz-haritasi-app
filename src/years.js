@@ -7,6 +7,7 @@ import {moods} from './year-moon.js';
 import {contactKey,contactName,contactText,headOf,isDoor,month,periodsOf} from './periods.js';
 import {owner,sign} from './evidence.js';
 import {yearEclipsesHtml} from './master-astro.js';
+import {analyzeYearDomains,houseConcrete,renderYearConcreteHtml} from './year-events-concrete.js';
 import {
  buildProgMoonReading,buildProgPhaseReading,buildSrAscReading,buildSrLordReading,
  buildSrLunationReading,buildYearLunationImpact,buildYearSynthesis,lunationMeta,
@@ -120,24 +121,24 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
   </ul>`;
 
   const synthesis=buildYearSynthesis(b,ch,sr,fresh,breaks,c,ownPeriods);
+  const concrete=analyzeYearDomains(b,ch,sr,fresh,breaks,c);
+  const concreteHtml=renderYearConcreteHtml(concrete,ch,c);
 
   if(past){
    const pastLun=p?.lunation?' '+t(
-    `Aynı yıl ${p.lunation.house}. evinde (${areas[p.lunation.house-1]}) ${say(lunationMeta[p.lunation.kind].name,en)} yaşandı.`,
-    `The same year brought a ${say(lunationMeta[p.lunation.kind].name,en)} in your natal house ${p.lunation.house} (${areas[p.lunation.house-1]}).`
+    `Aynı yıl ${say(houseConcrete[p.lunation.house-1],false)} alanında ${say(lunationMeta[p.lunation.kind].name,en)} yaşandı.`,
+    `The same year brought a ${say(lunationMeta[p.lunation.kind].name,en)} around ${say(houseConcrete[p.lunation.house-1],true)}.`
    ):'';
    const lookIntro=ch.age<18?'':t(
-    `O yıl Güneş dönüşünde doğum haritanın ${sr.ascNatalHouse}. evi (${areas[sr.ascNatalHouse-1]}) yükseldi; Güneş ${sr.sunHouse}. evde, Ay ${sr.moonHouse}. evde çalıştı.`,
-    `That year natal house ${sr.ascNatalHouse} (${areas[sr.ascNatalHouse-1]}) rose in your Solar Return, with the Sun in house ${sr.sunHouse} and Moon in house ${sr.moonHouse}.`
-   )+(p?' '+t(
-    `İlerletilmiş haritanda ${say(progPhaseMeta[p.phase].name,en).split(' · ')[0]} ve Progress Ay ${p.moonHouse}. ev (${areas[p.moonHouse-1]}) dönemi sürüyordu.`,
-    `In your progressed chart the ${say(progPhaseMeta[p.phase].name,en).split(' · ')[0]} and Progressed Moon in house ${p.moonHouse} (${areas[p.moonHouse-1]}) shaped the inner tide.`
-   )+pastLun:'');
+    `${ch.year} yılında (${ch.age} yaş) öne çıkan ana somut başlıklar: ${say(houseConcrete[concrete.top1-1],false)} ile ${say(houseConcrete[concrete.top2-1],false)}.`,
+    `In ${ch.year} (age ${ch.age}), the two main real-life storylines were ${say(houseConcrete[concrete.top1-1],true)} and ${say(houseConcrete[concrete.top2-1],true)}.`
+   )+pastLun;
    return {past,mark:breaks.length>0,title:names[i],
     html:yrGrid+
      block(t('O yıl bir kırılma yaşadın','You lived a turning point that year'),link(breaks))+
      block(t('O yıl açılan kapı','A door that opened that year'),link(here.filter(m=>m.door)))+
-     `<p class="look">${lookIntro}${fresh.length?' '+t('Aşağıdakileri o günlerde yaşadıklarınla karşılaştır.','Compare what follows with what you lived in those days.'):''}</p>`+
+     `<p class="look">${lookIntro}${fresh.length?' '+t('Aşağıdaki tarih ve başlıkları o yıl yaşadıklarınla karşılaştır.','Compare the dates and themes below with what actually happened that year.'):''}</p>`+
+     concreteHtml+
      events.join('')+
      block(t('O yıl yeniden yaşadığın konular','Subjects that returned that year'),again.join(''))
    };
@@ -149,11 +150,12 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
   if(felt.get(feeling)!==i)again.push(refBtn(felt.get(feeling),t('Duyguların','Your feelings'),areas[ch.h[1]-1]));
   const feels=felt.get(feeling)===i?part(t('Duyguların','Your feelings'),mood,feeling):'';
 
-  // Tab 1: Synthesis, Main Subject, Active Transits & Feelings
+  // Tab 1: Concrete Domain Forecast + Month Calendar + Synthesis + Main Subject + Active Transits & Feelings
   const tabOverview=
-   part(t('Yılın sentezi','Year synthesis'),
-    `${t('Transit × Progress × Yaşam Döngüsü','Transits × Progress × Life Cycle')} · ${zodiac[sr.ascSign]} ${t('SR Yükselen','SR Rising')}`,
+   part(t(`${ch.year} Somut Yol Haritası`,`${ch.year} Concrete Roadmap`),
+    `${t('Transit × Progress × Solar Return × Tutulmalar','Transits × Progress × Solar Return × Eclipses')} · ${zodiac[sr.ascSign]} ${t('SR Yükselen','SR Rising')}`,
     synthesis)+
+   concreteHtml+
    (mains.get(mainText)!==i?'':part(t('Yılın ana konusu','The main subject of the year'),area+' · '+t('Yılın gezegeni: ','Planet of the year: ')+name[rulerOfYear(b,ch.age)],mainText))+
    events.join('')+
    feels+
