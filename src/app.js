@@ -355,7 +355,7 @@ function draw(sky,profile,saved={}){
  $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+cityOf(profile.home,en)+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
  const fill=skyGuide({...sky,events:[]},profile,false,{bindCity,computePartner,computeSynastry,...saved});
  $('copy').onclick=async()=>{
-  const summary=$('overview').querySelector('h2').textContent+'. '+$('overview').querySelector('p').textContent+' '+location.origin+route();
+  const summary=$('overview').querySelector('h2').textContent+' '+$('overview').querySelector('p').textContent+' '+location.origin+route();
   try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Özet ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}
   catch{$('feedback').textContent=summary}
  };

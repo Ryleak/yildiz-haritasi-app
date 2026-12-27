@@ -423,8 +423,8 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
   ?t('Canlı denge ve öğretici bağ','Lively balance and rewarding bond')
   :t('Yüksek kıvılcım, açık çaba isteyen bağ','High spark that rewards honest effort');
  const synthesis=buildCoupleSynthesis({
-  a:birthA,b:birthB,cross,pillars,coreAxes,seventhAndReceptions,juno,elements,
-  composite,overlays,transits,eclipses,hasTimeA,hasTimeB,nameA,nameB,sunRelLabel,signSummary:summary,c
+  a:birthA,b:birthB,cross,rel:opts.rel,meeting,seventhAndReceptions,juno,elements,
+  composite,overlays,transits,eclipses,nameA,nameB,c
  });
  const pairSigns={
   a:[zodiac[sunA],zodiac[moonA],hasTimeA?zodiac[ascA]:'',zodiac[venA]],

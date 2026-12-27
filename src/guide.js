@@ -71,14 +71,14 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  }
  if(preview)return wheel(birth,0);
  readChart(sky,profile,context);
- $('bigThree').innerHTML=[0,1,16].map(i=>{const s=Math.floor(birth.x[i]/30);return `<a href="#p${i}">${miniStar(s)}<span>${name[i]}</span><b>${zodiac[s]}</b></a>`}).join('');
+ $('bigThree').innerHTML=[0,1,16].map(i=>{const s=Math.floor(birth.x[i]/30);return `<a href="#${i===1?'p1':'overview'}">${miniStar(s)}<span>${name[i]}</span><b>${zodiac[s]}</b></a>`}).join('');
 
  // The wheel shows where a planet stands. Its reading has one place in the report.
  $('natal').innerHTML=`<div class="skygrid"><div class="orbit"></div><div class="readingbox"><label>${t('Gezegen veya nokta','Planet or point')}<select id="planet">${options(name.slice(0,18),0)}</select></label><div class="explain" aria-live="polite"></div></div></div>
   <p class="wheelkey"><span>━</span> ${t('Zorlayan açı','Challenging aspect')} · <span>━</span> ${t('Destekleyen açı','Supporting aspect')} · ${t('Çemberdeki bir sembole dokun','Tap a symbol on the wheel')}</p>`;
  const pick=$('planet');
  function render(){
-  const i=+pick.value,target=i===17?'work':[0,1,2,3,4,6,16].includes(i)?'p'+i:'';
+  const i=+pick.value,target=({0:'overview',1:'p1',2:'p2',3:'love',4:'p2',6:'work',16:'overview',17:'work'})[i];
   const met=(i===11?birth.aspects.filter(([,b])=>b===10).map(([a,b,k])=>[a,11,180-k]):birth.aspects.filter(([a,b])=>a===i||b===i)).slice(0,6);
   $('natal').querySelector('.orbit').innerHTML=wheel(birth,i);
   $('natal').querySelector('.explain').innerHTML=`<strong>${name[i]} · ${zodiac[Math.floor(birth.x[i]/30)]}</strong><p>${roleReading(i,en)}</p><small class="cap">${areas[birth.h[i]-1]} · ${house(birth.h[i])}</small>${target?`<a class="jump" href="#${target}">${t('Yorumunu oku','Read about it')} ↓</a>`:''}${met.length?`<div class="miniangles">${met.map(([a,b,k])=>`<button data-dot="${a===i?b:a}">${name[a===i?b:a]} · ${kinds[k]}</button>`).join('')}</div>`:''}`;
@@ -106,27 +106,18 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  }
  const arrow=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
  function pickYear(i){if(!solar[i])return;$('year').value=i;renderYear();soften($('yearText'))}
- function renderYear(openTab=''){
+ function renderYear(){
   const i=+$('year').value,ch=solar[i],strip=$('returns').querySelector('.yearstrip'),chip=strip.children[i];
   for(const b of strip.children)b.setAttribute('aria-pressed',b===chip);
   strip.scrollTo({left:chip.offsetLeft-(strip.clientWidth-chip.offsetWidth)/2});
   $('yearBack').disabled=!i;$('yearOn').disabled=i===solar.length-1;
   const progLine=ch.prog?` · ${t('Progress Güneş','Prog. Sun')} ${degree(ch.prog.sun)} · ${t('Progress Ay','Prog. Moon')} ${degree(ch.prog.moon)}`:'';
-  $('yearText').innerHTML=years[i].html+`<details class="more"><summary>${ch.year} ${t('yılının Solar Return haritası','Solar Return chart')}</summary>${wheel(ch,0)}<small>${display(ch.city)} · ${date(ch.date)} · ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}${progLine}</small></details>`;
-  if(openTab)setYearTab(openTab);
- }
- function setYearTab(id){
-  const box=$('yearText'),btn=box.querySelector(`[data-ytab="${id}"]`);
-  if(!btn)return;
-  for(const b of box.querySelectorAll('[data-ytab]'))b.setAttribute('aria-selected',b===btn);
-  for(const p of box.querySelectorAll('[data-ypanel]'))p.hidden=p.dataset.ypanel!==id;
+  $('yearText').innerHTML=years[i].html+`<details class="tech"><summary>${ch.year} ${t('yılı haritası','annual chart')}</summary>${wheel(ch,0)}<small>${display(ch.city)} · ${date(ch.date)} · ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}${progLine}</small></details>`;
  }
  $('returns').onclick=e=>{
-  const ytab=e.target.closest('[data-ytab]');
-  if(ytab){setYearTab(ytab.dataset.ytab);return}
   const r=e.target.closest('[data-year]'),chip=e.target.closest('[data-pick]');
   if(chip)pickYear(+chip.dataset.pick);
-  if(r){$('year').value=r.dataset.year;renderYear(r.dataset.ytarget||'');$('yillar').scrollIntoView();$('year').focus({preventScroll:true})}
+  if(r){$('year').value=r.dataset.year;renderYear();$('yillar').scrollIntoView();$('year').focus({preventScroll:true})}
   visit(e);
  };
  function visit(e){
@@ -232,7 +223,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  // Two-chart compatibility (Synastry + Composite + Relationship Transits) — runs completely locally in the browser
  const syncHost=$('synastry');
  if(syncHost){
-  $('synastryInfo').textContent=t('Sevgilin, eşin ya da bir arkadaşınla haritanı, kompozit haritanızı ve canlı ilişki transitlerini karşılaştır. Doğum saatini bilmiyorsan da hesaplayabilirsin; girdiğin bilgiler yalnızca bu tarayıcıda kalır.','Compare your chart, full Composite chart and live relationship transits with a partner or friend. Birth time is optional; everything stays in this browser.');
+  $('synastryInfo').textContent=t('Diğer kişinin doğum bilgilerini gir. Bilgiler bu tarayıcıda kalır.','Enter the other person’s birth details. They stay in this browser.');
   const months=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2020,i,15))));
   const opt=(n,off=0,pad=false)=>Array.from({length:n},(_,i)=>{const v=i+off;return `<option value="${pad?String(v).padStart(2,'0'):v}">${pad?String(v).padStart(2,'0'):v}</option>`}).join('');
   syncHost.innerHTML=`<form id="synastryForm" autocomplete="off">
@@ -243,7 +234,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
    <div id="syncCityWrap" class="field"><label for="syncCity">${t('Doğum yeri','Birthplace')}</label><input id="syncCity" placeholder="${t('Şehir veya ilçe ara','Search city or district')}" autocomplete="off"><div class="list" id="syncCityList" hidden></div></div>
    <div class="when-field syncMeetRow"><span>${t('Tanışma / İlişki başlangıç tarihi','Meeting / Relationship start date')} <small>${t('İsteğe bağlı','Optional')}</small></span><div class="dates"><select id="syncMeetDay" aria-label="${t('Tanışma günü','Meeting day')}"><option value="">${t('Gün','Day')}</option>${opt(31,1)}</select><select id="syncMeetMonth" aria-label="${t('Tanışma ayı','Meeting month')}"><option value="">${t('Ay','Month')}</option>${months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('')}</select><input id="syncMeetYear" aria-label="${t('Tanışma yılı','Meeting year')}" placeholder="${t('Yıl','Year')}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></div></div>
    <div id="syncProblem" role="alert"></div>
-   <button type="submit" id="syncSubmit" class="primary">${t('Harita, Kompozit ve Transit Uyumunu Hesapla','Calculate Chart, Composite & Transit Match')}</button>
+   <button type="submit" id="syncSubmit" class="primary">${t('Uyumumuzu yorumla','Read our compatibility')}</button>
   </form><div id="synastryResult"></div>`;
   let partnerState=extras.partnerState||null,syncSite=partnerState?.site||null;
   const noTime=$('syncNoTime'),tWrap=$('syncTimeWrap');
@@ -259,8 +250,8 @@ export function skyGuide(sky,profile,preview=false,extras={}){
    hydrateSynastryReport($('synastryResult'),{
     onShare:()=>openCustomCard({
      kicker:`${nameA} & ${nameB} · ${en?res.overall+'%':'%'+res.overall}`,
-     title:`${res.signTitle} · ${res.headline}`,
-     text:res.summary,
+     title:res.signTitle,
+     text:res.synthesis.verdict,
      figure:'heart',tone:'love',mood:'love'
     })
    });
@@ -293,7 +284,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
     meetObj={day:`${my}-${String(mmth).padStart(2,'0')}-${String(md).padStart(2,'0')}`,time:'12:00',site:profile.base||profile.home};
     meetDateStr=`${String(md).padStart(2,'0')}.${String(mmth).padStart(2,'0')}.${my}`;
    }
-   $('syncSubmit').disabled=true;$('syncSubmit').textContent=t('Harita ve transitler hesaplanıyor…','Calculating charts & transits…');
+   $('syncSubmit').disabled=true;$('syncSubmit').textContent=t('Yorum hazırlanıyor…','Preparing your reading…');
    try{
     const dayStr=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const data=extras.computeSynastry
@@ -301,9 +292,9 @@ export function skyGuide(sky,profile,preview=false,extras={}){
      :{b:await extras.computePartner({day:dayStr,time:`${hh}:${mm}`,site}),rel:null,meet:null};
     const st={who:$('syncWho').value.trim(),d,m,y,hh,mm,hasTime,site,cityText:$('syncCity').value,md,mmth,my,meetDateStr,chart:data.b,rel:data.rel,meet:data.meet};
     drawSynastry(st);
-    $('synastryResult').scrollIntoView({block:'nearest'});
+    $('synastryResult').scrollIntoView({block:'start'});
    }catch(err){$('syncProblem').textContent=err.message||t('Uyum hesaplanamadı.','Could not calculate compatibility.')}
-   finally{$('syncSubmit').disabled=false;$('syncSubmit').textContent=t('Harita, Kompozit ve Transit Uyumunu Hesapla','Calculate Chart, Composite & Transit Match')}
+   finally{$('syncSubmit').disabled=false;$('syncSubmit').textContent=t('Uyumumuzu yorumla','Read our compatibility')}
   };
   var getPartner=()=>partnerState;
  }

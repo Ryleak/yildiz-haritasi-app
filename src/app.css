@@ -726,3 +726,18 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
  .coreAxesGrid{grid-template-columns:1fr}
 }
 @media(max-width:600px){.yrGrid,.elemStrip{grid-template-columns:1fr}.lunationBox{padding:13px 14px}.rectUseBtn{width:100%!important}}
+
+.coupleReading,.coupleData{max-width:73ch;margin:1.5rem auto;line-height:1.72;overflow-wrap:anywhere;scroll-margin-top:90px}
+.coupleReading .coupleHeader{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.coupleReading .coupleHeader h3,#text .coupleReading h3{margin:0;font-size:1.55rem;letter-spacing:-.025em}
+.coupleReading p{margin:.45rem 0 0}
+.coupleReading .coupleLead{font-size:1.1rem;margin-top:1rem}
+.coupleReading section{border-top:1px solid var(--line);padding:1.1rem 0 0;margin-top:1.35rem}
+.coupleReading h4,#text .coupleReading h4{margin:0;font-size:1.12rem;line-height:1.4;letter-spacing:-.01em}
+.coupleDate{margin:1rem 0;padding-left:1rem;border-left:2px solid var(--line)}
+.coupleDate small{display:block;color:var(--muted)}
+.coupleData li{margin:.3rem 0}
+#catSyncResult,#synastryResult,#overview,#uclu{scroll-margin-top:90px}
+@media print{.coupleData,[data-sync-share]{display:none}}
+
+.yearLink{font-weight:650;max-width:67ch;margin:1rem 0 1.5rem}

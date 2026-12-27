@@ -1,249 +1,140 @@
-// Master-Astrologer Couple Synthesis Engine.
-// Takes ALL calculated synastry data (cross-aspects, 7th-house rulers, mutual receptions, Juno,
-// Chiron/Lilith/Vertex, house overlays, Composite chart, elements, retrogrades) and distills them
-// into ONE sharp, readable, zero-repetition human consultation:
-//   1. Straight-talking relationship verdict ("Bu ilişki nasıl bir ilişki?")
-//   2. Concrete strengths holding the couple together (3-4 distinct bullets)
-//   3. Exact sensitive spots & fight triggers (3-4 distinct bullets)
-//   4. 4 synthesized life pillars (Passion/Chemistry · Home/Emotion · Talk/Conflict · Marriage/Longevity)
-//   5. 4 concrete "what you must actually do" action rules tailored to THIS couple's exact blind spots!
-//   6. Unified, deduplicated 24-month chronological calendar (Commitment Windows + Eclipses + Key Transits).
-import {owner,sign} from './evidence.js';
-import {houseAt} from './periods.js';
+import {sign} from './evidence.js';
+import {coupleCalendar} from './couple-calendar.js';
 
-const say=(v,en)=>v.split('|')[+en];
-const keyOf=(a,b)=>a<=b?a+'-'+b:b+'-'+a;
+// The opening describes what the two do together. Each everyday situation
+// then owns its own example, possible misunderstanding and way to resolve it.
+const together=[
+ 'Birlikteyken aklınızdan geçeni hayata geçirmek kolaylaşıyor. Birinizin uzun süredir ertelediği bir deneme için öteki hemen kolları sıvıyor.|You make it easier for each other to act on an idea. When one of you finally tries something long postponed, the other is ready to help.',
+ 'Birbirinize ne kadar değer verdiğiniz en iyi küçük tercihlerinizde anlaşılıyor. Örneğin sıradan bir alışverişte bile ötekinin neyi sevdiğini hatırlıyorsunuz.|Small choices reveal how much attention you pay each other. Even on an ordinary shopping trip you remember what the other likes.',
+ 'Günün en sıradan ayrıntısını bile ilk birbirinize anlatmak istiyorsunuz. Birlikte olmadığınız saatlerde de birbirinizin hayatına böyle katılıyorsunuz.|You want to tell each other even the smallest detail of your day first. That keeps you involved in each other’s lives when you are apart.',
+ 'Aranızdaki yakınlık en çok baş başa kaldığınızda belli oluyor. Dışarıda herkese iyi görünmeye çalıştığınız bir günün sonunda birbirinizin yanında rahatlıyorsunuz.|You feel closest in private. After a day of putting on a brave face for everyone else, you can finally relax around each other.',
+ 'Birbirinizin yanında daha oyuncu bir tarafınız ortaya çıkıyor. Sıradan bir akşamı ikinizin de yıllarca hatırlayacağı bir anıya çevirmekte iyisiniz.|You bring out a playful side in each other. You have a knack for turning an ordinary evening into a memory that stays with you both.',
+ 'İyi bir ekip olduğunuzu en çok işler ters gittiğinde görüyorsunuz. Birinizin yetişemediği işi diğeri fark edip üstleniyor, böylece zor bir gün hafifliyor.|You work particularly well as a team when things go wrong. One notices what the other cannot get to and steps in to make a hard day easier.',
+ 'Birbirinizin fikrini gerçekten merak ediyorsunuz. Tek başınıza kolayca alacağınız bir kararı bile birlikte tartınca daha önce aklınıza gelmeyen bir yol buluyorsunuz.|You genuinely want to know each other’s opinion. Even a decision you could easily make alone takes a new direction when you put your ideas together.',
+ 'Sizi yakınlaştıran şey, başkasına söylemekten çekindiğiniz konuları birbirinize açmanız. Utandığınız bir anıyı anlatıp hâlâ kabul gördüğünüzü hissetmek aranızdaki güveni artırıyor.|You grow close by sharing things you hesitate to tell anyone else. Being accepted after telling an embarrassing story builds trust between you.',
+ 'Birlikte yeni bir şey öğrenirken birbirinize daha çok ilgi duyuyorsunuz. Daha önce gitmediğiniz bir yerde karşınızdakinin hiç tanımadığınız bir yönünü keşfediyorsunuz.|You find each other especially interesting when learning something new together. Visiting an unfamiliar place brings out a side of your partner you have never seen.',
+ 'Birbirinizin başarmak istediği şeyleri ciddiye alıyorsunuz. Önemli bir görüşmenin nasıl geçtiğini sormanız bile diğerine verdiği emeğin fark edildiğini hissettiriyor.|You take each other’s ambitions seriously. Just remembering to ask how an important interview went shows that the work behind it mattered to you too.',
+ 'Bu ilişkide arkadaşlık güçlü. Kalabalıkta ayrı insanlarla sohbet ederken bile bir bakışla aynı şeye gülebiliyor, dönüş yolunda birbirinize anlatacak çok şey buluyorsunuz.|There is a strong friendship here. Even across a crowded room you can catch each other’s eye at the same joke and still have plenty to share on the way home.',
+ 'Birbirinizin yanında sürekli bir şey anlatmak zorunda hissetmiyorsunuz. Aynı odada herkesin kendi işiyle uğraştığı bir akşam bile size birlikte vakit geçirmiş olma duygusu veriyor.|You feel no pressure to fill every silence. An evening spent on separate interests in the same room still feels like time together.'
+];
+const affection=[
+ 'ilk adımı karşı tarafın atması|a partner making the first move',
+ 'sevdiği bir yemeğin özenle hazırlanması|a favourite meal prepared with care',
+ 'gün içinde sırf güldürmek için gelen bir mesaj|a message sent just to make them laugh',
+ 'özel bir günün hatırlanması|someone remembering a meaningful date',
+ 'başkalarının yanında da takdir görmek|being appreciated in front of others',
+ 'yoğun bir günde yükünü hafifleten küçük bir yardım|a helping hand on a busy day',
+ 'baş başa geçirilen özenle planlanmış bir akşam|a thoughtfully planned evening for two',
+ 'kimseyle paylaşılmayan bir sırrın kendisine emanet edilmesi|being trusted with a private thought',
+ 'hiç gitmediği bir yere davet edilmek|an invitation to explore somewhere new',
+ 'haftalar öncesinden verilen bir sözün tutulması|a promise kept weeks after it was made',
+ 'kendi başına yapmak istediği bir şey için destek görmek|support for an independent interest',
+ 'sevdiği bir şarkının hatırlanması|someone remembering a favourite song'
+];
+const comfort=[
+ 'biraz hareket etmek|getting up and moving',
+ 'bildiği düzene dönmek|returning to a familiar routine',
+ 'olanları sesli düşünerek anlatmak|talking through what happened',
+ 'yargılanmadan dinlenmek|being heard without judgement'
+];
 
-// Concrete, plain-Turkish/English action rules keyed by detected blind spot (zero fluff, zero clichés, <=24 words/sent).
-export const coupleActionRules={
- saturnHard:'Sevgiyi yalnız görev ve fedakârlıkla göstermeyin; haftada bir kez sorumlulukları bırakıp birbirinizi açıkça takdir edin.|Do not express love only through duty; pause chores once a week to show warm, explicit appreciation.',
- marsClash:'Tartışma alevlendiğinde o an haklı çıkmaya çalışmayın; yirmi dakika mola verip ses düşünce tek konuyu konuşun.|Never fight to win while heated; take a twenty-minute pause and return to one single topic once voices drop.',
- moonGap:'Biriniz konuşarak, diğeriniz susarak rahatlıyor; zor günlerde küsmeden önce "biraz dinlenip konuşalım" cümlesini alışkanlık yapın.|One heals by talking while the other needs quiet; say "let me recharge, then let us talk" instead of going silent.',
- plutoPull:'Kıskançlık ve ima ile birbirinizi sınamayı bırakın; güveni kontrol ederek değil tam şeffaflık ve açık sınırla koruyun.|Stop testing each other through jealousy or hints; protect trust with total candour instead of quiet surveillance.',
- uranusSpace:'Yakınlık ile özgürlük alanını birbirine düşman etmeyin; ikinizin de kendine ait haftalık bir zaman dilimi baştan belli olsun.|Keep closeness and personal freedom on the same team; protect a clear weekly solo slot for each partner.',
- neptuneFog:'Para, ortak plan ve beklentileri varsayıma bırakmayın; kırılmasın diye susmak yerine her önemli kararı açıkça netleştirin.|Never leave money, plans or promises vague; clarify important terms kindly instead of hoping the other guesses.',
- mercClash:'Tartışmada cümlelere takılıp niyeti kaçırmayın; karşındakinin sözünü kesmeden dinleyip ne anladığını tek cümleyle teyit edin.|Focus on intent instead of dissecting phrasing; let your partner finish cleanly and reflect back what you heard.',
- chironSpot:'Eski yaralar tetiklendiğinde savunma duvarı örmeyin; sert çıkış yerine "bu söz bana eski bir yerden dokundu" diyebilmek bağı kurtarır.|When an old bruise gets hit, skip sharp defence; saying "that touched an old tender spot" disarms tension fast.',
- lowFire:'Rutin ağırlaşınca çekim sessizce söner; takvime ayda en az bir spontane buluşma, kısa kaçamak ya da yeni ortak deneyim ekleyin.|Quiet routines dim spark fast; put at least one spontaneous outing, getaway or fresh shared activity on your monthly calendar.',
- lowEarth:'Güzel hayaller pratik düzen olmadan yorar; ortak bütçe, ev işleri ve takvimi sade bir haftalık plana bağlamak huzurunuzu katlar.|Big dreams fray without practical footing; a simple weekly plan for bills, chores and schedules multiplies peace.',
- lowAir:'Duygular birikip patlamadan önce ayda bir sakin masa sohbeti yapın; neyin iyi gittiğini, neyin zorladığını kavgasız konuşun.|Hold one calm monthly check-in before feelings pile up; review what works and what pinches without blame.',
- lowWater:'İcraat ve mantığın yanında şefkati sözle de gösterin; kırılgan anlarda çözüm üretmeden önce sarılıp dinlemek yakınlığı büyütür.|Show tenderness openly alongside practical action; hug and listen before jumping straight into problem-solving.',
- steadyDefault:'İlişkinizin doğal uyumu güçlü olsa da emek ister; birbirinizi garanti görmeden küçük özen ve ortak hedefleri canlı tutun.|Even natural harmony needs real care; avoid taking each other for granted and keep small courtesies and shared goals alive.'
-};
-
-// Synthesize the complete plain-language consultation from all computed synastry structures!
-export function buildCoupleSynthesis({a,b,cross,pillars,coreAxes,seventhAndReceptions,juno,elements,composite,overlays,transits,eclipses,hasTimeA,hasTimeB,nameA,nameB,sunRelLabel,signSummary,c}){
- const {t,en,name,zodiac,kinds}=c;
- const isSoft=([p,q,ang])=>{
-  const hi=Math.max(p,q);
-  return ang===60||ang===120||hi===10||(ang===0&&![4,6,7,8,9,12,13].includes(hi))||(ang===0&&hi===5);
- };
- const isHard=([p,q,ang])=>ang===90||ang===180||(ang===0&&[6,7,8,9,12,13].includes(Math.max(p,q)));
- const hasPair=(p,q,mode='any')=>cross.some(([x,y,ang])=>((x===p&&y===q)||(x===q&&y===p))&&(mode==='any'||(mode==='soft'?isSoft([x,y,ang]):isHard([x,y,ang]))));
- const hasAnyHard=(setP,setQ)=>cross.some(([x,y,ang])=>isHard([x,y,ang])&&((setP.includes(x)&&setQ.includes(y))||(setP.includes(y)&&setQ.includes(x))));
-
- // --- 1. SHARP OVERALL VERDICT ("Bu ilişki nasıl bir ilişki?") — pure human Turkish/English, zero jargon soup! ---
- const overall=Math.round(pillars.reduce((s,p)=>s+p.score,0)/pillars.length);
- const topP=[...pillars].sort((u,v)=>v.score-u.score)[0];
- const lowP=[...pillars].sort((u,v)=>u.score-v.score)[0];
- const verdictLead=overall>=78
-  ?t(
-   `${nameA} ile ${nameB} arasında doğal akan, birbirini yormadan besleyen güçlü bir uyum var. Bu ilişkiyi taşıyan en parlak tarafınız ${topP.label.toLocaleLowerCase('tr')}, en çok özen isteyen alan ise ${lowP.label.toLocaleLowerCase('tr')}. `,
-   `${nameA} and ${nameB} share an easy, naturally reinforcing bond. Your brightest strength is ${topP.label.toLowerCase()}, while ${lowP.label.toLowerCase()} asks for the most care. `
-  )
-  :overall>=64
-  ?t(
-   `${nameA} ile ${nameB} arasında hem canlı bir çekim hem de birbirini büyüten belirgin farklar var. Bağınızı en çok ${topP.label.toLocaleLowerCase('tr')} ayakta tutuyor; asıl sınav ise ${lowP.label.toLocaleLowerCase('tr')} tarafında çıkıyor. `,
-   `${nameA} and ${nameB} blend real pull with distinct differences that keep both sides growing. ${topP.label} anchors the bond, while ${lowP.label.toLowerCase()} is where your main work sits. `
-  )
-  :t(
-   `${nameA} ile ${nameB} arasında kayıtsız kalınmayan keskin bir çekim ama iki ayrı yaşam ritmi çalışıyor. Otomatiğe bırakıldığında yorulan ama açık iletişimle çok olgunlaşan bir bağ; en sağlam dayanağınız ${topP.label.toLocaleLowerCase('tr')}. `,
-   `${nameA} and ${nameB} feel undeniable magnetism paired with two contrasting tempos. This bond drains on autopilot yet matures deeply with honest talk, anchored best by ${topP.label.toLowerCase()}. `
-  );
- const verdict=verdictLead+signSummary.split(/(?<=[.?!])\s+/).slice(0,2).join(' ');
-
- // --- 2. STRENGTHS ("Sizi bir arada tutan 3-4 somut güç") — ZERO REPETITION ---
- const strengths=[];
- const addStr=(s)=>{if(s&&strengths.length<4)strengths.push(s)};
- if(hasPair(3,4,'soft')||hasPair(3,3,'soft')){
-  addStr(t('Romantik beğeni ve fiziksel kimya kendiliğinden akıyor; yan yana kaldıkça aradaki kıvılcım kolay sönmüyor.','Romantic fondness and physical chemistry flow naturally; attraction stays bright without forced effort.'));
- }else if(hasPair(3,5,'soft')||hasPair(0,3,'soft')){
-  addStr(t('Birbirinizin yanında ortam yumuşuyor; ortak keyif, neşe ve karşılıklı takdir aranızdaki sıcaklığı hep diri tutuyor.','You soften each other’s mood fast; shared pleasure, warmth and open admiration keep affection vivid.'));
- }
- if(hasPair(0,1,'soft')||hasPair(1,1,'soft')||hasPair(1,3,'soft')||sign(a.x[1])%4===sign(b.x[1])%4){
-  addStr(t('Duygusal ritminiz ve ev içi huzur anlayışınız birbirine çok yakın; aynı çatı altında birbirinizi yormadan rahat edersiniz.','Your emotional rhythms and home needs align smoothly; relaxing under one roof comes naturally.'));
- }
- if(hasPair(0,6,'soft')||hasPair(1,6,'soft')||hasPair(3,6,'soft')||juno?.hits?.some(h=>h.soft)){
-  addStr(t('Bu bağ geçici bir heves değil; sadakat, verilen sözü tutma ve zor günde sırt sırta durma gücü ilişkinize kalıcı bir omurga veriyor.','This bond goes beyond passing thrills; loyalty, kept promises and standing firm in rough seasons give you lasting backbone.'));
- }
- if(hasPair(2,2,'soft')||hasPair(0,2,'soft')||hasPair(1,2,'soft')||hasPair(2,3,'soft')){
-  addStr(t('Sohbetiniz kolay kolay tıkanmıyor; sorunları kavgaya büyütmeden konuşarak sadeleştirme beceriniz büyük avantaj.','Conversation flows easily between you; talking problems down before they escalate is a real superpower.'));
- }
- if(seventhAndReceptions?.receptions?.length){
-  addStr(t('Haritalarınız arasında nadir görülen Karşılıklı Ağırlama var; farklı davransanız bile birbirinizin iyi niyetini hızla okuyup destek olursunuz.','Rare Mutual Reception links your charts, helping you grasp each other’s intent and back each other instinctively.'));
- }
- if(hasPair(0,10,'any')||hasPair(1,10,'any')||hasPair(3,10,'any')||cross.some(([p,q])=>p===15||q===15)){
-  addStr(t('Karşılaşmanız sıradan değil; yan yana geldiğinizde ikinizin de hayat yönü açılıyor ve birbirinizi cesaretle büyütüyorsunuz.','Your meeting carries real turning-point weight; together you unlock bolder direction and mutual growth.'));
- }
- if(strengths.length<3){
-  addStr(t(`İki haritada baskın olan ${elements.dominantLabel} vurgusu size doğal bir ortak tempo ve canlılık veriyor.`,`Dominant ${elements.dominantLabel} energy across your two charts gives you an unmistakable shared tempo.`));
- }
-
- // --- 3. SENSITIVE SPOTS & FIGHT TRIGGERS ("Hassas noktalarınız ve nerede tıkanırsınız?") ---
- const watchouts=[];
- const ruleKeys=[];
- const addWarn=(txt,rk)=>{if(txt&&watchouts.length<4)watchouts.push(txt);if(rk&&!ruleKeys.includes(rk))ruleKeys.push(rk)};
-
- if(hasPair(4,6,'hard')||hasPair(0,6,'hard')||hasPair(1,6,'hard')||hasPair(3,6,'hard')){
-  addWarn(t('Eleştiri, mesafe ya da birinin gaza basarken diğerinin frene basması en belirgin sürtüşme noktanız. Görev duygusu sıcaklığın önüne geçince aranız çabuk soğuyor.','Criticism, cool distance or one pushing forward while the other brakes is your sharpest pinch point. When duty crowds out warmth, affection chills fast.'),'saturnHard');
- }
- if(hasAnyHard([4],[0,1,4,16])){
-  addWarn(t('Tepkileriniz yükseldiğinde sabırsızlık ve gurur devreye giriyor; küçük bir anlaşmazlık dakikalar içinde sert bir inatlaşmaya büyür.','When tempers flare, impatience and pride lock in fast; a minor disagreement escalates into a stubborn standoff within minutes.'),'marsClash');
- }
- if(hasAnyHard([9,13],[0,1,3,4])){
-  addWarn(t('Çekim derin ama kıskançlık, sahiplenme ve sessiz kontrol dürtüsü hassas damarınız. Susarak sınamak ya da eski kırgınlığı saklamak güveni hızla aşındırır.','Desire runs deep, yet jealousy, possessiveness and silent testing are tender triggers. Withholding words to test loyalty erodes safety fast.'),'plutoPull');
- }
- if(hasPair(1,1,'hard')||hasPair(0,1,'hard')||sign(a.x[1])%4!==sign(b.x[1])%4&&(sign(a.x[1])%4+sign(b.x[1])%4)%2!==0){
-  addWarn(t('Duygusal rahatlama ritminiz farklı çalışıyor: biriniz hemen konuşup açılmak isterken diğeriniz içine çekilip yalnız sindiriyor; bu fark ilgisizlik sanıldığında kırgınlık büyüyor.','Your emotional recharge clocks differ: one heals through immediate talk while the other retreats quietly. Misreading that pace as coldness breeds avoidable hurt.'),'moonGap');
- }
- if(hasAnyHard([7],[0,1,3,4])){
-  addWarn(t('Yakınlık ile özgürlük alanı arasında ani gelgitler yaşanıyor; biriniz net plan isterken diğeriniz kısıtlandığını hissedip birden mesafe koyar.','Sudden swings between closeness and independence test stability; just as one asks for firm plans, the other feels boxed in and pulls back.'),'uranusSpace');
- }
- if(hasAnyHard([8],[0,1,3,4])){
-  addWarn(t('Birbirinizi gerçek hâlinizden çok kafanızdaki beklentiye göre okuduğunuzda hayal kırıklığı doğuyor; konuşulmadan geçiştirilen maddi ve duygusal detaylar sis yaratıyor.','Projecting ideals instead of facing real facts invites letdowns; glossing over practical or financial details lets confusion pile up.'),'neptuneFog');
- }
- if(hasAnyHard([2],[0,1,2,4])){
-  addWarn(t('Sohbetiniz canlı ama fikir ayrılıkları çabuk kişisel algılanıyor; biri bütüne bakarken diğeri cümle ayrıntısına takılıp savunmaya geçiyor.','Conversation stays sharp, yet differences turn personal quickly; one sees the big picture while the other dissects phrasing and turns defensive.'),'mercClash');
- }
- if(hasAnyHard([12],[0,1,3,4])){
-  addWarn(t('Birbirinizin en eski özgüven ve değer görme hassasiyetine kolay dokunuyorsunuz; sıradan bir cümle bile beklenenden derin yankılanır.','You easily touch each other’s oldest sensitivities around worth and pride, making casual remarks sting far deeper than intended.'),'chironSpot');
- }
- // Add missing-element blind spot if room remains
- const lowElIdx=elements.elems.reduce((m,el,i,arr)=>el.count<arr[m].count?i:m,0);
- const lowElKey=['lowFire','lowEarth','lowAir','lowWater'][lowElIdx];
- if(elements.elems[lowElIdx].count<=3){
-  if(watchouts.length<4){
-   const missLine=[
-    t('İki haritada da ateş vurgusu düşük; bilinçli heyecan ve sürpriz eklenmezse ilişki fazla alışkanlığa teslim olur.','Fire runs low across both charts; without deliberate novelty and surprises, daily routine can grow overly flat.'),
-    t('İki haritada da toprak vurgusu düşük; büyük planları düzenli bütçe ve günlük takvime bağlamak özel çaba ister.','Earth runs low across both charts; anchoring big dreams into steady budgets and routines needs conscious effort.'),
-    t('İki haritada da hava vurgusu düşük; duygular yükseldiğinde durup sakince konuşmak yerine içine atma riski artar.','Air runs low across both charts; pausing to talk calmly during emotional storms takes extra care.'),
-    t('İki haritada da su vurgusu düşük; sevgiyi mantık ve icraatla gösterip açık şefkat cümlelerini ihmal etme eğilimi olur.','Water runs low across both charts; you show care through action while keeping tender feelings tucked away.')
-   ][lowElIdx];
-   addWarn(missLine,lowElKey);
-  }else if(!ruleKeys.includes(lowElKey)){
-   ruleKeys.push(lowElKey);
-  }
- }
- if(!watchouts.length){
-  addWarn(t('Haritalarınız arasında sert bir çatışma ekseni yok; asıl risk rehavete kapılıp küçük beklentileri konuşmadan ertelemek.','No harsh friction axis sits between your charts; the main risk is coasting on autopilot and postponing small honest talks.'),'steadyDefault');
- }
-
- // --- 4. FOUR CRYSTAL-CLEAR HUMAN LIFE PILLARS (Pure plain-language conclusions — ZERO parenthetical jargon soup!) ---
- const hasHotHouse=(()=>{
-  if(hasTimeA){for(const p of [3,4]){const h=houseAt(b.x[p],a.c)+1;if(h===5||h===8)return true}}
-  if(hasTimeB){for(const p of [3,4]){const h=houseAt(a.x[p],b.c)+1;if(h===5||h===8)return true}}
-  return false;
- })();
- const rxChem=(a.v?.[3]<0||b.v?.[3]<0)?t(' Sevgi ve güven aceleyle değil, zamana yayılarak derinleşiyor.',' Affection and trust unfold steadily rather than overnight.')
-  :(a.v?.[4]<0||b.v?.[4]<0)?t(' Tutku ani patlamadan çok sabırlı ve derin bir ritimle açılıyor.',' Desire opens with patient depth rather than quick flashes.'):'';
-
- const passionText=(hasPair(3,4,'any')||hasPair(3,9,'any')||hasPair(3,13,'any')
-  ?t('Aranızda güçlü ve kolay sönmeyen bir fiziksel çekim var; yan yana geldiğinizde kıvılcım kendiliğinden yükseliyor.','Strong, unmistakable physical chemistry sits between you; attraction rises effortlessly whenever you are together.')
-  :t('Çekiminiz sert patlamalardan çok karşılıklı beğeni, ortak zevk ve sıcak yakınlıkla besleniyor.','Your attraction grows warmly through shared taste, tenderness and steady mutual admiration.'))
-  +(hasHotHouse?t(' Romantik oyun ve baş başa zaman ayırdıkça aranızdaki tutku yıllarca diri kalır.',' Guarding playful romance and private time together keeps passion vivid for years.'):'')
-  +rxChem;
-
- const homeText=(hasPair(1,1,'soft')||hasPair(0,1,'soft')||sign(a.x[1])%4===sign(b.x[1])%4
-  ?t('Aynı evin içinde yaşamak, birlikte susmak ve günün yorgunluğunu atmak ikiniz için de çok doğal akar. Birbirinizin ruh hâlini uzun açıklamalara gerek kalmadan hissedersiniz.','Living under one roof, unwinding together and sharing quiet space feels naturally soothing. You read each other’s moods without needing long speeches.')
-  :t('Ev içi alışkanlıklarınız ve dinlenme ritminiz farklı çalışıyor. Kimin ne zaman yalnız kalmaya, ne zaman dertleşmeye ihtiyaç duyduğunu baştan bilmek evdeki huzuru korur.','Your domestic habits and emotional recharge clocks run differently. Knowing when each partner needs quiet space versus open talk keeps home peaceful.'));
-
- const talkText=(hasPair(2,2,'soft')||hasPair(0,2,'soft')||hasPair(1,2,'soft')
-  ?t('Sohbetiniz akıcı ve besleyici; zor kararları bile konuşarak sadeleştirebiliyorsunuz. Günlük iletişim açık kaldığı sürece aranızdaki yakınlık hiç bayatlamaz.','Conversation stays fluid and rewarding; you simplify even tough decisions by talking them out. Open daily dialogue keeps closeness permanently fresh.')
-  :t('Olaylara farklı açılardan baktığınız için küçük fikir ayrılıkları çabuk uzar. Tartışmada haklı çıkmak yerine karşındakinin niyetini sormak düğümü saniyeler içinde çözer.','Because you read situations from contrasting angles, small disagreements stretch out easily. Asking intent instead of debating tone clears knots fast.'))
- +(a.v?.[2]<0||b.v?.[2]<0?t(' Önemli karar ve tarihleri kısaca netleştirmek gereksiz yanlış anlamaları tamamen önler.',' Confirming key plans and dates plainly prevents avoidable misreadings.'):'');
-
- const hasR7Link=seventhAndReceptions?.seventh?.some(s=>s.text.includes('açısı kurar')||s.text.includes('forms a'));
- const hasJunoSoft=juno?.hits?.some(h=>h.soft);
- const hasSatSoft=hasPair(0,6,'soft')||hasPair(1,6,'soft')||hasPair(3,6,'soft');
- const marriageText=(hasSatSoft||hasR7Link||hasJunoSoft
-  ?t('Evlilik ve uzun vadeli ortaklık temeliniz güçlü; zor günlerde kapıyı çarpıp gitmek yerine birlikte onarma kararlılığınız öne çıkıyor.','Your foundation for marriage and long-term partnership stands firm; during tough seasons you repair side by side instead of walking out.')
-  :t('Bu ilişki alışkanlıkla değil bilinçli seçim ve ortak hedeflerle uzun ömürlü olur. Gelecek planlarınızı aynı takvime bağlamak aranızdaki güveni taş gibi oturtur.','This bond endures through conscious choice and shared milestones rather than inertia. Putting long-range goals on the same calendar anchors trust solidly.'))
-  +(hasPair(0,6,'hard')||hasPair(1,6,'hard')||hasPair(3,6,'hard')||juno?.hits?.some(h=>!h.soft)
-   ?t(' Sorumluluk paylaşımı ve kişisel sınırlar baştan adil kurulduğunda yıllar geçtikçe bağınız daha da sağlamlaşır.',' Setting fair duties and clear personal boundaries early makes your union sturdier every year.')
-   :t(' Birbirinizin özgürlüğüne saygı duyarak kurduğunuz ortak düzen zamana karşı son derece dayanıklı olur.',' Building shared order while respecting personal space creates a remarkably resilient future.'));
-
- const fourPillars=[
-  {id:'passion',title:t('Aşk ve Ten Çekimi','Romance & Chemistry'),badge:coreAxes[1]?.badge||'',tone:coreAxes[1]?.tone||'tr-good',text:passionText},
-  {id:'home',title:t('Aynı Evde & Duygusal Ritim','Home & Emotional Rhythm'),badge:coreAxes[0]?.badge||'',tone:coreAxes[0]?.tone||'tr-good',text:homeText},
-  {id:'talk',title:t('İletişim ve Kavga Dili','Talk & Conflict Style'),badge:coreAxes[2]?.badge||'',tone:coreAxes[2]?.tone||'tr-good',text:talkText},
-  {id:'marriage',title:t('Evlilik, Sadakat ve Uzun Vade','Marriage, Loyalty & Longevity'),badge:coreAxes[3]?.badge||'',tone:coreAxes[3]?.tone||'tr-good',text:marriageText}
- ];
-
- // --- 5. FOUR CONCRETE ACTION RULES ("Bu ilişkiyi yürütmek için yapmanız gerekenler") ---
- if(ruleKeys.length<4){
-  for(const fallback of [lowElKey,'steadyDefault','lowAir','lowEarth']){
-   if(!ruleKeys.includes(fallback))ruleKeys.push(fallback);
-   if(ruleKeys.length===4)break;
-  }
- }
- const actions=ruleKeys.slice(0,4).map(k=>say(coupleActionRules[k],en));
- // Add composite North Node shared-future compass as the 4th tailored action when available!
- if(composite.nodeText&&actions.length>=4){
-  actions[3]=composite.nodeText.split(/(?<=[.?!])\s+/)[0];
- }
-
- // --- 6. UNIFIED, ZERO-DUPLICATE 24-MONTH CHRONOLOGICAL CALENDAR ---
- const unifiedTimeline=[];
- const seenT=new Set();
- const pushCal=(item)=>{
-  const k=item.dedupKey;
-  if(seenT.has(k))return;
-  seenT.add(k);
-  unifiedTimeline.push(item);
- };
- for(const w of (transits?.commitmentWindows||[])){
-  pushCal({
-   t:w.t,when:w.when,isNow:w.isNow,
-   badge:w.commitBadge,cls:w.cls,
-   title:w.title,sub:w.sub,text:w.text,
-   dedupKey:`tr-${w.p}-${w.who}-${w.k}-${w.ang}-${w.when}`,
-   hot:true
-  });
- }
- for(const e of (eclipses||[])){
-  pushCal({
-   t:e.t||0,when:e.when,isNow:false,
-   badge:e.badge,cls:e.kind==='solar'?'tr-ur':'tr-plu',
-   title:`${e.badge} (${e.signName}) · ${e.target}`,
-   sub:t('Dönüm noktası tutulması','Turning-point eclipse'),
-   text:e.text,
-   dedupKey:`ecl-${e.kind}-${e.when}`,
-   hot:true
-  });
- }
- for(const h of (transits?.timeline||[])){
-  pushCal({
-   t:h.t,when:h.when,isNow:h.isNow,
-   badge:h.tag,cls:h.cls,
-   title:h.title,sub:h.sub,text:h.text,
-   dedupKey:`tr-${h.p}-${h.who}-${h.k}-${h.ang}-${h.when}`,
-   hot:h.who==='comp'
-  });
- }
- unifiedTimeline.sort((u,v)=>(u.t||9e15)-(v.t||9e15));
-
- // Top 1 headline timing teaser for Overview tab
- const nextSpot=unifiedTimeline.find(x=>x.hot)||transits?.live?.[0]||unifiedTimeline[0]||null;
-
- return {
-  verdict,
-  strengths,
-  watchouts,
-  fourPillars,
-  actions,
-  unifiedTimeline:unifiedTimeline.slice(0,8),
-  nextSpot
- };
+function preferences(a,b,labels,names,c,home){
+ const {t,en}=c,read=i=>labels[i].split('|')[+en];
+ const [x,y]=names,first=read(a),second=read(b);
+ const who=n=>n==='Sen'?'Senin':n==='You'?'you':n;
+ if(a===b)return home
+  ?t('Yorucu bir günün sonunda ikinize de '+first+' iyi geliyor. Bu yüzden birbirinizin neye ihtiyaç duyduğunu çabuk fark ediyorsunuz.',
+     'After a hard day, you both find comfort in '+first+'. That makes it easier to recognise what the other needs.')
+  :t('İkiniz için de '+first+' sevginin en açık işaretlerinden biri. Sizde karşılık bulan bu davranışı birbirinize de kolayca gösteriyorsunuz.',
+     'For both of you, '+first+' is a clear sign of affection. You recognise that gesture as easily as you offer it.');
+ return home
+  ?t('Günün yorgunluğunu farklı şekillerde atıyorsunuz. '+who(x)+' için '+first+', '+(y==='Diğer kişi'?'diğer kişi':y)+' içinse '+second+' rahatlatıcı.',
+     'You unwind in different ways. For '+who(x)+', relief comes from '+first+', while for '+y+' it comes from '+second+'.')
+  :t(who(x)+' için '+first+' bir sevgi işareti. '+y+' içinse '+second+' daha anlamlı.',
+     'For '+who(x)+', '+first+' is a sign of love. For '+y+', '+second+' means more.');
 }
 
-export const allCoupleSynthesisTexts=()=>Object.values(coupleActionRules);
+// Each alternative addresses a different source of friction. The final
+// sentence belongs to this paragraph only, never to a second advice list.
+const scenes={
+ slow:'Biriniz karşılık vermekte gecikince öteki hevesinin boşa çıktığını düşünüyor. Bir jest hoşunuza gittiyse bunu söylemeniz yeterli.|A slow response leaves the other person wondering if their effort fell flat. Say when a gesture delights you, even if you need time to reciprocate.',
+ spark:'Aranızdaki çekim güçlü, ama biriniz yakınlaşmak istediğinde diğerinin de aynı anda hazır olduğunu varsayıyorsunuz. Küçük bir davette bulunun ve cevabı bekleyin.|Attraction is strong, but you can mistake your own excitement for your partner’s readiness. Make a small invitation and give the other person time to respond.',
+ date:'Günlük işler arttıkça flörtü ilk günlerde bıraktığınız oluyor. Sıradaki buluşmada birbirinizi şaşırtmak için sırayla plan yapmayı deneyin.|Flirting gets lost as the errands pile up. Take turns planning a date that gives the other person a pleasant surprise.',
+ missed:'Kendi sevdiğiniz jesti karşınızdaki de bekliyor sanınca çabanız gözden kaçıyor. Son zamanlarda sizi en çok mutlu eden davranışı birbirinize anlatın.|Offering what you would love to receive can leave your effort unnoticed. Tell each other which recent gesture made you happiest.',
+ space:'Biriniz yalnız kalmak istediğinde diğeri kendini dışlanmış hissediyor. “Biraz dinleneyim, yemekten sonra yanına gelirim” demek bu bekleyişi kolaylaştırır.|When one person wants time alone, the other feels shut out. Saying “I need a rest and I’ll join you after dinner” makes the wait easier.',
+ care:'Ancak ikiniz de yorgunken önce kimin dinleneceği sorun oluyor. O akşam en acil işi birlikte bitirip geri kalanını sabaha bırakın.|When you are both tired, each waits for the other to notice. Finish the one urgent task together and leave the rest until morning.',
+ comfort:'İyi niyetle sunduğunuz yardım karşı tarafın o anki ihtiyacına uymadığında geri çevriliyor. “Şimdi sana ne iyi gelir?” diye sormak gereksiz bir kırgınlığı önler.|Help gets turned down when it misses what your partner needs in the moment. A simple “What would help right now?” can spare you both hurt feelings.',
+ notice:'Bu rahatlığın bir bedeli var. Birinizin alışkanlığı değiştiğinde öteki eski beklentiyle davranmayı sürdürüyor. Özellikle yoğun haftalarda akşamı nasıl geçirmek istediğinizi önceden konuşun.|Familiarity has a downside. When one person’s needs change, the other keeps doing what used to work. On busy weeks, discuss how you want to spend the evening ahead of time.',
+ heat:'Rahatsız olduğunuz şeyi hemen söylemeniz konunun birikmesini önlüyor. Ama cevap vermek için acele ettiğinizde birbirinizin sözünü kesiyorsunuz. Birkaç dakika sonra tartışma ilk konudan kopuyor. Son sözü söylemeye çalıştığınızı fark ettiğinizde ara verip ne zaman devam edeceğinizi kararlaştırın.|Speaking up early keeps grievances from piling up. In the rush to reply, you interrupt each other. Within minutes the original point gets lost. When you catch yourselves fighting for the last word, take a break and agree when to return.',
+ tone:'Söylenen sözün ayrıntısını ikiniz de iyi hatırlıyorsunuz. Biriniz şaka yaptığını düşünürken diğeri herkesin içinde küçümsendiğini hissediyor. Sonra konuşma kimin tam olarak ne dediğine takılıyor. “O anda yanımda durmanı bekledim” demek, kırgınlığın nedenini çok daha iyi anlatır.|You both remember the exact words. What one meant as a joke left the other feeling belittled in public. Soon you are debating the wording. “I wanted you on my side in that moment” gets to the hurt more directly.',
+ review:'Bir konuyu yeniden ele almak ikinize de ilk anda kaçırdığınız ayrıntıları görme şansı veriyor. Ancak kapanmış bir mesele yeniden açıldığında öteki şaşırıyor. Özellikle önemli bir teklife o anda cevap verme baskısını kaldırın. Kararı hangi gün kesinleştireceğinizi konuşmanız yeterli.|Returning to a subject helps you notice details you missed at first. But reopening a settled matter catches the other person off guard. Take the pressure off giving an immediate answer to an important offer. Agree on a day to make it final.',
+ easy:'Biriniz bir fikir ortaya attığında diğeri onu geliştirecek bir şey buluyor. Bu sayede zor meseleleri bile rahatça konuşuyorsunuz. Yalnız, bir fikri beğenmekle ona onay vermeyi karıştırıyorsunuz. Bir planı başkalarına duyurmadan önce ikinizin de kesin kararını sorun.|One person suggests an idea and the other finds a way to improve it. Even difficult conversations come easily. The catch is mistaking enthusiasm for agreement. Check that both of you have decided before announcing a plan to others.',
+ debate:'Bir kararı iki farklı yönden incelemeniz hataları erken görmenizi sağlıyor. Biriniz hemen sonuca varmak isterken öteki seçenekleri karşılaştırmaya devam ediyor. Bu yüzden basit bir seçim bile uzuyor. Önce ikinizin de vazgeçemeyeceği birer koşul belirleyip geri kalan seçenekleri eleyin.|Two perspectives help you catch mistakes early. One wants a conclusion while the other is still comparing options. Even a simple choice drags on. Pick one essential condition each and rule out options that fail either test.',
+ control:'Birbirinize bağlılığınız, önemli kararlardan haberdar olma isteğinizi artırıyor. Fakat her harcama için açıklama beklemek zamanla güvensizlik yaratıyor. Evlilikte ortak bütçenin yanında ikinizin de serbestçe kullanacağı bir pay olsun. Hangi tutarın üstünde birlikte karar vereceğinizi baştan belirleyin.|Being close makes you want a say in important decisions. Accounting for every purchase soon breeds mistrust. A shared household budget works better with some personal spending for each of you. Agree on the amount above which you decide together.',
+ load:'Zor bir iş çıktığında sorumluluğu üstlenmekten kaçınmıyorsunuz. Ancak hep aynı kişi ne yapılacağını düşünüp diğerine hatırlatırsa evlilikte yük eşit dağılmıyor. Faturayı ödemek kadar son tarihini takip etmek de emek. İşleri paylaşırken takibini de işi üstlenen kişiye bırakın.|You step up when there is work to do. In a marriage, the load gets uneven if one person always has to remember and remind. Tracking a bill takes effort as well as paying it. Whoever takes on the task should own the follow-up too.',
+ plan:'Birlikte bir gelecek hayal etmek size iyi geliyor. Aynı evi paylaşmak dediğinizde biriniz birkaç ay sonrasını, öteki yıllar sonrasını düşünüyor. Evlilik konusunda da aynı isteği farklı takvimlerle dile getiriyorsunuz. Önce hangi koşullarda hazır hissedeceğinizi ayrı ayrı söyleyin.|You enjoy picturing a future together. Moving in can mean a few months to one of you and several years to the other. You can want marriage on different schedules too. Say what each of you needs to feel ready.',
+ lasting:'Evlilik açısından güçlü yanınız, verdiğiniz sözü günlük hayatta da tutmanız. Birinizin işi yoğunlaştığında diğeri evde daha fazla sorumluluk alıyor. Geçici bir çözüm kalıcı bir beklentiye dönüşünce kırgınlık başlıyor. Yoğunluk geçtiğinde iş bölümünü yeniden gözden geçirin.|Your strength in marriage is following through on everyday promises. When work gets busy for one of you, the other takes on more at home. Resentment sets in if temporary help becomes a permanent expectation. Revisit the arrangement once the rush passes.',
+ family:'Birlikte yaşamaya karar verdiğinizde ailelerinizden taşıdığınız alışkanlıklar önem kazanıyor. Biriniz için haber vermeden gelen misafir evin neşesi, diğeri içinse bozulan bir akşam planı. Kendi evinizin kurallarını birlikte belirlemek ikinizi de rahatlatır. Ailenize bu kararları anlatırken herkes kendi yakınlarıyla konuşsun.|Living together brings family habits into focus. An unannounced visitor delights one person and disrupts the other’s evening. You both feel more at ease setting your own house rules together. Each of you can explain those choices to your own relatives.'
+};
+
+export function buildCoupleSynthesis({a,b,cross,seventhAndReceptions:ties,juno,elements,composite,overlays,transits,eclipses,nameA,nameB,c,rel,meeting}){
+ const {t,en}=c;
+ const pair=(left,right,hard)=>cross.some(([p,q,angle])=>{
+  if(!(left.includes(p)&&right.includes(q)||left.includes(q)&&right.includes(p)))return false;
+  const tense=angle===90||angle===180||angle===0&&[6,7,8,9,12,13].includes(Math.max(p,q));
+  return hard==null||hard===tense;
+ });
+ const shared=(planet,hard)=>composite.raw.aspects.some(([p,q,k,err])=>
+  err<=4&&(p===planet||q===planet)&&Math.min(p,q)<=4&&hard===(k===90||k===180));
+ const retro=p=>a.v?.[p]<0||b.v?.[p]<0;
+ const houses=[...overlays.aInB,...overlays.bInA].map(o=>o.h);
+ const focus=composite.sunHouse??(sign(composite.raw.x[0])+1);
+ const verdict=together[focus-1].split('|')[+en];
+ const names=[nameA,nameB].map((n,i)=>!n||n===nameA&&nameA===nameB||['Diğer Kişi','Partner','1. Kişi','2. Kişi','Person 1','Person 2'].includes(n)
+  ?[t('İlk kişi','the first person'),t('Diğer kişi','the other person')][i]:n);
+ const va=sign(a.x[3]),vb=sign(b.x[3]),ma=sign(a.x[1])%4,mb=sign(b.x[1])%4;
+ const romance=preferences(va,vb,affection,names,c,false);
+ const home=preferences(ma,mb,comfort,names,c,true);
+ const passion=retro(3)||pair([3],[6],true)?'slow'
+  :pair([3],[4,9,13])||houses.some(h=>h===5||h===8)||shared(3,true)?'spark'
+  :va===vb||elements.elems[0].count<=3?'date':'missed';
+ const domestic=pair([1],[7],true)||shared(7,true)?'space'
+  :pair([1],[1,4,6],true)||shared(1,true)?'care':ma===mb?'notice':'comfort';
+ const talk=pair([2],[4],true)||pair([4],[0,4],true)||shared(4,true)?'heat'
+  :pair([2],[0,1,2,6,12],true)||shared(2,true)?'tone'
+  :retro(2)?'review':pair([2],[0,1,2,3],false)||ties.receptions.length||sign(a.x[2])%4===sign(b.x[2])%4?'easy':'debate';
+ const committed=juno?.hits.some(h=>h.soft)||ties.seventh.some(s=>s.contact&&!([90,180].includes(s.contact.ang)))||
+  pair([6],[0,1,3],false)||houses.includes(7)||shared(6,false);
+ const marriage=pair([9],[0,1,4],true)||shared(9,true)?'control'
+  :pair([6],[0,4],true)||shared(6,true)||elements.elems[1].count<=3?'load'
+  :pair([8],[0,1,3],true)||juno?.hits.some(h=>!h.soft)?'plan':committed?'lasting':'family';
+ const section=(id,title,key,opening='')=>{
+  const text=(opening?opening+' ':'')+scenes[key].split('|')[+en];
+  return {id,title,text};
+ };
+ const fourPillars=[
+  section('passion',t('Sevginizi nasıl gösteriyorsunuz?','How you show affection'),passion,romance),
+  section('home',t('Birlikte yaşarken','Everyday life together'),domestic,home),
+  section('talk',t('Fikir ayrılıkları','When you disagree'),talk),
+  section('marriage',t('Evlilik ve ortak kararlar','Marriage and shared decisions'),marriage)
+ ];
+ return {verdict,fourPillars,...coupleCalendar(transits,eclipses,rel,meeting,c,{marriage,talk,domestic,passion})};
+}
+export const allCoupleSynthesisTexts=()=>[...together,...Object.values(scenes)];
+
+export function quickReading(res,a,b,moonA,moonB,risingA,risingB,c){
+ const {t,en,zodiac}=c,read=s=>s.split('|')[+en];
+ const names=a===b?[t('İlk kişi','the first person'),t('Diğer kişi','the other person')]:[zodiac[a],zodiac[b]];
+ const emotional=moonA>=0&&moonB>=0;
+ const home=emotional?preferences(moonA%4,moonB%4,comfort,names,c,true)+' '+read(scenes[moonA%4===moonB%4?'notice':'comfort']):'';
+ const [first,second]=risingA>=0&&risingB>=0?[risingA,risingB]:[a,b];
+ const gap=Math.abs(first-second);
+ const talk=gap===3||gap===9?'heat':gap%2===1||gap===6?'debate':'easy';
+ return [
+  [t('Aşk ve yakınlık','Affection'),res.chemistry],
+  [t('Günlük hayat','Daily life'),home],
+  [t('Fikir ayrılıkları','Disagreements'),read(scenes[talk])],
+  [t('Evlilik ve ortak bütçe','Marriage and shared finances'),res.moneyHome],
+  [t('Arkadaşlık ve iş','Friends and work'),res.friendsWork]
+ ].filter(([,text])=>text);
+}

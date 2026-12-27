@@ -455,6 +455,7 @@ export function analyzeSeventhAndReceptions(a,b,hasTimeA,hasTimeB,nameA,nameB,c)
   }
   const ovHouse=dstHasT?houseAt(src.x[r7],dst.c)+1:null;
   seventh.push({
+   contact:best,
    title:t(`${srcName} 7. Ev Yöneticisi: ${name[r7]} (${zodiac[rSign]})`,`${srcName}’s 7th-House Ruler: ${name[r7]} (${zodiac[rSign]})`),
    sub:t(`Kendi ${rHouse}. evinde (${areas[rHouse-1]})`,`In own H${rHouse} (${areas[rHouse-1]})`)+(ovHouse?` · ${dstName} ${t(`${ovHouse}. evinde`,`H${ovHouse}`)}`:''),
    text:best
@@ -553,7 +554,7 @@ export function analyzeEclipses(eclipses=[],nameA,nameB,c){
   const ptLbl=e.k===16?t('Yükselen / Eş ekseni','Rising / Partner axis'):name[e.k];
   return {
    t:e.t,
-   kind:e.kind,
+   kind:e.kind,k:e.k,who:e.who,
    when:month(toIso(e.t),en),
    badge:e.kind==='solar'?t('Güneş Tutulması','Solar Eclipse'):t('Ay Tutulması','Lunar Eclipse'),
    signName:zodiac[sign(e.lon)],

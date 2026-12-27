@@ -32,7 +32,7 @@ export function describe(el,birth){
  }else if(el.closest('#yearText')){
   const year=clean($('year').selectedOptions[0].textContent).slice(0,4),event='event' in el.dataset;
   [figure,tone,mood]=event?['bolt','turn','wow']:['star','gold','happy'];
-  if(event)kicker=year+' · '+small.split(' · ')[0];else{kicker=year+' · '+title;title=small.split(' · ')[0]}
+  if(event||!small)kicker=year+' · '+small.split(' · ')[0];else{kicker=year+' · '+title;title=small.split(' · ')[0]}
  }
  else if(el.id==='cityReading'){figure='pin';tone='air';mood='wow';kicker=T('Bana iyi gelen şehirler','Cities and me')}
  else if(el.id==='askAnswer'){figure=el.dataset.figure||'star';tone=el.dataset.tone||'night';mood=el.dataset.mood||'smile';kicker=el.dataset.kicker||T('Haritama sordum','I asked my chart');const raw=el.dataset.share;if(raw)return {title,kicker,text:excerpt(raw),figure,tone,mood}}
