@@ -28,12 +28,14 @@ export function readChart({natal},profile,c){
  const portrait=i=>`<section class="portrait" id="p${i}"><h3>${heading(i)}</h3><small>${roleReading(i,en)}</small>${placement(b,i,c)}</section>`;
  $('signature').innerHTML=[0,1,16].map(portrait).join('');
  $('life').innerHTML=topics(b,paths,c).map(({id,title,text})=>`<section class="portrait" id="${id}"><h3>${title}</h3>${text.map(paragraph).join('')}</section>`).join('');
- // Only the personal planets and Saturn appear here; outer generational planets belong in life periods.
- $('allplanets').innerHTML=[2,3,4,6].map(portrait).join('');
+ // Keep core personality (Sun/Moon/Rising) and life domains (Love/Work/Money) open for a crisp one-sitting read;
+ // fold raw planet-by-planet and aspect-by-aspect walls into clean 1-click drawers so there is zero scroll fatigue!
+ $('allplanets').innerHTML=`<details class="more"><summary>${t('Merkür, Venüs, Mars ve Satürn yerleşimlerini tek tek oku (4 gezegen)','Read individual Mercury, Venus, Mars and Saturn placements (4 planets)')}</summary>${[2,3,4,6].map(portrait).join('')}</details>`;
  // Only the tightest aspects involving a personal planet (Sun to Mars), capped to avoid repetition.
  const personal=main.filter(([a])=>a<5).slice(0,MAX_ASPECTS);
- const rest=personal.slice(OPEN_ASPECTS).map(r=>aspectNote(r,c)).join('');
- $('aspectNotes').innerHTML=personal.slice(0,OPEN_ASPECTS).map(r=>aspectNote(r,c)).join('')+(rest?`<details class="more"><summary>${t(`Diğer ${personal.length-OPEN_ASPECTS} açının yorumu`,`Readings of ${personal.length-OPEN_ASPECTS} more aspects`)}</summary>${rest}</details>`:'')||`<p>${t('Kişisel gezegenlerin arasında keskin bir açı yok; her bir yönün kendi başına çalışır.','There are no tight aspects among your personal planets; each side of you works on its own.')}</p>`;
+ $('aspectNotes').innerHTML=personal.length
+  ?`<details class="more"><summary>${t(`Haritandaki en keskin ${personal.length} kişisel açıyı incele`,`Explore your ${personal.length} tightest personal aspects`)}</summary>${personal.map(r=>aspectNote(r,c)).join('')}</details>`
+  :`<p>${t('Kişisel gezegenlerin arasında keskin bir açı yok; her bir yönün kendi başına çalışır.','There are no tight aspects among your personal planets; each side of you works on its own.')}</p>`;
  $('yearIntro').textContent=t('Yılın 1 Ocak’ta değil, doğum gününde başlar. Bir yıl seç: Önündeki yıllarda seni neyin beklediğini, yaşadığın yıllarda ise neyin iz bıraktığını okursun. Kırılma yılları listede işaretlidir.','Your year begins on your birthday, not on 1 January. Choose a year: for the years ahead you read what awaits you, and for the years you have lived, what left its mark. Years with a turning point are marked in the list.')+' '+t('Haritanın çıkarıldığı şehir: ','The charts are cast for this city: ')+cityOf(profile.base,en)+'.';
  $('period').textContent=t('Doğum saatine bağlı olarak bazı yaşlarda işin, ilişkin ve kendine bakışın kökten değişir. Burada yalnızca senin haritandan çıkan kırılmaları ve kapıların açıldığı yaşları görürsün. Her dönem ilk tarihten birkaç ay önce kendini belli eder, son tarihten birkaç ay sonra yerine oturur.','At certain ages shaped by your birth time, your work, your relationships and your view of yourself change at the root. Here you see only the turning points and open doors drawn from your own chart. Each period announces itself a few months before the first date and settles a few months after the last.');
  $('citiesInfo').textContent=t('Her şehir senin başka bir yanını ortaya çıkarır. Önce ne aradığını seç, sonra sana en uygun şehirleri incele.','Every city brings out a different side of you. First choose what you are looking for, then explore the cities that suit you best.');

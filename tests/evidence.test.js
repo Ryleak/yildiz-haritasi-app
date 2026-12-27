@@ -30,6 +30,7 @@ import {renderSynastryReport} from '../src/synastry-view.js';
 import {allRectifyTexts,firdariaAt,formatRectifyHit,rectifyBirthTime} from '../src/rectify.js';
 import {allMasterAstroTexts} from '../src/master-astro.js';
 import {allYearConcreteTexts} from '../src/year-events-concrete.js';
+import {allCoupleSynthesisTexts} from '../src/synastry-synthesis.js';
 import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
 import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
 import {allYearSynthesisTexts} from '../src/year-synthesis.js';
@@ -356,6 +357,7 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   for(const raw of allRectifyTexts())check('rektifikasyon',raw,120,2);
   for(const raw of allMasterAstroTexts())check('usta-astro',raw,75,1);
   for(const raw of allYearConcreteTexts())check('yil-somut',raw,75,1);
+  for(const raw of allCoupleSynthesisTexts())check('cift-sentez',raw,75,1);
   assert.deepEqual(bad,[]);
   const c=terms(en);
   assert.equal(signFacts.length,12);
@@ -404,9 +406,12 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   assert.ok(fullRes.biWheel.includes('viewBox="-264 -264 528 528"')&&fullRes.techTable.includes('<details class="tech')&&fullRes.techTable.includes('Juno'));
   assert.ok(fullRes.overlays.bInA.length>=3&&fullRes.overlays.aInB.length>=3);
   assert.ok(fullRes.transits.timeline.length>0&&Array.isArray(fullRes.transits.commitmentWindows));
+  assert.ok(fullRes.synthesis&&fullRes.synthesis.verdict.length>120&&fullRes.synthesis.strengths.length>=2&&fullRes.synthesis.watchouts.length>=1&&fullRes.synthesis.fourPillars.length===4&&fullRes.synthesis.actions.length===4&&fullRes.synthesis.unifiedTimeline.length>0);
   // Zero duplicate transit cards between commitmentWindows and general 24-month timeline!
   const cKeys=new Set(fullRes.transits.commitmentWindows.map(x=>`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`));
   assert.ok(fullRes.transits.timeline.every(x=>!cKeys.has(`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`)));
+  const uKeys=fullRes.synthesis.unifiedTimeline.map(x=>x.dedupKey);
+  assert.equal(new Set(uKeys).size,uKeys.length);
   assert.ok(fullRes.meeting&&fullRes.meeting.phaseName&&fullRes.meeting.phaseText.length>100);
   const html=renderSynastryReport(fullRes,'Ahmet','Deniz',c);
   assert.doesNotMatch(html,/undefined|NaN|\[object|style=|\|/);

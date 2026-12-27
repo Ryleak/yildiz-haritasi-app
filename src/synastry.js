@@ -13,6 +13,7 @@ import {
  analyzeCoreAxes,analyzeCoupleDynamics,analyzeDualProgress,analyzeEclipses,analyzeElements,analyzeJuno,
  analyzeSeventhAndReceptions,aspectRoleLine,biWheelSvg,compNodeSign,compSunHouse,deepPointNotes,techTableHtml
 } from './synastry-pro.js';
+import {buildCoupleSynthesis} from './synastry-synthesis.js';
 
 const say=(v,en)=>v.split('|')[+en];
 const diff=(a,b)=>wrap(a-b+180)-180;
@@ -421,6 +422,10 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
   :overall>=64
   ?t('Canlı denge ve öğretici bağ','Lively balance and rewarding bond')
   :t('Yüksek kıvılcım, açık çaba isteyen bağ','High spark that rewards honest effort');
+ const synthesis=buildCoupleSynthesis({
+  a:birthA,b:birthB,cross,pillars,coreAxes,seventhAndReceptions,juno,elements,
+  composite,overlays,transits,eclipses,hasTimeA,hasTimeB,nameA,nameB,sunRelLabel,signSummary:summary,c
+ });
  const pairSigns={
   a:[zodiac[sunA],zodiac[moonA],hasTimeA?zodiac[ascA]:'',zodiac[venA]],
   b:[zodiac[sunB],zodiac[moonB],hasTimeB?zodiac[ascB]:'',zodiac[venB]]
@@ -445,6 +450,7 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
   composite,
   coreAxes,
   dynamics,
+  synthesis,
   seventhAndReceptions,
   juno,
   elements,
