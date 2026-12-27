@@ -11,7 +11,7 @@ import {
 } from './synastry-transits.js';
 import {
  analyzeCoreAxes,analyzeCoupleDynamics,analyzeDualProgress,analyzeEclipses,analyzeElements,analyzeJuno,
- analyzeSeventhAndReceptions,aspectRoleLine,biWheelSvg,compNodeSign,compSunHouse,deepPointNotes,techTableHtml
+ analyzeSeventhAndReceptions,biWheelSvg,compNodeSign,compSunHouse,deepPointNotes,techTableHtml
 } from './synastry-pro.js';
 import {buildCoupleSynthesis} from './synastry-synthesis.js';
 
@@ -304,11 +304,12 @@ export function pairCompatibility(sunA,sunB,risingA,risingB,{t,en,zodiac}){
  };
 }
 
+const capName=(s,en)=>String(s||'').trim().replace(/\S+/g,w=>w[0].toLocaleUpperCase(en?'en':'tr')+w.slice(1));
 export function synastry(birthA,birthB,hasTimeB,c,opts={}){
  const {t,en,name,zodiac,kinds,areas}=c;
  const hasTimeA=opts.hasTimeA!==false;
- const nameA=opts.nameA||t('1. Kişi','Person 1');
- const nameB=opts.nameB||t('2. Kişi','Person 2');
+ const nameA=capName(opts.nameA,en)||t('1. Kişi','Person 1');
+ const nameB=capName(opts.nameB,en)||t('2. Kişi','Person 2');
  const cross=crossAspects(birthA,birthB,hasTimeB,hasTimeA);
  const allNotes={...pairNotes,...extraPairNotes,...deepPointNotes};
  const sunA=sign(birthA.x[0]),sunB=sign(birthB.x[0]);
@@ -348,7 +349,6 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
    outer:hi>=5&&hi<=15&&hi!==6,
    title:say(head,en),
    cap:`${nameA} ${name[a]} – ${nameB} ${name[b]} · ${kinds[ang]}`,
-   role:aspectRoleLine(a,b,nameA,nameB,c),
    text:say(soft?good:hard||good,en)
   });
   if(highlights.length>=9)break;

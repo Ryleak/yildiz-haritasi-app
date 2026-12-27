@@ -42,28 +42,25 @@ export function buildCoupleSynthesis({a,b,cross,pillars,coreAxes,seventhAndRecep
  const hasPair=(p,q,mode='any')=>cross.some(([x,y,ang])=>((x===p&&y===q)||(x===q&&y===p))&&(mode==='any'||(mode==='soft'?isSoft([x,y,ang]):isHard([x,y,ang]))));
  const hasAnyHard=(setP,setQ)=>cross.some(([x,y,ang])=>isHard([x,y,ang])&&((setP.includes(x)&&setQ.includes(y))||(setP.includes(y)&&setQ.includes(x))));
 
- // --- 1. SHARP OVERALL VERDICT ("Bu ilişki nasıl bir ilişki?") ---
+ // --- 1. SHARP OVERALL VERDICT ("Bu ilişki nasıl bir ilişki?") — pure human Turkish/English, zero jargon soup! ---
  const overall=Math.round(pillars.reduce((s,p)=>s+p.score,0)/pillars.length);
  const topP=[...pillars].sort((u,v)=>v.score-u.score)[0];
  const lowP=[...pillars].sort((u,v)=>u.score-v.score)[0];
- const compStage=composite.sunHouse
-  ?t(`Ortak haritanızda ana sahne ${composite.sunSign} (${composite.sunHouse}. ev) üzerinden çalışır.`,`Your shared chart puts its main stage in ${composite.sunSign} (house ${composite.sunHouse}).`)
-  :t(`İlişkinizin ortak kimliği ${composite.sunSign} burcunun doğasını taşır.`,`Your shared couple identity carries a ${composite.sunSign} signature.`);
  const verdictLead=overall>=78
   ?t(
-   `${nameA} ile ${nameB} arasında doğal akan, birbirini yormadan besleyen güçlü bir uyum var. En parlak tarafınız ${topP.label.toLocaleLowerCase('tr')}, en fazla özen isteyen alan ise ${lowP.label.toLocaleLowerCase('tr')}. `,
+   `${nameA} ile ${nameB} arasında doğal akan, birbirini yormadan besleyen güçlü bir uyum var. Bu ilişkiyi taşıyan en parlak tarafınız ${topP.label.toLocaleLowerCase('tr')}, en çok özen isteyen alan ise ${lowP.label.toLocaleLowerCase('tr')}. `,
    `${nameA} and ${nameB} share an easy, naturally reinforcing bond. Your brightest strength is ${topP.label.toLowerCase()}, while ${lowP.label.toLowerCase()} asks for the most care. `
   )
   :overall>=64
   ?t(
-   `${nameA} ile ${nameB} arasında hem canlı çekim hem de birbirini büyüten belirgin farklar var. Bu bağı taşıyan ana güç ${topP.label.toLocaleLowerCase('tr')}; asıl sınav ise ${lowP.label.toLocaleLowerCase('tr')} tarafında çıkıyor. `,
+   `${nameA} ile ${nameB} arasında hem canlı bir çekim hem de birbirini büyüten belirgin farklar var. Bağınızı en çok ${topP.label.toLocaleLowerCase('tr')} ayakta tutuyor; asıl sınav ise ${lowP.label.toLocaleLowerCase('tr')} tarafında çıkıyor. `,
    `${nameA} and ${nameB} blend real pull with distinct differences that keep both sides growing. ${topP.label} anchors the bond, while ${lowP.label.toLowerCase()} is where your main work sits. `
   )
   :t(
-   `${nameA} ile ${nameB} arasında kayıtsız kalınmayan keskin bir çekim ama iki ayrı ritim çalışıyor. Kolay akan bir masal yerine açık iletişimle kurulan olgun bir ortaklık gerektiriyor; en sağlam dayanağınız ${topP.label.toLocaleLowerCase('tr')}. `,
-   `${nameA} and ${nameB} feel undeniable magnetism paired with two contrasting tempos. This bond rewards candid effort rather than autopilot, anchored best by ${topP.label.toLowerCase()}. `
+   `${nameA} ile ${nameB} arasında kayıtsız kalınmayan keskin bir çekim ama iki ayrı yaşam ritmi çalışıyor. Otomatiğe bırakıldığında yorulan ama açık iletişimle çok olgunlaşan bir bağ; en sağlam dayanağınız ${topP.label.toLocaleLowerCase('tr')}. `,
+   `${nameA} and ${nameB} feel undeniable magnetism paired with two contrasting tempos. This bond drains on autopilot yet matures deeply with honest talk, anchored best by ${topP.label.toLowerCase()}. `
   );
- const verdict=verdictLead+compStage+' '+signSummary.split(/(?<=[.?!])\s+/).slice(0,2).join(' ');
+ const verdict=verdictLead+signSummary.split(/(?<=[.?!])\s+/).slice(0,2).join(' ');
 
  // --- 2. STRENGTHS ("Sizi bir arada tutan 3-4 somut güç") — ZERO REPETITION ---
  const strengths=[];
@@ -141,58 +138,39 @@ export function buildCoupleSynthesis({a,b,cross,pillars,coreAxes,seventhAndRecep
   addWarn(t('Haritalarınız arasında sert bir çatışma ekseni yok; asıl risk rehavete kapılıp küçük beklentileri konuşmadan ertelemek.','No harsh friction axis sits between your charts; the main risk is coasting on autopilot and postponing small honest talks.'),'steadyDefault');
  }
 
- // --- 4. FOUR CRYSTAL-CLEAR SYNTHESIZED REAL-LIFE PILLARS (Merges Axes + Overlays + Juno + 7th Rulers + Composite!) ---
- const h58Note=(()=>{
-  const hits=[];
-  if(hasTimeA){for(const p of [3,4]){const h=houseAt(b.x[p],a.c)+1;if(h===5||h===8)hits.push(t(`${nameB} ${name[p]} → ${nameA} ${h}. evi`,`${nameB} ${name[p]} → ${nameA} H${h}`))}}
-  if(hasTimeB){for(const p of [3,4]){const h=houseAt(a.x[p],b.c)+1;if(h===5||h===8)hits.push(t(`${nameA} ${name[p]} → ${nameB} ${h}. evi`,`${nameA} ${name[p]} → ${nameB} H${h}`))}}
-  return hits.length?t(` Tutku evlerine düşen yerleşim (${hits[0]}) aradaki tensel çekimi doğrudan yükseltiyor.`,` Direct placement in a passion house (${hits[0]}) noticeably intensifies physical attraction.`):'';
+ // --- 4. FOUR CRYSTAL-CLEAR HUMAN LIFE PILLARS (Pure plain-language conclusions — ZERO parenthetical jargon soup!) ---
+ const hasHotHouse=(()=>{
+  if(hasTimeA){for(const p of [3,4]){const h=houseAt(b.x[p],a.c)+1;if(h===5||h===8)return true}}
+  if(hasTimeB){for(const p of [3,4]){const h=houseAt(a.x[p],b.c)+1;if(h===5||h===8)return true}}
+  return false;
  })();
- const rxChem=(a.v?.[3]<0||b.v?.[3]<0)?t(' Doğumda Venüs retrosu sevgi ve güvenin aceleyle değil zamana yayılarak derinleştiğini gösterir.',' Natal Venus retrograde means affection and deep trust unfold steadily rather than overnight.')
-  :(a.v?.[4]<0||b.v?.[4]<0)?t(' Doğumda Mars retrosu tutkunun ani patlamadan çok sabırlı ve derin bir ritimle açıldığını gösterir.',' Natal Mars retrograde means desire opens with patient depth rather than quick flashes.'):'';
+ const rxChem=(a.v?.[3]<0||b.v?.[3]<0)?t(' Sevgi ve güven aceleyle değil, zamana yayılarak derinleşiyor.',' Affection and trust unfold steadily rather than overnight.')
+  :(a.v?.[4]<0||b.v?.[4]<0)?t(' Tutku ani patlamadan çok sabırlı ve derin bir ritimle açılıyor.',' Desire opens with patient depth rather than quick flashes.'):'';
 
- const passionText=t(
-  `Venüs–Mars ve ortak çekim haritanız (${composite.venusSign} Venüs · ${composite.marsSign} Mars) `,
-  `Your chemistry and shared romance (${composite.venusSign} Venus · ${composite.marsSign} Mars) `
- )+(hasPair(3,4,'any')||hasPair(3,9,'any')
-  ?t('güçlü ve kolay sönmeyen bir fiziksel çekim üretiyor; ilgisiz kalmak bu ikili için neredeyse imkânsız.','generates unmistakable physical magnetism that keeps attraction vivid over time.')
-  :t('sert patlamalardan çok karşılıklı beğeni, estetik uyum ve sıcak yakınlıkla besleniyor.','grows warmly through shared taste, tenderness and steady mutual admiration.'))+h58Note+rxChem;
+ const passionText=(hasPair(3,4,'any')||hasPair(3,9,'any')||hasPair(3,13,'any')
+  ?t('Aranızda güçlü ve kolay sönmeyen bir fiziksel çekim var; yan yana geldiğinizde kıvılcım kendiliğinden yükseliyor.','Strong, unmistakable physical chemistry sits between you; attraction rises effortlessly whenever you are together.')
+  :t('Çekiminiz sert patlamalardan çok karşılıklı beğeni, ortak zevk ve sıcak yakınlıkla besleniyor.','Your attraction grows warmly through shared taste, tenderness and steady mutual admiration.'))
+  +(hasHotHouse?t(' Romantik oyun ve baş başa zaman ayırdıkça aranızdaki tutku yıllarca diri kalır.',' Guarding playful romance and private time together keeps passion vivid for years.'):'')
+  +rxChem;
 
- const homeText=t(
-  `Aynı evde yaşama ve duygu ikliminiz (${zodiac[sign(a.x[1])]} & ${zodiac[sign(b.x[1])]} Ay · Kompozit Ay ${composite.moonSign}) `,
-  `Your home rhythm and emotional climate (${zodiac[sign(a.x[1])]} & ${zodiac[sign(b.x[1])]} Moons · Composite Moon ${composite.moonSign}) `
- )+(hasPair(1,1,'soft')||hasPair(0,1,'soft')||sign(a.x[1])%4===sign(b.x[1])%4
-  ?t('birbirinizin hâlinden hızla anlayan, günün yorgunluğunu birlikte atan huzurlu bir ev düzeni kurmayı kolaylaştırıyor.','makes unwinding together and reading each other’s needs at home genuinely effortless.')
-  :t('iki ayrı dinlenme ve ev alışkanlığı getiriyor; kimin ne zaman yalnız kalmaya, ne zaman sohbete ihtiyaç duyduğunu bilmek huzurun anahtarı.','brings two different domestic rhythms; respecting when each person needs quiet or closeness keeps home peaceful.'));
+ const homeText=(hasPair(1,1,'soft')||hasPair(0,1,'soft')||sign(a.x[1])%4===sign(b.x[1])%4
+  ?t('Aynı evin içinde yaşamak, birlikte susmak ve günün yorgunluğunu atmak ikiniz için de çok doğal akar. Birbirinizin ruh hâlini uzun açıklamalara gerek kalmadan hissedersiniz.','Living under one roof, unwinding together and sharing quiet space feels naturally soothing. You read each other’s moods without needing long speeches.')
+  :t('Ev içi alışkanlıklarınız ve dinlenme ritminiz farklı çalışıyor. Kimin ne zaman yalnız kalmaya, ne zaman dertleşmeye ihtiyaç duyduğunu baştan bilmek evdeki huzuru korur.','Your domestic habits and emotional recharge clocks run differently. Knowing when each partner needs quiet space versus open talk keeps home peaceful.'));
 
- const talkText=t(
-  `İletişim ve karar mekanizmanız (${zodiac[sign(a.x[2])]} & ${zodiac[sign(b.x[2])]} Merkür) `,
-  `Your communication and decision style (${zodiac[sign(a.x[2])]} & ${zodiac[sign(b.x[2])]} Mercuries) `
- )+(hasPair(2,2,'soft')||hasPair(0,2,'soft')||hasPair(1,2,'soft')
-  ?t('zor meseleleri bile konuşarak sadeleştiren açık bir zihin dostluğu sunuyor.','gives you an open mental friendship that simplifies even complex decisions cleanly.')
-  :t('olaylara farklı pencerelerden bakmanızı sağlıyor; tartışmada haklı çıkmak yerine birbirinin niyetini sormak düğümü anında çözüyor.','brings contrasting viewpoints; asking about intent instead of debating tone clears friction fast.'))
- +(a.v?.[2]<0||b.v?.[2]<0?t(' Doğumda Merkür retrosu bulunduğu için kritik kararları ve tarihleri kısa bir özetle teyit etmek yanlış anlamaları bitirir.',' With natal Mercury retrograde present, confirming key plans plainly prevents misreadings.'):'');
+ const talkText=(hasPair(2,2,'soft')||hasPair(0,2,'soft')||hasPair(1,2,'soft')
+  ?t('Sohbetiniz akıcı ve besleyici; zor kararları bile konuşarak sadeleştirebiliyorsunuz. Günlük iletişim açık kaldığı sürece aranızdaki yakınlık hiç bayatlamaz.','Conversation stays fluid and rewarding; you simplify even tough decisions by talking them out. Open daily dialogue keeps closeness permanently fresh.')
+  :t('Olaylara farklı açılardan baktığınız için küçük fikir ayrılıkları çabuk uzar. Tartışmada haklı çıkmak yerine karşındakinin niyetini sormak düğümü saniyeler içinde çözer.','Because you read situations from contrasting angles, small disagreements stretch out easily. Asking intent instead of debating tone clears knots fast.'))
+ +(a.v?.[2]<0||b.v?.[2]<0?t(' Önemli karar ve tarihleri kısaca netleştirmek gereksiz yanlış anlamaları tamamen önler.',' Confirming key plans and dates plainly prevents avoidable misreadings.'):'');
 
- const r7List=[];
- if(hasTimeA)r7List.push(name[owner(a.c[6])]);
- if(hasTimeB)r7List.push(name[owner(b.c[6])]);
- const r7Note=r7List.length
-  ?t(` 7. ev yöneticiniz (${r7List.join(' ve ')}) `,` Your 7th-house ruler (${r7List.join(' and ')}) `)
-   +(seventhAndReceptions?.seventh?.some(s=>s.text.includes('açısı kurar')||s.text.includes('forms a'))
-    ?t('diğer haritayla doğrudan bağ kurarak ciddi ortaklık potansiyelini belirgin biçimde güçlendiriyor.','links directly across your charts, strengthening serious partnership potential clearly.')
-    :t('ilişkide net beklenti ve adil paylaşım kurulduğunda uzun vadeli güveni sağlamlaştırıyor.','builds steady long-term security once expectations and fairness stay explicit.'))
-  :'';
- const junoNote=juno
-  ?t(
-   ` Evlilik göstergesi Juno (${nameA} ${juno.aSign}, ${nameB} ${juno.bSign}; ortak Juno ${juno.compSign}) `,
-   ` Marriage indicator Juno (${nameA} ${juno.aSign}, ${nameB} ${juno.bSign}; composite ${juno.compSign}) `
-  )+(juno.hits.some(h=>h.soft)
-   ?t('uzun vadeli eş beklentilerinizin birbirini doğrudan desteklediğini gösteriyor.','confirms that your long-term spouse expectations reinforce each other cleanly.')
-   :t('evlilikte rollerin ve özgürlük sınırlarının baştan dürüstçe konuşulmasını istiyor.','asks for honest early agreements around marriage roles and personal boundaries.'))
-  :'';
- const marriageText=(hasPair(0,6,'soft')||hasPair(1,6,'soft')||hasPair(3,6,'soft')
-  ?t('Uzun vadeli sadakat ve söz tutma temeliniz güçlü; zor dönemlerde hemen vazgeçmek yerine birlikte onarma refleksiniz öne çıkıyor.','Your long-term loyalty foundation stands firm; in rough seasons you repair side by side rather than walking out.')
-  :t('Bu bağ zorunluluktan değil bilinçli seçim ve ortak hedeflerle uzun ömürlü olur; geleceği aynı takvime bağlamak bağı sağlamlaştırır.','This bond lasts through conscious choice and shared milestones rather than inertia; aligning long-range plans cements it.'))+r7Note+junoNote;
+ const hasR7Link=seventhAndReceptions?.seventh?.some(s=>s.text.includes('açısı kurar')||s.text.includes('forms a'));
+ const hasJunoSoft=juno?.hits?.some(h=>h.soft);
+ const hasSatSoft=hasPair(0,6,'soft')||hasPair(1,6,'soft')||hasPair(3,6,'soft');
+ const marriageText=(hasSatSoft||hasR7Link||hasJunoSoft
+  ?t('Evlilik ve uzun vadeli ortaklık temeliniz güçlü; zor günlerde kapıyı çarpıp gitmek yerine birlikte onarma kararlılığınız öne çıkıyor.','Your foundation for marriage and long-term partnership stands firm; during tough seasons you repair side by side instead of walking out.')
+  :t('Bu ilişki alışkanlıkla değil bilinçli seçim ve ortak hedeflerle uzun ömürlü olur. Gelecek planlarınızı aynı takvime bağlamak aranızdaki güveni taş gibi oturtur.','This bond endures through conscious choice and shared milestones rather than inertia. Putting long-range goals on the same calendar anchors trust solidly.'))
+  +(hasPair(0,6,'hard')||hasPair(1,6,'hard')||hasPair(3,6,'hard')||juno?.hits?.some(h=>!h.soft)
+   ?t(' Sorumluluk paylaşımı ve kişisel sınırlar baştan adil kurulduğunda yıllar geçtikçe bağınız daha da sağlamlaşır.',' Setting fair duties and clear personal boundaries early makes your union sturdier every year.')
+   :t(' Birbirinizin özgürlüğüne saygı duyarak kurduğunuz ortak düzen zamana karşı son derece dayanıklı olur.',' Building shared order while respecting personal space creates a remarkably resilient future.'));
 
  const fourPillars=[
   {id:'passion',title:t('Aşk ve Ten Çekimi','Romance & Chemistry'),badge:coreAxes[1]?.badge||'',tone:coreAxes[1]?.tone||'tr-good',text:passionText},

@@ -710,10 +710,10 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 .compBriefText{margin:10px 0 0;font-size:.9rem;line-height:1.62;color:var(--ink)}
 .junoMini{margin:8px 0 0!important;padding-top:8px;border-top:1px dashed var(--line);font-size:.86rem!important;color:var(--muted)!important}
 .syncContactsDetails{margin-top:14px!important}
-.syncMiniList{list-style:none;padding:0;margin:10px 0 14px;display:grid;gap:8px}
-.syncMiniList li{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:.86rem;line-height:1.5}
-.syncMiniList li small{display:block;margin-top:3px;color:var(--muted);font-size:.81rem}
-.syncMiniList li .syncPill{margin-right:7px}
+.syncMiniList{list-style:none;padding:0;margin:10px 0 6px;display:grid;gap:10px}
+.syncMiniList li{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:5px}
+.syncMiniTop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.86rem}
+.syncMiniList li p{margin:0;font-size:.87rem;line-height:1.55;color:var(--muted)}
 .syncRoleLine{margin:4px 0 6px!important;padding:7px 10px;border-radius:9px;background:var(--paper);border-left:3px solid var(--red);font-size:.84rem!important;line-height:1.48!important;color:var(--ink)!important}
 @media(max-width:780px){
  .yrDomainGrid,.coupleDynGrid{grid-template-columns:1fr}
