@@ -4,11 +4,13 @@
 // Tab 2 ("Zamanlama & Takvim"): Dual Progress + Active Sky + Optional Meeting Sky + ONE deduplicated 24-month timeline.
 // Tab 3 ("Harita & Teknik"): BiWheel SVG + Compact Composite summary + Merged Love Profiles + Closed Technical Table.
 const esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const capName=(s,en)=>String(s||'').trim().replace(/\S+/g,w=>w[0].toLocaleUpperCase(en?'en':'tr')+w.slice(1));
+const brief=(s,n=2)=>String(s||'').split(/(?<=[.?!])\s+/).slice(0,n).join(' ');
 
 export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overview',shareBtn=true}={}){
  const {t,en}=c;
- const nameA=esc(rawNameA||t('1. Kişi','Person 1'));
- const nameB=esc(rawNameB||t('2. Kişi','Person 2'));
+ const nameA=esc(capName(rawNameA,en)||t('1. Kişi','Person 1'));
+ const nameB=esc(capName(rawNameB,en)||t('2. Kişi','Person 2'));
  const syn=res.synthesis;
 
  const stripA=`${nameA}: ${t('Güneş','Sun')} ${res.pairSigns.a[0]} · ${t('Ay','Moon')} ${res.pairSigns.a[1]}${res.pairSigns.a[2]?` · ${t('Yükselen','Rising')} ${res.pairSigns.a[2]}`:''} · ${t('Venüs','Venus')} ${res.pairSigns.a[3]}`;
@@ -16,7 +18,7 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
  const bars=res.pillars.map(p=>`<div class="syncBar"><span><b>${p.label}</b><em>${en?p.score+'%':'%'+p.score}</em></span><div class="syncMeter"><i data-pct="${p.score}"></i></div></div>`).join('');
 
  // Hero header
- const hero=`<div class="syncTop" data-kicker="${esc(rawNameA+' & '+rawNameB+' · '+res.overall+'%')}">
+ const hero=`<div class="syncTop" data-kicker="${nameA} &amp; ${nameB} · ${res.overall}%">
   <div class="syncHeroRow">
    <div class="syncBadge"><strong>${en?res.overall+'%':'%'+res.overall}</strong><span>${t('Genel uyum','Overall harmony')}</span></div>
    <div class="syncHeroMain">
@@ -159,15 +161,11 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
   </div>`;
 
  const keyContactsHtml=`<details class="more syncContactsDetails">
-  <summary>${t(`Öne Çıkan Harita Açıları & Ev Bindirmeleri (${res.highlights.length})`,`Key Cross-Aspects & House Overlays (${res.highlights.length})`)}</summary>
+  <summary>${t(`Haritadaki en belirgin açılar (${Math.min(5,res.highlights.length)})`,`Tightest chart aspects (${Math.min(5,res.highlights.length)})`)}</summary>
   <ul class="syncMiniList">
-   ${res.highlights.slice(0,6).map(h=>`<li><span class="syncPill ${h.soft?'tr-good':'tr-sat'}">${h.soft?t('Uyum','Harmony'):t('Sınav','Tension')}</span><b>${h.cap}</b> — ${h.title}${h.role?`<small>${h.role}</small>`:''}</li>`).join('')}
-   ${(juno?.hits||[]).slice(0,2).map(h=>`<li><span class="syncPill ${h.soft?'tr-good':'tr-sat'}">Juno</span><b>${h.cap}</b> — ${h.title}</li>`).join('')}
+   ${res.highlights.slice(0,5).map(h=>`<li><div class="syncMiniTop"><span class="syncPill ${h.soft?'tr-good':'tr-sat'}">${h.soft?t('Destekleyen bağ','Supporting tie'):t('Dikkat & sınav','Tension & growth')}</span><b>${h.cap}</b></div><p>${brief(h.text,2)}</p></li>`).join('')}
+   ${(juno?.hits||[]).slice(0,2).map(h=>`<li><div class="syncMiniTop"><span class="syncPill ${h.soft?'tr-good':'tr-sat'}">Juno</span><b>${h.cap}</b></div><p>${brief(h.text,2)}</p></li>`).join('')}
   </ul>
-  ${(res.overlays?.bInA?.length||res.overlays?.aInB?.length)?`<div class="catTwoCol syncOvGrid">
-   ${res.overlays?.bInA?.length?`<div class="syncOvCol"><h4>${t(`${nameB} → ${nameA} haritası`,`${nameB} → ${nameA}’s houses`)}</h4><ul class="syncOvList">${res.overlays.bInA.slice(0,3).map(it=>`<li><strong>${it.title}</strong><small>${it.sub}</small></li>`).join('')}</ul></div>`:''}
-   ${res.overlays?.aInB?.length?`<div class="syncOvCol"><h4>${t(`${nameA} → ${nameB} haritası`,`${nameA} → ${nameB}’s houses`)}</h4><ul class="syncOvList">${res.overlays.aInB.slice(0,3).map(it=>`<li><strong>${it.title}</strong><small>${it.sub}</small></li>`).join('')}</ul></div>`:''}
-  </div>`:''}
  </details>`;
 
  const tabChart=biBlock+compSummary+elemCompact+profilesMerged+keyContactsHtml+(res.techTable||'');

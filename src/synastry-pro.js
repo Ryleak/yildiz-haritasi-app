@@ -213,38 +213,7 @@ export const compJunoSign=[
  'Evliliğiniz ince bir empati, affedicilik, yaratıcı ilham ve birbirinin kalbini yumuşatan derin bir şefkatle yürür. Sınırları net tutup kalbi açık bıraktığınızda birbirinize eşsiz bir huzur verirsiniz.|Quiet empathy, kindness, creative dreams and gentle understanding guide your long-term vows. Pairing clear practical limits with an open heart creates rare serenity.'
 ];
 
-// Asymmetric planet-role descriptions so Cross-Aspects clearly say WHO brings WHAT!
-const planetRoleInBond={
- 0:'iradesi, özgüveni ve yaşam yönü|willpower, confidence and core direction',
- 1:'duygusal ritmi ve şefkat ihtiyacı|emotional rhythm and need for shelter',
- 2:'düşünme hızı ve konuşma dili|mind, phrasing and dialogue style',
- 3:'sevgisi, beğenisi ve estetik zevki|affection, charm and love language',
- 4:'tutkusu, hızı ve aksiyon cesareti|passion, drive and bold initiative',
- 5:'iyimserliği, cömertliği ve büyüten desteği|optimism, generosity and uplifting faith',
- 6:'ciddiyeti, sınırları ve uzun vadeli güven çıpası|steadiness, boundaries and long-term anchor',
- 7:'özgürlük isteği ve sürprizli elektriği|independence and electric originality',
- 8:'romantizmi, sezgisi ve hayal gücü|romance, intuition and tender empathy',
- 9:'derin tutkusu ve dönüştürücü iradesi|deep intensity and transformative pull',
- 10:'gelecek yönü ve büyüme hedefi|future growth direction',
- 11:'tanıdık alışkanlıkları ve geçmiş konforu|familiar instincts and old comfort',
- 12:'hassas yarası ve şifa noktası|tender spot and healing mirror',
- 13:'filtresiz cazibesi ve ham çekimi|raw allure and unfiltered magnetism',
- 15:'kadersel dönüm ekseni|turning-point meeting axis',
- 16:'dış duruşu ve ilk izlenimi|outward presence and first impression',
- 17:'kariyer hedefleri ve toplumsal duruşu|career standing and public ambitions'
-};
-
-export function aspectRoleLine(pA,pB,nameA,nameB,c){
- const {t,en}=c;
- const rA=say(planetRoleInBond[pA]||'etkisi|influence',en);
- const rB=say(planetRoleInBond[pB]||'alanı|side',en);
- return t(
-  `Rol dağılımı: ${nameA} bu bağa ${rA} taşırken, ${nameB} cephesinde ${rB} doğrudan uyanır.`,
-  `Who brings what: ${nameA} brings ${rA}, directly awakening ${nameB}’s ${rB}.`
- );
-}
-
-// Concrete "Bu İlişkide Gerçekte Neler Yaşarsınız?" diagnostic for Overview (Strengths · Friction & Fix · Home/Marriage Reality).
+// Concrete "Bu İlişkide Gerçekte Neler Yaşarsınız?" diagnostic (used by synthesis & tests).
 export function analyzeCoupleDynamics(a,b,cross,seventhAndReceptions,juno,elements,hasTimeA,hasTimeB,nameA,nameB,c){
  const {t,en,name,kinds}=c;
  const isSoft=([p,q,ang])=>{

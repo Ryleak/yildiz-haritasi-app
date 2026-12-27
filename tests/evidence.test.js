@@ -401,7 +401,8 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   assert.equal(fullRes.seventhAndReceptions.seventh.length,2);
   assert.ok(a0.juno&&b0.juno&&comp0.juno&&fullRes.juno&&fullRes.juno.aSign&&fullRes.juno.bSign&&fullRes.juno.compSign&&fullRes.juno.compText!==fullRes.juno.aText);
   assert.ok(fullRes.dynamics&&fullRes.dynamics.strengths.length>=2&&fullRes.dynamics.frictions.length>=2&&fullRes.dynamics.homeMarriage.length>60);
-  assert.ok(fullRes.highlights.every(h=>h.role&&h.role.length>20));
+  assert.ok(fullRes.highlights.every(h=>h.text&&h.text.length>80));
+  assert.doesNotMatch(renderSynastryReport(fullRes,'idris','dilara',c),/Rol dağılımı|idris|dilara/);
   assert.ok(fullRes.dualProgress&&fullRes.dualProgress.text.length>80);
   assert.ok(fullRes.biWheel.includes('viewBox="-264 -264 528 528"')&&fullRes.techTable.includes('<details class="tech')&&fullRes.techTable.includes('Juno'));
   assert.ok(fullRes.overlays.bInA.length>=3&&fullRes.overlays.aInB.length>=3);
