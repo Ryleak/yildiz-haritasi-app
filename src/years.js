@@ -150,15 +150,16 @@ export function yearRows(solar,rows,turns,marks,b,start,c){
   if(felt.get(feeling)!==i)again.push(refBtn(felt.get(feeling),t('Duyguların','Your feelings'),areas[ch.h[1]-1]));
   const feels=felt.get(feeling)===i?part(t('Duyguların','Your feelings'),mood,feeling):'';
 
-  // Tab 1: Concrete Domain Forecast + Month Calendar + Synthesis + Main Subject + Active Transits & Feelings
+  // Tab 1: Crisp Concrete Roadmap + 3 Domain Cards + Month-by-Month Calendar + Active Events;
+  // fold static long textbook essays (Main Subject & Feelings) cleanly inside 1 drawer so every year reads fast and concrete!
+  const deepYearEssays=(mains.get(mainText)!==i?'':part(t('Yılın ana konusu','The main subject of the year'),area+' · '+t('Yılın gezegeni: ','Planet of the year: ')+name[rulerOfYear(b,ch.age)],mainText))+feels;
   const tabOverview=
    part(t(`${ch.year} Somut Yol Haritası`,`${ch.year} Concrete Roadmap`),
     `${t('Transit × Progress × Solar Return × Tutulmalar','Transits × Progress × Solar Return × Eclipses')} · ${zodiac[sr.ascSign]} ${t('SR Yükselen','SR Rising')}`,
     synthesis)+
    concreteHtml+
-   (mains.get(mainText)!==i?'':part(t('Yılın ana konusu','The main subject of the year'),area+' · '+t('Yılın gezegeni: ','Planet of the year: ')+name[rulerOfYear(b,ch.age)],mainText))+
    events.join('')+
-   feels+
+   (deepYearEssays?`<details class="more"><summary>${t('Yılın ayrıntılı psikolojik yorumunu oku','Read detailed psychological year essay')}</summary>${deepYearEssays}</details>`:'')+
    block(t('Bu yıl yeniden önüne gelen konular','Subjects that return this year'),again.join(''));
 
   // Tab 2: Detailed Solar Return (Rising natal house, Ascendant Lord, Sun–Moon lunation, Tight Sun aspect)

@@ -583,6 +583,7 @@ export function analyzeEclipses(eclipses=[],nameA,nameB,c){
   const whoLbl=e.who==='comp'?t('Kompozit','Composite'):e.who==='a'?nameA:nameB;
   const ptLbl=e.k===16?t('Yükselen / Eş ekseni','Rising / Partner axis'):name[e.k];
   return {
+   t:e.t,
    kind:e.kind,
    when:month(toIso(e.t),en),
    badge:e.kind==='solar'?t('Güneş Tutulması','Solar Eclipse'):t('Ay Tutulması','Lunar Eclipse'),

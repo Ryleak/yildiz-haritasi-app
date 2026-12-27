@@ -154,13 +154,8 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}
  };
  let lunationBox='';
  if(lunRows.length){
-  const activeOrNext=lunRows.filter(r=>r.st>=1);
-  const spot=(activeOrNext.length?activeOrNext.slice(0,2):lunRows.slice(-2));
-  const rest=lunRows.filter(r=>!spot.includes(r));
-  lunationBox=`<div class="lunationBox"><div class="lunationHead"><h4>${t('İkincil Progress 4 Ay Evresi × Transitler','Secondary Progressed 4 Moon Phases × Transits')}</h4><small>${t('Yeni Ay, İlk Dördün, Dolunay ve Son Dördün evrelerinin aynı dönemdeki ağır transitlerle birleşen harita etkisi','How your Progressed New, First Quarter, Full and Last Quarter Moons combine with concurrent outer transits')}</small></div>`+
-   `<ul class="lunationList">${spot.map(lunItem).join('')}</ul>`+
-   (rest.length?`<details class="more lunMore"><summary>${t('Diğer ilerletilmiş Ay evreleri','Other progressed Moon phases')} (${rest.length})</summary><ul class="lunationList">${rest.map(lunItem).join('')}</ul></details>`:'')+
-   `</div>`;
+  const activeNow=lunRows.some(r=>r.st===1);
+  lunationBox=`<details class="more lunMore"${activeNow?' open':''}><summary>${t(`İkincil Progress 4 Ay Evresi × Transitler (${lunRows.length})`,`Secondary Progressed 4 Moon Phases × Transits (${lunRows.length})`)}</summary><ul class="lunationList">${lunRows.map(lunItem).join('')}</ul></details>`;
  }
  const timeline=`<h3 class="band">${t('Yalnız sana ait kırılmalar','Turning points that are yours alone')}</h3>`+
   ([...recent,...live,...next].map(section).join('')||`<p>${t('Büyük dönüm noktalarını geride bıraktın. Aşağıda hepsini bir arada görürsün.','The great turning points are behind you. Below you see them all together.')}</p>`)+
