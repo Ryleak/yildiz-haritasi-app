@@ -38,7 +38,7 @@ export function cityMatches(topic,{cities,places,birth,nearest}){
   return line?[{city,j,...line}]:[];
  }).sort((a,b)=>a.d-b.d);
 }
-const opening=[[18,'Evlilik ve ortaklık|Marriage and partnership',6],[17,'İş ve kariyer|Work and career',9],[3,'Aşk ve arkadaşlık|Love and friendship',-1],[20,'Ev ve aile|Home and family',3],[19,'Eğitim ve yurt dışı|Study and life abroad',8],[5,'Büyüme ve yeni bir sayfa|Growth and a new page']];
+const opening=[[18,'Ortak kararlar|Shared decisions',6],[17,'İş ve kariyer|Work and career',9],[3,'Yakınlık ve arkadaşlık|Affection and friendship',-1],[20,'Ev ve aile|Home and family',3],[19,'Eğitim ve yurt dışı|Study and life abroad',8],[5,'Büyüme ve yeni bir sayfa|Growth and a new page']];
 const transits={heads:{...fast.heads,...sudden.heads,...deep.heads},now:{...fast.now,...sudden.now,...deep.now},past:{...fast.past,...sudden.past,...deep.past}};
 // What someone lived at twenty and at fifty is not the same story.
 for(const [key,v] of Object.entries({...grown,...remade}))transits.past[key+'-a']=v;
@@ -135,10 +135,10 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}
  const live=own.filter(b=>b.groups.some(g=>phase(g)===1)),ahead=own.filter(b=>!b.gone&&!live.includes(b)),past=own.filter(b=>b.gone).sort((a,b)=>a.groups.at(-1)[0]<b.groups.at(-1)[0]?1:-1);
  const recent=past[0]&&!live.length&&(!today||days(past[0].groups.at(-1).at(-1),today)<=365.25*6)?past.splice(0,1):[];
  const next=ahead.splice(0,2);
- const timeline=`<h3 class="band">${t('Yalnız sana ait kırılmalar','Turning points that are yours alone')}</h3>`+
-  ([...recent,...live,...next].map(section).join('')||`<p>${t('Büyük dönüm noktalarını geride bıraktın. Aşağıda hepsini bir arada görürsün.','The great turning points are behind you. Below you see them all together.')}</p>`)+
-  more(t('Sonraki kırılmaların','Your later turning points'),ahead)+
-  more(t('Geride bıraktığın kırılmalar','The turning points behind you'),past);
+ const timeline=`<h3 class="band">${t('Öne çıkan konular','Highlighted themes')}</h3>`+
+  ([...recent,...live,...next].map(section).join('')||`<p>${t('Bu tarih aralığında yeni bir dönem görünmüyor.','No new period appears in this date range.')}</p>`)+
+  more(t('İlerideki dönemler','Later periods'),ahead)+
+  more(t('Geçmiş dönemler','Earlier periods'),past);
  // Open doors
  const seen=new Set();
  const door=house=>{const h=birth.h[house<0?3:owner(birth.c[house])];if(seen.has(h))return '';seen.add(h);return ' '+say(doors[h-1],en)};
@@ -146,7 +146,7 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}
   const x=k===18?birth.c[6]:k===19?birth.c[8]:k===20?birth.c[3]:birth.x[k];
   const groups=grouped(list.filter(([,p,q])=>p===5&&q===k).map(r=>r[0]),days).filter(g=>phase(g)&&suits(k,g));
   for(const dates of groups)marks.push({id:'door-'+k,dates,title:say(title,en),door:true});
-  return groups.length?{k,groups,title:say(title,en),text:`<ul class="when">${chips(groups)}</ul><p>${say(opens[k][sign(x)%4],en)}${house==null?'':door(house)}</p>`}:null;
+  return groups.length?{k,groups,title:say(title,en),text:`<ul class="when">${chips(groups)}</ul><p>${say(opens[k][sign(x)%4],en)}${house==null||k===18||k===3?'':door(house)}</p>`}:null;
  }).filter(Boolean).sort((a,b)=>a.groups[0][0]<b.groups[0][0]?-1:1).map((w,i)=>i?`<details data-key="${w.k}" data-turn="door-${w.k}"><summary><b>${t(agesOf(w)+' yaş','Age '+agesOf(w))}</b> · ${w.title}</summary>${w.text}</details>`:`<section class="period" data-key="${w.k}" data-turn="door-${w.k}"><h4>${w.title}</h4>${w.text}</section>`);
- return {marks,timeline,windows:windows.length?`<h3 class="band">${t('Kapıların açıldığı yaşlar','The ages when doors open')}</h3>${windows[0]}<div class="folds">${windows.slice(1).join('')}</div>`:''};
+ return {marks,timeline,windows:windows.length?`<h3 class="band">${t('Konulara göre tarihler','Dates by topic')}</h3>${windows[0]}<div class="folds">${windows.slice(1).join('')}</div>`:''};
 }

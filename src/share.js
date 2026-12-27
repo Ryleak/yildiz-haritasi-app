@@ -7,7 +7,7 @@ const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 const site=()=>location.host+location.pathname.replace(/\/(index\.html)?$/,'');
 const link=()=>location.origin+location.pathname+(en?'?lang=en':'');
 const brand=()=>T('Yıldız Haritası','Natal Chart');
-const blocks='#overview,.portrait,.period,#cityReading,#timeline .folds>details,#windows .folds>details,#askAnswer,.syncTop';
+const blocks='#overview,.portrait,.period,#cityReading,#timeline .folds>details,#windows .folds>details,.syncTop';
 const subjects={love:['heart','love','love'],work:['peak','earth','brave'],money:['gem','gold','wow']};
 const doors={18:['heart','love','love'],17:['peak','earth','brave'],3:['heart','love','wink'],20:['home','gold','happy'],19:['plane','air','happy'],5:['sprout','earth','happy']};
 const planetMoods={0:'happy',1:'sleepy',2:'wink',3:'love',4:'brave',5:'wow',6:'brave',7:'wink',8:'sleepy',9:'wow',16:'smile'};
@@ -35,7 +35,7 @@ export function describe(el,birth){
   if(event||!small)kicker=year+' · '+small.split(' · ')[0];else{kicker=year+' · '+title;title=small.split(' · ')[0]}
  }
  else if(el.id==='cityReading'){figure='pin';tone='air';mood='wow';kicker=T('Bana iyi gelen şehirler','Cities and me')}
- else if(el.id==='askAnswer'){figure=el.dataset.figure||'star';tone=el.dataset.tone||'night';mood=el.dataset.mood||'smile';kicker=el.dataset.kicker||T('Haritama sordum','I asked my chart');const raw=el.dataset.share;if(raw)return {title,kicker,text:excerpt(raw),figure,tone,mood}}
+
  else if(el.classList.contains('syncTop')){figure='heart';tone='love';mood='love';kicker=el.dataset.kicker||T('Harita uyumu','Chart compatibility')}
  return {title,kicker,text,figure,tone,mood};
 }
@@ -45,7 +45,7 @@ function decorate(){
   if(el.id==='overview'||el.querySelector(':scope>.share')||!el.querySelector('p'))continue;
   const b=document.createElement('button');
   b.type='button';b.className='share';b.innerHTML=icon;b.title=T('Kartını paylaş','Share as a card');
-  b.setAttribute('aria-label',T('Kartını paylaş: ','Share as a card: ')+clean((el.querySelector('summary')||el.querySelector('h3,h4')).textContent));
+  b.setAttribute('aria-label',T('Kartını paylaş: ','Share as a card: ')+clean((el.querySelector(':scope>summary')||el.querySelector('h3,h4')).textContent));
   el.append(b);
  }
 }

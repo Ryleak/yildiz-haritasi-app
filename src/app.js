@@ -228,7 +228,7 @@ $('language').onclick=()=>{
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 function navigate(){
- const groups={harita:T('Sen','You'),gecisler:T('Zaman ve yer','Time and place'),yontem:T('Hesaplama','Method')};
+ const groups={harita:T('Sen','You'),uyum:T('İlişkiler, yer ve zaman','Relationships, place and time'),yontem:T('Hesaplama','Method')};
  const links=[['harita',T('Haritan','Your chart')],...[...document.querySelectorAll('article h2[id]')].map(el=>[el.id,el.textContent])];
  $('links').innerHTML=links.map(([id,t])=>(groups[id]?'<strong>'+groups[id]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
  function track(){

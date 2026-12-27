@@ -22,7 +22,7 @@ import * as life from '../src/life.js';
 import {lines} from '../src/cities-text.js';
 import {doors,windows} from '../src/windows-text.js';
 import {periodRows,ownTurns,contactKey,contactText,headOf,isDoor} from '../src/periods.js';
-import {answerQuestion,nowCard,questions} from '../src/ask.js';
+import {answerQuestion,questions} from '../src/ask.js';
 import {allPartnerParts,allSynastryTexts,pairCompatibility,synastry} from '../src/synastry.js';
 import {allSynastryTransitTexts} from '../src/synastry-transits.js';
 import {allSynastryProTexts} from '../src/synastry-pro.js';
@@ -60,12 +60,15 @@ test('Okur aynı yorumu iki başlıkta görmez, hesaplar ana metne karışmaz',(
    const natal=render(a,en,'T').split(c.t('Doğum saatin ne kadar önemli?','How much does your birth time matter?'))[0];
    const r=synastry(a.natal[1],b.natal[1],!!(i%2),c,{hasTimeA:!!(i%3),nameA:'Ada',nameB:'Deniz'});
    const html=renderSynastryReport(r,'Ada','Deniz',c).split('<details')[0];
-   assert.equal((natal.match(/<p>/g)||[]).length,6);
+   assert.deepEqual([...natal.matchAll(/data-house="(\d+)"/g)].map(x=>+x[1]),Array.from({length:12},(_,i)=>i+1));
+   assert.equal(new Set([...natal.matchAll(/id="placement-(\d+)"/g)].map(x=>x[1])).size,12);
    assert.equal((html.match(/<p[ >]/g)||[]).length,5);
+   const full=renderSynastryReport(r,'Ada','Deniz',c);
+   assert.equal((full.match(/ → (?:Ada|Deniz) · /g)||[]).length,Number(!!(i%2))+Number(!!(i%3)));
    const prose=(natal+html).replace(/<[^>]+>/g,'\n');
-   assert.doesNotMatch(prose,/stelyum|stellium|kompozit|Juno|profeksiyon|asaletli|retrograde|\d+\. ev\b|°|undefined|\bNaN\b/i);
-   const lines=prose.split(/\n|(?<=[.!?])\s+/).filter(x=>x.length>35);
-   assert.equal(new Set(lines).size,lines.length);
+   assert.doesNotMatch(prose,/stelyum|stellium|kompozit|Juno|profeksiyon|asaletli|retrograde|°|undefined|\bNaN\b/i);
+   const lines=prose.replace(/(\d+)\. ev/g,'$1 ev').split(/\n|(?<=[.!?])\s+/).filter(x=>x.length>35);
+   assert.equal(new Set(lines).size,lines.length,lines.filter((x,i)=>lines.indexOf(x)!==i).join(" / "));
   }
  }
 });
@@ -287,7 +290,7 @@ test('Yaş dönemleri yalnızca kişisel kırılmalardan oluşur, ortak eşik ba
  for(const p of people){
   assert.ok(p.own.length>=10&&p.own.length<=16);
   for(const a of new Set(p.own.map(e=>p.ageAt(e.dates[0]))))count.set(a,(count.get(a)||0)+1);
-  assert.match(p.rows.timeline,/Yalnız sana ait kırılmalar/);
+  assert.match(p.rows.timeline,/Öne çıkan konular/);
   assert.doesNotMatch(p.rows.timeline,/Herkesin geçtiği yaş eşikleri|Satürn dönüşü|Ay düğümü dönüşü/);
   assert.ok((p.rows.timeline.split('<details')[0].match(/<section/g)||[]).length<=6);
  }
@@ -334,24 +337,29 @@ test('Çocuğa aşk ve kariyer, ileri yaşta olana terfi dönemi yazılmaz',()=>
  const rows=periodRows(list,{},b,d=>+d.slice(0,4)-2000,c,{today:'2010-04-01',from:2010});
  const part=t=>rows.windows.split('data-key=').find(x=>x.includes(t+'</'))||'';
  assert.deepEqual([...part('İş ve kariyer').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
- assert.deepEqual([...part('Evlilik ve ortaklık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
- assert.deepEqual([...part('Aşk ve arkadaşlık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30,75]);
+ assert.deepEqual([...part('Ortak kararlar').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
+ assert.deepEqual([...part('Yakınlık ve arkadaşlık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30,75]);
 });
-test('Hızlı sorular iki dilde, klişesiz, muallaksız ve kişiye özel tarihlerle çalışır',()=>{
- const p=person(0);
- const cityPicks=[{topic:'Kariyer',city:'Londra',j:0,i:0,k:0,strength:'Güçlü'},{topic:'Aşk ve evlilik',city:'Lizbon',j:1,i:3,k:3,strength:'Çok güçlü'}];
+test('12 evde burç, yönetici, gezegenler ve ilişki bağlamı iki dilde doğru hesaplanır',()=>{
  for(const en of [false,true]){
   const c=terms(en);
-  for(const q of questions){
-   const ans=answerQuestion(q.id,{birth:p.b,list:p.list,turns:p.turns,solar:p.solar,start:2026,today:'2026-06-01',ageAt:p.ageAt,cityPicks,c});
-   assert.ok(ans.title&&ans.text.length>120,q.id);
-   assert.doesNotMatch(ans.text+ans.html,/undefined|NaN|\[object|\|/);
-   assert.doesNotMatch(ans.text.replace(/\([^)]*\)/g,''),hedge[+en],q.id+' muallak');
-   assert.doesNotMatch(ans.text,cliche[+en],q.id+' kalıp');
-   for(const s of split(ans.text))assert.ok(s.split(/\s+/).length<=27,q.id+' uzun: '+s);
+  for(let i=0;i<24;i++){
+   const birth=sample(time+i*55.5).natal[1],chart=structure(birth);
+   for(const {id,h} of questions){
+    const a=answerQuestion(id,{birth,c});
+    assert.equal(a.s,Math.floor(birth.c[h]/30));
+    assert.equal(a.dest,birth.h[a.r]-1);
+    assert.deepEqual(a.planets,chart.groups[h]);
+    assert.ok(a.title&&a.text.length>95,id);
+    assert.doesNotMatch(a.text+a.why,/undefined|\bNaN\b|\[object|\||\d{4}|evlenecek|eşinle tanış|you will meet/i);
+    assert.doesNotMatch(a.text,hedge[+en],a.text);
+    assert.doesNotMatch(a.text,cliche[+en]);
+    const variants=['general','single','dating','married'].map(context=>answerQuestion(id,{birth,c,context}).text);
+    assert.equal(variants[0],a.text);
+    assert.equal(new Set(variants).size,[4,6,7].includes(h)?4:1);
+    for(const s of split(a.text))assert.ok(s.split(/\s+/).length<=27,id+' uzun '+s);
+   }
   }
-  const card=nowCard({solar:p.solar,present:0,years:p.years,marks:p.rows.marks,today:'2026-06-01',ageAt:p.ageAt,c});
-  assert.ok(card&&!/undefined|NaN/.test(card));
  }
 });
 test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekrar ve kalıp kullanmaz',()=>{
@@ -445,7 +453,7 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   const prose=html.split('<details')[0];
   assert.doesNotMatch(prose,/Kompozit|Transit|Progress|Stelyum|Juno|BiWheel|Kavuşum|\d+\. ev|%|role="tab"/i);
   for(const line of [verdict,...fourPillars.map(p=>p.text),...unifiedTimeline.map(e=>e.text)]){
-   assert.equal(prose.split(line).length,2,line);
+   assert.equal(html.split(line).length,2,line);
   }
   assert.doesNotMatch(html,/undefined|NaN|\[object|style=|\|/);
   // No degree symbols leak outside closed <details class="tech">!

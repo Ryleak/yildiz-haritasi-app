@@ -31,7 +31,7 @@
 <main id="entry">
 <div class="intro">
 <h1>Doğum haritanı çıkar</h1>
-<p>Doğum bilgilerini gir; kişiliğini, aşkı, işini ve önündeki yılları açık bir dille oku.</p>
+<p>Doğum haritandaki 12 evin kişiliğin, ilişkilerin ve iş hayatın hakkında ne anlattığını keşfet.</p>
 <form id="birthForm" autocomplete="off">
 <label>Adın <small>İsteğe bağlı</small><input id="who" placeholder="Nasıl hitap edelim?" maxlength="45"></label>
 <div class="when-field" role="group" aria-labelledby="dayLabel"><span id="dayLabel">Doğum tarihi</span><div class="dates"><select id="birthDay" aria-label="Gün" required></select><select id="birthMonth" aria-label="Ay" required></select><input id="birthYear" aria-label="Yıl" placeholder="Yıl" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div></div>
@@ -62,18 +62,18 @@
 <h1 id="chartTitle" tabindex="-1"></h1>
 <p id="birthInfo"></p>
 <div id="bigThree"></div>
-<nav class="skylinks" aria-label="Kısa yollar"><a href="#uclu">Kişiliğin</a><a href="#hayat">Aşk, iş ve para</a><a href="#uyum">Biriyle uyumun</a><a href="#gecisler">Yaş dönemlerin</a><a href="#yillar">Yıl yıl hayatın</a><a href="#dunya">Şehirlerin</a></nav>
+<nav class="skylinks" aria-label="Kısa yollar"><a href="#uclu">Kişiliğin</a><a href="#hayat">12 ev</a><a href="#acilar">İç dengelerin</a><a href="#uyum">Biriyle uyumun</a><a href="#dunya">Şehirlerin</a><a href="#gecisler">Dönemler</a></nav>
 <h2 id="uclu" class="unseen">Kişiliğin</h2><div id="overview"></div>
 <div id="signature"></div>
-<h2 id="hayat">Aşk, iş ve para</h2><div id="life"></div>
 <div class="actions"><button id="shareTop">Kartını paylaş</button><button id="pdf">PDF indir</button><button id="copy">Özeti kopyala</button><small id="feedback" role="status"></small></div>
-<div id="nowCard" hidden></div>
-<section id="ask" aria-labelledby="askHeading"></section>
 <details id="drawing"><summary>Haritanın çizimini gör</summary><div id="natal"></div></details>
-<h2 id="gecisler">Yaş dönemlerin</h2><p id="period"></p><div id="lifeline"></div><div id="timeline"></div><div id="windows"></div>
-<h2 id="yillar">Yıl yıl hayatın</h2><p id="yearIntro"></p><div id="returns"></div>
-<h2 id="dunya">Şehirlerin</h2><p id="citiesInfo"></p><div id="themes"></div><div id="atlas"></div>
+<h2 id="hayat">Haritandaki 12 ev</h2>
+<div id="ask"></div><div id="life"></div>
+<h2 id="acilar">İç dengelerin</h2><div id="connections"></div>
 <h2 id="uyum">Biriyle uyumun</h2><details class="more"><summary>Bu haritayı başka biriyle karşılaştır</summary><p id="synastryInfo"></p><div id="synastry"></div></details>
+<h2 id="dunya">Şehirlerin</h2><p id="citiesInfo"></p><div id="themes"></div><div id="atlas"></div>
+<h2 id="gecisler">Dönemler</h2><details id="timing" class="more"><summary>Konulara göre dönemleri incele</summary><p id="period"></p><div id="lifeline"></div><div id="timeline"></div><div id="windows"></div>
+<details class="more" id="annual"><summary id="yillar">Belirli bir yılı incele</summary><p id="yearIntro"></p><div id="returns"></div></details></details>
 <h2 id="yontem">Hesap ve yöntem</h2><details class="tech"><summary>Hesap ayrıntısı</summary><p id="coordinates"></p><div id="calculation"></div><h3>Bütün geçişlerin takvimi</h3><div id="trRows"></div><div id="references"></div></details>
 </article></main><button id="up" type="button" class="round" aria-label="Başa dön"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button></div>
 <footer><span>Sembolik yorumlar bilimsel öngörü değildir.</span><div class="footAuthor"><strong>Muhammed AK</strong><a href="https://www.instagram.com/muhammmedak" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/in/muhammed-ak" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/Ryleak" target="_blank" rel="noopener noreferrer">GitHub</a></div><div class="footMeta"><a href="https://github.com/Ryleak/yildiz-haritasi-app" target="_blank" rel="noopener noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></div></footer>
