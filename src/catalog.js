@@ -1,3 +1,4 @@
+import {quickReading} from './synastry-synthesis.js';
 // Measurement-free filterable Signs, Moon, Rising & Deep Compatibility Guide (#guideView).
 // Lets anyone explore 12 Sun × 12 Moon × 12 Rising × Women/Men/General + all 78 Sun pairs deeply without endless scrolling.
 import {en,T} from './language.js';
@@ -37,9 +38,8 @@ export function setupCatalog(host,onBackToForm,tools={}){
   lens:'general',
   signSection:'character',
   matchMode:'chart',
-  aSun:8,aMoon:-1,aRising:-1,aLens:'man',
-  bSun:4,bMoon:-1,bRising:-1,bLens:'woman',
-  matchSection:'overview',
+  aSun:8,aMoon:-1,aRising:-1,aLens:'general',
+  bSun:4,bMoon:-1,bRising:-1,bLens:'general',
   chartForm:{
    aWho:'',aD:'',aM:'',aY:'',aH:'12',aMin:'00',aNoTime:false,aCity:'',aSite:null,
    bWho:'',bD:'',bM:'',bY:'',bH:'12',bMin:'00',bNoTime:false,bCity:'',bSite:null,
@@ -85,7 +85,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    },
    match:{
     h:t('Eş & Harita Uyumu','Partner & Chart Compatibility'),
-    p:t('İki kişinin doğum tarihi, saati ve şehriyle gerçek harita açıları, BiWheel çift çemberi, Kompozit harita, tutulmalar ve 24 aylık ilişki transitlerini çıkar.','Run full two-chart synastry, dual BiWheel, Midpoint Composite chart, eclipses and 24-month relationship transits using exact birth dates and times.')
+    p:t('Birbirinize nasıl yaklaştığınızı, nerede zorlandığınızı ve birlikte nasıl bir hayat kurduğunuzu okuyun.','Explore how you connect, where you disagree and what life together looks like.')
    },
    rectify:{
     h:t('Doğum Saati Bul (Rektifikasyon)','Find Your Birth Time (Rectification)'),
@@ -454,7 +454,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    body=rectFormCard+rectResultHtml;
   }else{
    const modeSwitch=`<div class="syncModeSwitch" role="tablist" aria-label="${t('Uyum modu','Compatibility mode')}">
-    <button type="button" role="tab" data-mmode="chart" aria-selected="${state.matchMode==='chart'}">${t('Tam Harita, Kompozit & Transit (Tarih · Saat)','Full Chart, Composite & Transits (Date · Time)')}</button>
+    <button type="button" role="tab" data-mmode="chart" aria-selected="${state.matchMode==='chart'}">${t('Doğum bilgileriyle uyum','Birth chart compatibility')}</button>
     <button type="button" role="tab" data-mmode="quick" aria-selected="${state.matchMode==='quick'}">${t('Hızlı Burç, Ay & Yükselen','Quick Sun, Moon & Rising')}</button>
    </div>`;
 
@@ -497,8 +497,8 @@ export function setupCatalog(host,onBackToForm,tools={}){
 
     const formCard=`<form id="catSyncForm" class="modernForm astroForm" autocomplete="off">
      <div class="formHero">
-      <h3>${t('Gerçek Doğum Haritası, Kompozit ve Transit Uyumu','Full Birth Chart, Composite & Transit Compatibility')}</h3>
-      <p>${t('İki kişinin kesin gezegen açıları, BiWheel çift çemberi, çift yönlü ev bindirmeleri, tam Kompozit harita, çift ikincil progress, yaklaşan tutulmalar ve 24 aylık ilişki transitleri tarayıcında hesaplanır.','Exact cross-chart aspects, dual BiWheel, bidirectional house overlays, full Midpoint Composite, dual Secondary Progressions, upcoming eclipses and 24-month relationship transits computed locally.')}</p>
+      <h3>${t('Doğum bilgileriniz','Your birth details')}</h3>
+      <p>${t('Bilgileriniz bu tarayıcıda kalır.','Your details stay in this browser.')}</p>
      </div>
      ${personSection('a','1',t('1. Kişi','Person 1'),t('Örneğin Ahmet','For example Alex'))}
      ${personSection('b','2',t('2. Kişi','Person 2'),t('Örneğin Deniz','For example Jordan'))}
@@ -513,7 +513,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
       </div>
      </div>
      <div id="catSyncErr" class="syncErr" role="alert">${esc(state.chartErr)}</div>
-     <button type="submit" id="catSyncSubmit" class="primary"${state.chartBusy?' disabled':''}>${state.chartBusy?t('Haritalar ve transitler hesaplanıyor…','Calculating charts & transits…'):t('Harita, Kompozit ve Transit Uyumunu Hesapla','Calculate Chart, Composite & Transit Match')}</button>
+     <button type="submit" id="catSyncSubmit" class="primary"${state.chartBusy?' disabled':''}>${state.chartBusy?t('Yorum hazırlanıyor…','Preparing your reading…'):t('Uyumumuzu yorumla','Read our compatibility')}</button>
     </form>`;
 
     let resultHtml='';
@@ -528,10 +528,6 @@ export function setupCatalog(host,onBackToForm,tools={}){
    const res=deepPairMatch(aS,bS,aM>=0?aM:null,bM>=0?bM:null,aR>=0?aR:null,bR>=0?bR:null,c);
    const aName=`${zodiac[aS]}${state.aLens==='general'?'':' ('+lensTag(state.aLens)+')'}`;
    const bName=`${zodiac[bS]}${state.bLens==='general'?'':' ('+lensTag(state.bLens)+')'}`;
-
-   const extraTags=[];
-   if(aM>=0||bM>=0)extraTags.push(`${t('Ay:','Moon:')} ${aM>=0?zodiac[aM]:'—'} & ${bM>=0?zodiac[bM]:'—'}`);
-   if(aR>=0||bR>=0)extraTags.push(`${t('Yükselen:','Rising:')} ${aR>=0?zodiac[aR]:'—'} & ${bR>=0?zodiac[bR]:'—'}`);
 
    const compareStudio=`${modeSwitch}<div class="catFilters">
     <div class="catCompareWrap">
@@ -564,143 +560,20 @@ export function setupCatalog(host,onBackToForm,tools={}){
     [t('Huy ve günlük ritim','Temperament & rhythm'),res.scores.rhythm]
    ].map(([lbl,val])=>`<div class="syncBar"><span><b>${lbl}</b><i>${en?val+'%':'%'+val}</i></span><div class="syncMeter"><i data-pct="${val}"></i></div></div>`).join('');
 
-   const mTabs=[
-    ['overview',t('Genel Bakış','Overview')],
-    ['love',t('Aşk ve İlişki','Love & Conflict')],
-    ['marriage',t('Evlilik ve Aile','Marriage & Home')],
-    ['layers',t('Huy, Ay & Yükselen','Moon & Rising')],
-    ['work',t('Arkadaşlık ve İş','Friends & Work')]
-   ].map(([k,lbl])=>`<button type="button" role="tab" data-msec="${k}" aria-selected="${state.matchSection===k}">${lbl}</button>`).join('');
-
-   let mPanel='';
-   if(state.matchSection==='overview'){
-    mPanel=`<section class="portrait">
-     <h3>${res.title} · ${t('Nasıl anlaşırlar?','How do they get along?')}</h3>
-     <small>${res.elemPair} · ${res.modPair}</small>
-     <p>${res.signText}</p>
-    </section>
-    <div class="catTwoCol compareCards">
-     <section class="cmpCard agreeCard">
-      <h4>${t('Huy olarak nerede anlaşırlar?','Where their temperaments click')}</h4>
-      <p>${res.agree}</p>
-     </section>
-     <section class="cmpCard clashCard">
-      <h4>${t('Huy olarak nerede zıtlaşırlar?','Where friction builds up')}</h4>
-      <p>${res.clash}</p>
-     </section>
-    </div>`;
-   }else if(state.matchSection==='love'){
-    mPanel=`<section class="portrait">
-     <h3>${t('Romantik çekim, flört ve tutku dinamiği','Romantic pull, flirting and passion')}</h3>
-     <small>${res.elemPair}</small>
-     <p>${res.chemistry}</p>
-    </section>
-    <section class="portrait">
-     <h3>${t('Tartışma, karar alma ve barışma ritmi','How they argue, decide and make up')}</h3>
-     <small>${res.modPair}</small>
-     <p>${res.conflict}</p>
-    </section>
-    <div class="catTwoCol sideProfileGrid">
-     <section class="portrait sideProfile">
-      <h3>${signFacts[aS].sym} ${aName} · ${t('İlişkide nasıl?','In a relationship')}</h3>
-      <p>${loveBy(aS,state.aLens)}</p>
-     </section>
-     <section class="portrait sideProfile">
-      <h3>${signFacts[bS].sym} ${bName} · ${t('İlişkide nasıl?','In a relationship')}</h3>
-      <p>${loveBy(bS,state.bLens)}</p>
-     </section>
-    </div>`;
-   }else if(state.matchSection==='marriage'){
-    mPanel=`<section class="portrait">
-     <h3>${t('Evlilikte ve aynı evde nasıl bir hayat kurarlar?','Marriage and life under one roof')}</h3>
-     <small>${res.relLabel}</small>
-     <p>${res.marriage}</p>
-    </section>
-    <section class="portrait">
-     <h3>${t('Ortak paydada ne yaparsınız?','What do you build together?')}</h3>
-     <small>${t('Ortak burç enerjisi: ','Shared midpoint sign: ')}${signFacts[res.midSign].sym} ${res.midName}</small>
-     <p>${res.sharedText}</p>
-    </section>
-    <section class="portrait">
-     <h3>${t('Ev düzeni, para ve sorumluluk paylaşımı','Home order, money and shared responsibility')}</h3>
-     <p>${res.moneyHome}</p>
-    </section>`;
-   }else if(state.matchSection==='layers'){
-    const needMoon=aM<0||bM<0;
-    const needRising=aR<0||bR<0;
-    mPanel=`${res.axisNote?`<section class="portrait axisCard"><h3>${t('7. Ev Evlilik Ekseni Çekimi','7th-House Marriage Axis Pull')}</h3><p>${res.axisNote}</p></section>`:''}
-    <section class="portrait">
-     <h3>${t('Ay Burçları · Duygusal ve ev içi uyum','Moon Signs · Emotional and domestic rhythm')}${res.moonTitle?` · ${res.moonTitle}`:''}</h3>
-     ${res.moonText
-      ?`<p>${res.moonText}</p>
-        <div class="catTwoCol sideProfileGrid">
-         <div class="sideProfile"><h4>${signFacts[aM].sym} ${t('1. Kişi Ay','Person 1 Moon')}: ${zodiac[aM]}</h4><p>${say(moonGuide[aM],en)}</p></div>
-         <div class="sideProfile"><h4>${signFacts[bM].sym} ${t('2. Kişi Ay','Person 2 Moon')}: ${zodiac[bM]}</h4><p>${say(moonGuide[bM],en)}</p></div>
-        </div>`
-      :`<div class="inlinePick stackPick">
-         <div><strong>${t('Ay burçlarını ekle, aynı evdeki duygu uyumunu gör','Add both Moon signs to unlock domestic emotional compatibility')}</strong><small>${t('Ay burçları seçildiğinde kırılma, şefkat ve ev içi huzur uyumu puanlara ve yoruma anında eklenir.','Selecting Moon signs updates your scores and unlocks how you handle stress, comfort and home life together.')}</small></div>
-         <div class="inlinePairSelects">
-          <select id="matchAMoonInline" aria-label="${t('1. Kişi Ay burcu','Person 1 Moon')}">${opts(aM,t('1. Kişi Ay...','Person 1 Moon...'))}</select>
-          <select id="matchBMoonInline" aria-label="${t('2. Kişi Ay burcu','Person 2 Moon')}">${opts(bM,t('2. Kişi Ay...','Person 2 Moon...'))}</select>
-         </div>
-        </div>`}
-    </section>
-    <section class="portrait">
-     <h3>${t('Yükselen Karşılaştırması · Dış tempo ve ilk izlenim','Rising Comparison · Lifestyle pace and first impression')}${res.risingTitle?` · ${res.risingTitle}`:''}</h3>
-     ${res.risingText
-      ?`<p>${res.risingText}</p>`
-      :`<div class="inlinePick stackPick">
-         <div><strong>${t('Yükselen burçları ekle, sosyal tempo ve eş eksenini gör','Add both Rising signs to check social pace and partner axis')}</strong><small>${t('Yükselen uyumu günlük yaşam hızınızı ve birbirinizin evlilik eksenine oturup oturmadığınızı gösterir.','Rising signs show how your lifestyles mesh and whether either sign hits the other’s marriage axis.')}</small></div>
-         <div class="inlinePairSelects">
-          <select id="matchARisingInline" aria-label="${t('1. Kişi Yükselen','Person 1 Rising')}">${opts(aR,t('1. Kişi Yükselen...','Person 1 Rising...'))}</select>
-          <select id="matchBRisingInline" aria-label="${t('2. Kişi Yükselen','Person 2 Rising')}">${opts(bR,t('2. Kişi Yükselen...','Person 2 Rising...'))}</select>
-         </div>
-        </div>`}
-    </section>
-    ${needMoon&&needRising?`<div class="catTwoCol sideProfileGrid">
-     <section class="sideProfile"><h4>${signFacts[aS].sym} ${zodiac[aS]} · ${t('Günlük huyu','Daily temperament')}</h4><p>${say(signTemperament[aS],en)}</p></section>
-     <section class="sideProfile"><h4>${signFacts[bS].sym} ${zodiac[bS]} · ${t('Günlük huyu','Daily temperament')}</h4><p>${say(signTemperament[bS],en)}</p></section>
-    </div>`:''}`;
-   }else{
-    mPanel=`<section class="portrait">
-     <h3>${t('Arkadaşlık ve iş ortaklığı uyumu','Friendship and business partnership')}</h3>
-     <small>${res.elemPair} · ${res.modPair}</small>
-     <p>${res.friendsWork}</p>
-    </section>
-    <div class="catTwoCol sideProfileGrid">
-     <section class="sideProfile">
-      <h4>${signFacts[aS].sym} ${zodiac[aS]} · ${t('İş ve çalışma tarzı','Work style')}</h4>
-      <p>${say(workMoney[aS],en)}</p>
-     </section>
-     <section class="sideProfile">
-      <h4>${signFacts[bS].sym} ${zodiac[bS]} · ${t('İş ve çalışma tarzı','Work style')}</h4>
-      <p>${say(workMoney[bS],en)}</p>
-     </section>
-    </div>`;
-   }
-
+   const sections=quickReading(res,aS,bS,aM,bM,aR,bR,c);
+   const profiles=new Map();
+   if(state.aLens!=='general')profiles.set(aName,loveBy(aS,state.aLens));
+   if(state.bLens!=='general')profiles.set(bName,loveBy(bS,state.bLens));
    body=`${compareStudio}
    <article class="catArticle">
-    <div class="catMatchHero">
-     <div class="catMatchTop">
-      <div>
-       <small class="matchRelTag">${res.relLabel}</small>
-       <h2>${signFacts[aS].sym} ${aName} & ${signFacts[bS].sym} ${bName}</h2>
-       <p class="matchVerdict">${res.verdict}${extraTags.length?' · '+extraTags.join(' · '):''}</p>
-      </div>
-      <div class="matchScoreWrap">
-       <div class="matchScorePill"><strong>${en?res.scores.overall+'%':'%'+res.scores.overall}</strong><small>${t('Genel uyum','Overall')}</small></div>
-       <button type="button" id="catShare" class="shareCities">${t('Uyum kartını paylaş','Share match card')}</button>
-      </div>
-     </div>
-     <div class="syncBars">${pillars}</div>
+    <div class="coupleReading">
+     <div class="coupleHeader"><h3>${aName} &amp; ${bName}</h3><button type="button" id="catShare" class="shareCities">${t('Uyum kartını paylaş','Share match card')}</button></div>
+     <p class="coupleLead">${res.signText}</p>
+     ${[...sections,...profiles].map(([title,text])=>`<section><h4>${title}</h4><p>${text}</p></section>`).join('')}
     </div>
-    <div class="catSubNav" role="tablist" aria-label="${t('Uyum bölümleri','Compatibility sections')}">${mTabs}</div>
-    <div class="catPanel">${mPanel}</div>
-    <div class="catCta">
-     <p>${t('Doğum tarihi ve saatlerini biliyorsan sadece burçlarla kalma: gerçek harita açıları, Kompozit harita ve 24 aylık ilişki transitlerini hemen hesapla.','Know their birth dates and times? Go beyond signs with exact cross-aspects, Composite chart and 24-month relationship transits right here.')}</p>
-     <button type="button" data-mmode="chart" class="primary">${t('Tarih & Saatle Transit Uyumu →','Full Chart & Transit Match →')}</button>
-    </div>
+    <details class="tech coupleData"><summary>${t('Uyum puanları','Compatibility scores')}</summary>
+    <p>${t('Genel uyum','Overall')} · ${en?res.scores.overall+'%':'%'+res.scores.overall}</p><div class="syncBars">${pillars}</div></details>
+    <button type="button" data-mmode="chart" class="primary">${t('Doğum bilgileriyle karşılaştır','Compare birth charts')}</button>
    </article>`;
    }
   }
@@ -709,7 +582,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
   for(const el of host.querySelectorAll('[data-pct]'))el.style.width=el.dataset.pct+'%';
   for(const el of host.querySelectorAll('[data-hpct]'))el.style.height=el.dataset.hpct+'%';
 
-  // Wire live city autocomplete, form submission and tabbed synastry viewer when in chart match mode.
+  // Bind the two birth forms and share action.
   if(state.tab==='match'&&state.matchMode==='chart'){
    const f=state.chartForm;
    if(tools.bindCity){
@@ -725,8 +598,8 @@ export function setupCatalog(host,onBackToForm,tools={}){
     hydrateSynastryReport(syncBox,{
      onShare:()=>openCustomCard({
       kicker:`${cr.nameA} & ${cr.nameB} · ${en?res.overall+'%':'%'+res.overall}`,
-      title:`${res.signTitle} · ${res.headline}`,
-      text:res.summary,
+      title:res.signTitle,
+      text:res.synthesis.verdict,
       figure:'heart',tone:'love',mood:'love'
      })
     });
@@ -909,8 +782,6 @@ export function setupCatalog(host,onBackToForm,tools={}){
   if(sun){state.sun=+sun.dataset.sun;render();return}
   const ssec=e.target.closest('[data-ssec]');
   if(ssec){state.signSection=ssec.dataset.ssec;render();return}
-  const msec=e.target.closest('[data-msec]');
-  if(msec){state.matchSection=msec.dataset.msec;render();return}
   const lens=e.target.closest('[data-lens]');
   if(lens){state.lens=lens.dataset.lens;render();return}
   const alens=e.target.closest('[data-alens]');
@@ -930,7 +801,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    state.aSun=state.sun;state.bSun=+pair.dataset.pair;
    state.aMoon=state.moon;state.bMoon=-1;
    state.aRising=state.rising;state.bRising=-1;
-   state.aLens=state.lens;state.matchSection='overview';
+   state.aLens=state.lens;
    state.matchMode='quick';
    state.tab='match';tools.onNavigate?.('match');render();host.scrollIntoView({block:'start'});return;
   }
@@ -976,10 +847,10 @@ export function setupCatalog(host,onBackToForm,tools={}){
   else if(id==='catRising'||id==='catRisingInline'){state.rising=v;render()}
   else if(id==='matchASun'){state.aSun=v;render()}
   else if(id==='matchBSun'){state.bSun=v;render()}
-  else if(id==='matchAMoon'||id==='matchAMoonInline'){state.aMoon=v;render()}
-  else if(id==='matchBMoon'||id==='matchBMoonInline'){state.bMoon=v;render()}
-  else if(id==='matchARising'||id==='matchARisingInline'){state.aRising=v;render()}
-  else if(id==='matchBRising'||id==='matchBRisingInline'){state.bRising=v;render()}
+  else if(id==='matchAMoon'){state.aMoon=v;render()}
+  else if(id==='matchBMoon'){state.bMoon=v;render()}
+  else if(id==='matchARising'){state.aRising=v;render()}
+  else if(id==='matchBRising'){state.bRising=v;render()}
  };
 
  return {
@@ -991,7 +862,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    state.tab=page;
    render();
   },
-  openPair(a,b){state.aSun=a;state.bSun=b;state.matchSection='overview';state.matchMode='quick';state.tab='match';tools.onNavigate?.('match');render()},
+  openPair(a,b){state.aSun=a;state.bSun=b;state.matchMode='quick';state.tab='match';tools.onNavigate?.('match');render()},
   openRectify({who='',dayStr='',site=null,cityText=''}={}){
    const rf=state.rectForm;
    if(who&&!rf.who)rf.who=who;

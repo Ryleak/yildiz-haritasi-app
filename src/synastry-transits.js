@@ -481,7 +481,7 @@ export function analyzeRelationshipTransits(rel,a,b,hasTimeA,hasTimeB,nameA,name
     ?t('Kalıcı Söz & Çimento Penceresi (Satürn)','Lasting Vows & Structure Window (Saturn)')
     :'';
    const item={
-    t:ts[0],p,who,k,ang,pri,isNow,commitKind,commitBadge,
+    t:ts[0],dates:ts,p,who,k,ang,pri,isNow,commitKind,commitBadge,
     when:months,
     tag:commitBadge||say(meta.tag,en),
     cls:commitKind==='jupiter'?'tr-good':commitKind==='saturn'?'tr-sat':meta.cls,
@@ -561,7 +561,7 @@ export function analyzeMeetingChart(meet,a,b,comp,hasTimeA,hasTimeB,nameA,nameB,
 
  const skyStrip=`${t('Güneş','Sun')} ${zodiac[sign(meet.x[0])]} · ${t('Ay','Moon')} ${zodiac[sign(meet.x[1])]} · ${t('Venüs','Venus')} ${zodiac[sign(meet.x[3])]} · ${t('Mars','Mars')} ${zodiac[sign(meet.x[4])]}`;
  return {
-  dateStr:meetDateStr,
+  dateStr:meetDateStr,phaseKey,
   phaseName,
   skyStrip,
   phaseText:say(meetPhaseText[phaseKey],en),

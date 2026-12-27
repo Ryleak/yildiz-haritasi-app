@@ -31,6 +31,7 @@ import {allRectifyTexts,firdariaAt,formatRectifyHit,rectifyBirthTime} from '../s
 import {allMasterAstroTexts} from '../src/master-astro.js';
 import {allYearConcreteTexts} from '../src/year-events-concrete.js';
 import {allCoupleSynthesisTexts} from '../src/synastry-synthesis.js';
+import {coupleCalendar} from '../src/couple-calendar.js';
 import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
 import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
 import {allYearSynthesisTexts} from '../src/year-synthesis.js';
@@ -51,6 +52,29 @@ function render(sky,en,who){
  }finally{delete globalThis.document}
 }
 const confidential=html=>assert.doesNotMatch(html,/data-(book|page)|[.]pdf|PDF [0-9]|#ref-|#page=|<a [^>]*href="(?!#)/);
+test('Okur aynı yorumu iki başlıkta görmez, hesaplar ana metne karışmaz',()=>{
+ for(const en of [false,true]){
+  const c=terms(en);
+  for(let i=0;i<36;i++){
+   const a=sample(time+i*93.9),b=i%6?sample(time-i*115.5):a;
+   const natal=render(a,en,'T').split(c.t('Doğum saatin ne kadar önemli?','How much does your birth time matter?'))[0];
+   const r=synastry(a.natal[1],b.natal[1],!!(i%2),c,{hasTimeA:!!(i%3),nameA:'Ada',nameB:'Deniz'});
+   const html=renderSynastryReport(r,'Ada','Deniz',c).split('<details')[0];
+   assert.equal((natal.match(/<p>/g)||[]).length,6);
+   assert.equal((html.match(/<p[ >]/g)||[]).length,5);
+   const prose=(natal+html).replace(/<[^>]+>/g,'\n');
+   assert.doesNotMatch(prose,/stelyum|stellium|kompozit|Juno|profeksiyon|asaletli|retrograde|\d+\. ev\b|°|undefined|\bNaN\b/i);
+   const lines=prose.split(/\n|(?<=[.!?])\s+/).filter(x=>x.length>35);
+   assert.equal(new Set(lines).size,lines.length);
+  }
+ }
+});
+test('İlişki takvimi aynı konuyu ve ayı tek kez gösterir',()=>{
+ const rel={now:{t:2460000}},first={p:6,k:1,t:2460010,pri:9};
+ const tr={timeline:[first,{...first,p:7,pri:7},{...first,t:2460080},{...first,p:8,t:2460110}]};
+ const {unifiedTimeline}=coupleCalendar(tr,[],rel,null,terms(false));
+ assert.deepEqual(unifiedTimeline.map(e=>e.dedupKey),['home','trust']);
+});
 test('Ad veya biyografi raporun içeriğini değiştirmez',()=>{
  for(const en of [false,true]){
  const data=sample(),one=render(data,en,'EXAMPLE-PRIVATE');
@@ -407,7 +431,10 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   assert.ok(fullRes.biWheel.includes('viewBox="-264 -264 528 528"')&&fullRes.techTable.includes('<details class="tech')&&fullRes.techTable.includes('Juno'));
   assert.ok(fullRes.overlays.bInA.length>=3&&fullRes.overlays.aInB.length>=3);
   assert.ok(fullRes.transits.timeline.length>0&&Array.isArray(fullRes.transits.commitmentWindows));
-  assert.ok(fullRes.synthesis&&fullRes.synthesis.verdict.length>120&&fullRes.synthesis.strengths.length>=2&&fullRes.synthesis.watchouts.length>=1&&fullRes.synthesis.fourPillars.length===4&&fullRes.synthesis.actions.length===4&&fullRes.synthesis.unifiedTimeline.length>0);
+  const {verdict,fourPillars,unifiedTimeline}=fullRes.synthesis;
+  assert.ok(verdict.length>120&&unifiedTimeline.length>0);
+  assert.deepEqual(fourPillars.map(p=>p.id),['passion','home','talk','marriage']);
+  assert.ok(fourPillars.every(p=>p.text.length>150&&split(p.text).length>=4));
   // Zero duplicate transit cards between commitmentWindows and general 24-month timeline!
   const cKeys=new Set(fullRes.transits.commitmentWindows.map(x=>`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`));
   assert.ok(fullRes.transits.timeline.every(x=>!cKeys.has(`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`)));
@@ -415,6 +442,11 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   assert.equal(new Set(uKeys).size,uKeys.length);
   assert.ok(fullRes.meeting&&fullRes.meeting.phaseName&&fullRes.meeting.phaseText.length>100);
   const html=renderSynastryReport(fullRes,'Ahmet','Deniz',c);
+  const prose=html.split('<details')[0];
+  assert.doesNotMatch(prose,/Kompozit|Transit|Progress|Stelyum|Juno|BiWheel|Kavuşum|\d+\. ev|%|role="tab"/i);
+  for(const line of [verdict,...fourPillars.map(p=>p.text),...unifiedTimeline.map(e=>e.text)]){
+   assert.equal(prose.split(line).length,2,line);
+  }
   assert.doesNotMatch(html,/undefined|NaN|\[object|style=|\|/);
   // No degree symbols leak outside closed <details class="tech">!
   assert.doesNotMatch(html.replace(/<details class="tech[\s\S]*?<\/details>/g,''),/°/);
