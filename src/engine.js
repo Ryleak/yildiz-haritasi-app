@@ -4,6 +4,13 @@ const diff=(a,b)=>wrap(a-b+180)-180;
 const deg=x=>Math.floor(wrap(x)/30);
 const planets=[0,1,2,3,4,5,6,7,8,9,11,15,12]; // true node, Chiron, mean apogee
 const flags=4|256; // Moshier + speed
+function calcJuno(s,t){
+ try{
+  const r=s.calc_ut(t,19,2|256); // SE_JUNO = 19 via bundled Swiss Ephemeris asteroid table
+  if(r&&Number.isFinite(r[0])&&!s.getLastError())return {lon:wrap(r[0]),v:Number.isFinite(r[3])?r[3]:0};
+ }catch{}
+ return null;
+}
 export function aspects(x,v){
  const rows=[];
  for(let a=0;a<10;a++) for(let b=a+1;b<x.length;b++){
@@ -18,7 +25,7 @@ export function aspects(x,v){
  }
  return rows.sort((a,b)=>a[3]-b[3]);
 }
-export function chart(s,t,site){
+export function chart(s,t,site,withJuno=true){
  const {city,lat,lon}=site;
  const {cusps,ascmc:a}=s.houses(t,lat,lon,'P');
  const fallback=!!s.getLastError();
@@ -32,7 +39,9 @@ export function chart(s,t,site){
  const w=x.map(l=>1+(12+deg(l)-deg(a[0]))%12);
  if(h.includes(0)||!x.every(Number.isFinite))throw Error('house range');
  const eq=x.slice(0,10).map((_,p)=>Array.from(s.calc_ut(t,p,4|2048).slice(0,2)));
- return {city,t,x,c,v,h,w,alt,eq,fallback,gst:s.sidtime(t)*15,aspects:aspects(x,v)};
+ const jr=withJuno?calcJuno(s,t):null;
+ const juno=jr?{lon:jr.lon,v:jr.v,h:1+c.findIndex((z,i)=>wrap(jr.lon-z)<wrap(c[(i+1)%12]-z))}:null;
+ return {city,t,x,c,v,h,w,alt,eq,fallback,gst:s.sidtime(t)*15,aspects:aspects(x,v),juno};
 }
 // Secondary Progressed state for a given age (1 day after birth = 1 year, cast at natal birthplace).
 export function progressedYear(s,b,home,age){
@@ -86,7 +95,7 @@ export function progressedYear(s,b,home,age){
  };
 }
 export function calculate(s,{jd,home,base,locations,birthYear,start}){
- const natal=[-10,0,10].map(m=>chart(s,jd+m/1440,home));
+ const natal=[-10,0,10].map(m=>chart(s,jd+m/1440,home,m===0));
  const b=natal[1];
  b.light=s.pheno_ut(jd,1,4)[1];
  // Readings of the years ahead speak of work and love, so they begin at eighteen and stop at a hundred. An adult also looks back to fifteen.
@@ -96,12 +105,12 @@ export function calculate(s,{jd,home,base,locations,birthYear,start}){
   // One full revolution per tropical year, including New Year and leap day birthdays.
   const t=s.solcross_ut(b.x[0],jd+age*365.2422-3,4);
   if(Math.abs(diff(s.calc_ut(t,0,4)[0],b.x[0]))>.00002)throw Error('solar crossing');
-  const a=chart(s,t,base);
+  const a=chart(s,t,base,false);
   a.age=age;a.year=year;
   a.prog=progressedYear(s,b,home,age);
   return a;
  });
- const rel=locations.map(site=>chart(s,jd,site));
+ const rel=locations.map(site=>chart(s,jd,site,false));
  const places=Object.fromEntries(locations.map(r=>[r.city,[r.lat,r.lon]]));
  return {natal,solar,rel,places};
 }
@@ -205,7 +214,9 @@ export function compositeChart(a,b,hasTimeA=true,hasTimeB=true){
   }
  }
  compAspects.sort((u,v)=>u[3]-v[3]);
- return {x,c,h,hasAsc,aspects:compAspects};
+ const jLon=a.juno&&b.juno?mid(a.juno.lon,b.juno.lon):null;
+ const juno=jLon!=null?{lon:jLon,h:c?1+((deg(jLon)-deg(x[16])+12)%12):null}:null;
+ return {x,c,h,hasAsc,aspects:compAspects,juno};
 }
 
 // Planetary longitudes and daily speeds at a given Julian Day (used for live sky & relationship start/meeting date).
@@ -222,8 +233,10 @@ export function relationshipTransits(s,a,b,hasTimeA,hasTimeB,nowJd,years=2){
  const now=skyAt(s,nowJd);
  const targets=[];
  for(const k of comp.hasAsc?[0,1,3,4,16]:[0,1,3,4])if(comp.x[k]!=null)targets.push({who:'comp',k,lon:comp.x[k]});
+ if(comp.juno)targets.push({who:'comp',k:19,lon:comp.juno.lon});
  for(const [who,ch,hasT] of [['a',a,hasTimeA],['b',b,hasTimeB]]){
   for(const k of hasT?[0,1,3,4,16]:[0,1,3,4])if(ch.x[k]!=null)targets.push({who,k,lon:ch.x[k]});
+  if(ch.juno)targets.push({who,k:19,lon:ch.juno.lon});
  }
  const begin=nowJd-45,end=nowJd+years*365.25,step=4;
  const hits=[];
@@ -233,7 +246,8 @@ export function relationshipTransits(s,a,b,hasTimeA,hasTimeB,nowJd,years=2){
   while(t<end){
    const to=Math.min(end,t+step),w=pos(to);
    for(const tgt of targets){
-    const angs=tgt.who==='comp'?[0,90,120,180]:(p===5?[0,120,180]:[0,90,180]);
+    if(tgt.k===19&&p!==5&&p!==6)continue;
+    const angs=tgt.k===19?[0,120]:tgt.who==='comp'?[0,90,120,180]:(p===5?[0,120,180]:p===6?[0,90,120,180]:[0,90,180]);
     for(const ang of angs){
      for(const off of ang%180?[ang,-ang]:[ang]){
       const goal=wrap(tgt.lon+off),x0=diff(u,goal),x1=diff(w,goal);
@@ -265,6 +279,7 @@ export function relationshipTransits(s,a,b,hasTimeA,hasTimeB,nowJd,years=2){
      const eclLon=kind==='solar'?sunLon:moonLon;
      let best=null;
      for(const tgt of targets){
+      if(tgt.k===19)continue;
       const d=Math.abs(diff(eclLon,tgt.lon));
       for(const ang of [0,180,90]){
        const err=Math.abs(d-ang);

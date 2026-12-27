@@ -10,7 +10,7 @@ import {
  compAscSign,compAspectText,compMarsSign,compMoonSign,compVenusSign,extraPairNotes
 } from './synastry-transits.js';
 import {
- analyzeCoreAxes,analyzeDualProgress,analyzeEclipses,analyzeElements,
+ analyzeCoreAxes,analyzeDualProgress,analyzeEclipses,analyzeElements,analyzeJuno,
  analyzeSeventhAndReceptions,biWheelSvg,compNodeSign,compSunHouse,deepPointNotes,techTableHtml
 } from './synastry-pro.js';
 
@@ -397,9 +397,10 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
   aspects:compAspects
  };
 
- // Professional layers: 4-Axis Core Diagnostic, 7th-House Rulers & Receptions, Element Balance, Dual Progress, Eclipses, BiWheel & Tech Table!
+ // Professional layers: 4-Axis Core Diagnostic, 7th-House Rulers & Receptions, Juno Marriage Axis, Element Balance, Dual Progress, Eclipses, BiWheel & Tech Table!
  const coreAxes=analyzeCoreAxes(birthA,birthB,cross,hasTimeA,hasTimeB,nameA,nameB,c);
  const seventhAndReceptions=analyzeSeventhAndReceptions(birthA,birthB,hasTimeA,hasTimeB,nameA,nameB,c);
+ const juno=analyzeJuno(birthA,birthB,comp,hasTimeA,hasTimeB,nameA,nameB,c);
  const elements=analyzeElements(birthA,birthB,c);
  const dualProgress=analyzeDualProgress(opts.rel?.progA,opts.rel?.progB,hasTimeA,hasTimeB,nameA,nameB,c);
  const eclipses=analyzeEclipses(opts.rel?.eclipses,nameA,nameB,c);
@@ -442,6 +443,7 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
   composite,
   coreAxes,
   seventhAndReceptions,
+  juno,
   elements,
   dualProgress,
   eclipses,

@@ -118,7 +118,31 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
  const recepHtml=res.seventhAndReceptions?.receptions?.length
   ?`<div class="receptionNote">${res.seventhAndReceptions.receptions.map(r=>`<p>${r}</p>`).join('')}</div>`:'';
 
- const tabHouses=seventhHtml+recepHtml+ovBlock+risingBlock+profilesBlock;
+ const juno=res.juno;
+ const junoHtml=juno
+  ?`<div class="junoBlock">
+     <h4 class="syncSubHead">${t('Juno · Evlilik, Sadakat ve Eş Modeli','Juno · Marriage, Devotion & Partner Ideal')}</h4>
+     <div class="catTwoCol sideProfileGrid">
+      <section class="portrait sideProfile">
+       <h4>${nameA} Juno: ${juno.aSign}${juno.aHouse?` · ${t(`${juno.aHouse}. ev`,`H${juno.aHouse}`)}`:''}</h4>
+       <small>${t('Uzun vadede aradığı eş modeli','Long-term spouse ideal')}</small>
+       <p>${juno.aText}</p>
+      </section>
+      <section class="portrait sideProfile">
+       <h4>${nameB} Juno: ${juno.bSign}${juno.bHouse?` · ${t(`${juno.bHouse}. ev`,`H${juno.bHouse}`)}`:''}</h4>
+       <small>${t('Uzun vadede aradığı eş modeli','Long-term spouse ideal')}</small>
+       <p>${juno.bText}</p>
+      </section>
+     </div>
+     ${juno.hits.length?`<div class="junoHits">${juno.hits.map(h=>`
+      <section class="portrait syncAspectCard">
+       <div class="syncAspHead"><h3>${h.title}</h3><span class="syncPill ${h.soft?'tr-good':'tr-sat'}">${h.soft?t('Evlilik uyumu','Marriage harmony'):t('Sınır & özen dersi','Boundary & care')}</span></div>
+       <small>${h.cap}</small>
+       <p>${h.text}</p>
+      </section>`).join('')}</div>`:''}
+    </div>`:'';
+
+ const tabHouses=seventhHtml+recepHtml+junoHtml+ovBlock+risingBlock+profilesBlock;
 
  // Tab 4: Full Midpoint Composite Chart (Sun Sign + House, Moon, Venus, Mars, Ascendant, North Node & Internal Aspects)
  const comp=res.composite;
@@ -145,6 +169,7 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
    ${comp.ascText?`<section class="portrait sideProfile"><h4>${t('Dışarıya nasıl görünürsünüz?','How others see you')} · ${comp.ascSign}</h4><p>${comp.ascText}</p></section>`:''}
   </div>
   ${comp.nodeText?`<section class="portrait blendCard"><h3>${t('Ortak büyüme yönünüz · Kompozit Kuzey Ay Düğümü','Your shared growth direction · Composite North Node')} (${comp.nodeSign})</h3><p>${comp.nodeText}</p></section>`:''}
+  ${juno?.compText?`<section class="portrait blendCard"><h3>${t('Ortak bağlılık ve evlilik dili · Kompozit Juno','Shared marriage & commitment style · Composite Juno')} (${juno.compSign}${juno.compHouse?` · ${t(`${juno.compHouse}. ev`,`H${juno.compHouse}`)}`:''})</h3><p>${juno.compText}</p></section>`:''}
   ${compAspHtml}`;
 
  // Tab 5: Dual Secondary Progress + Live Sky + Eclipses + Meeting Chart + 24-Month Relationship Transits
@@ -189,6 +214,17 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
      ${meet.topHits.length?`<div class="meetHits"><small>${t('O gün gökyüzünün haritalarınıza yaptığı en keskin dokunuşlar:','Tightest sky contacts hitting your charts on that day:')}</small><ul>${meet.topHits.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
     </div>`:'';
 
+ const commitHtml=tr?.commitmentWindows?.length
+  ?`<div class="syncTrBlock commitBox">
+     <h4 class="syncSubHead">${t('Önümüzdeki 24 Ayda Öne Çıkan Ciddi Adım, Söz & Evlilik Pencereleri','Standout Commitment, Vows & Marriage Windows (Next 24 Months)')}</h4>
+     <ul class="lunationList">${tr.commitmentWindows.map(h=>`
+      <li class="lunationItem${h.isNow?' isNow':''}">
+       <div class="lunTop"><span class="syncPill ${h.cls}">${h.commitBadge}</span><strong>${h.when}</strong>${h.isNow?`<b class="lunState now">${t('Şu an aktif','Active now')}</b>`:''}</div>
+       <div class="lunWhere">${h.title} · <small>${h.sub}</small></div>
+       <div class="lunVerdict">${h.text}</div>
+      </li>`).join('')}</ul>
+    </div>`:'';
+
  const upHtml=tr?.timeline?.length
   ?`<div class="syncTrBlock">
      <h4 class="syncSubHead">${t('Önümüzdeki 24 ayın kritik ilişki transitleri','Key relationship transits over the next 24 months')}</h4>
@@ -200,9 +236,9 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{activeTab='overvie
       </li>`).join('')}</ul>
     </div>`:'';
 
- const tabTransits=dualProgHtml+liveHtml+eclHtml+meetHtml+upHtml;
+ const tabTransits=dualProgHtml+commitHtml+liveHtml+eclHtml+meetHtml+upHtml;
 
- const liveCount=(tr?.live?.length||0)+(res.eclipses?.length||0)+(meet?1:0);
+ const liveCount=(tr?.live?.length||0)+(tr?.commitmentWindows?.length||0)+(res.eclipses?.length||0)+(meet?1:0);
  const tabs=[
   ['overview',t('Genel Bakış','Overview')],
   ['aspects',t(`Harita Açıları (${res.highlights.length})`,`Cross-Aspects (${res.highlights.length})`)],

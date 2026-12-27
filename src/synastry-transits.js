@@ -358,13 +358,19 @@ export const meetRetroText={
  mercury:'Karşılaşma gününde Merkür geri hareketteydi; ilk dönemlerde yanlış anlaşılmalar, plan değişiklikleri ya da yarım kalan konuşmalar öne çıkar. Sözleri ve kararları açıkça teyit ederek yürümek aradaki iletişimi hızla sağlamlaştırır.|Mercury stood retrograde on your meeting date, spotlighting early misreadings, shifting schedules or unfinished conversations. Confirming plans and intentions clearly turns communication into a real asset.'
 };
 
-// Analyze live sky right now + upcoming 24-month relationship transits!
+// 7. Special Commitment & Marriage Timing Windows (Jupiter / Saturn activating Venus, Mars, Sun, Rising/7th or Juno).
+export const commitmentText={
+ jupiter:'Jüpiter’in bu geçişi nişan, evlilik, aynı eve taşınma ve birlikte yeni bir düzen kurma açısından en sıcak ve bereketli zaman pencerelerinden birini açar. Ertelenen ciddi kararları neşeyle somutlaştırmak ve paylaşımı büyütmek bu dönemde doğal biçimde akar.|This Jupiter transit opens one of the warmest, most fertile windows for engagement, marriage, moving in together or formalising shared plans. Turning postponed commitments into joyful reality flows naturally during this period.',
+ saturn:'Satürn’ün bu destekleyici geçişi ilişkiye uzun ömürlü bir çimento, resmi söz ve yıllara dayanan sağlam bir omurga kazandırır. Geçici heyecanların ötesine geçip birlikte kalıcı bir gelecek kurma kararları bu pencerede taş gibi oturur.|This supportive Saturn transit lays lasting cement beneath your bond, backing formal vows and durable long-term structure. Decisions to build a permanent shared future lock cleanly into place during this window.'
+};
+
+// Analyze live sky right now + upcoming 24-month relationship transits + Commitment/Marriage Windows!
 export function analyzeRelationshipTransits(rel,a,b,hasTimeA,hasTimeB,nameA,nameB,c){
  if(!rel)return null;
  const {t,en,name,kinds}=c;
  const comp=rel.comp;
  const targetLabel=(who,k)=>{
-  const pt=k===16?t('Yükselen / Eş ekseni','Rising / Partner axis'):name[k];
+  const pt=k===19?'Juno':k===16?t('Yükselen / Eş ekseni','Rising / Partner axis'):name[k];
   if(who==='comp')return t(`Kompozit ${pt}`,`Composite ${pt}`);
   return `${who==='a'?nameA:nameB} ${pt}`;
  };
@@ -373,13 +379,17 @@ export function analyzeRelationshipTransits(rel,a,b,hasTimeA,hasTimeB,nameA,name
  const nowHits=[];
  const liveTargets=[
   ...(comp.hasAsc?[0,1,3,4,16]:[0,1,3,4]).filter(k=>comp.x[k]!=null).map(k=>({who:'comp',k,lon:comp.x[k]})),
+  ...(comp.juno?[{who:'comp',k:19,lon:comp.juno.lon}]:[]),
   ...(hasTimeA?[0,1,3,4,16]:[0,1,3,4]).map(k=>({who:'a',k,lon:a.x[k]})),
-  ...(hasTimeB?[0,1,3,4,16]:[0,1,3,4]).map(k=>({who:'b',k,lon:b.x[k]}))
+  ...(a.juno?[{who:'a',k:19,lon:a.juno.lon}]:[]),
+  ...(hasTimeB?[0,1,3,4,16]:[0,1,3,4]).map(k=>({who:'b',k,lon:b.x[k]})),
+  ...(b.juno?[{who:'b',k:19,lon:b.juno.lon}]:[])
  ];
  for(const p of [5,6,7,8,9,3,4,10]){
   const orb=p>=5&&p<=9?3.5:2.5;
-  const angs=p>=5&&p<=9?[0,90,120,180]:[0,120,180];
   for(const tgt of liveTargets){
+   if(tgt.k===19&&p!==5&&p!==6)continue;
+   const angs=tgt.k===19?[0,120]:p>=5&&p<=9?[0,90,120,180]:[0,120,180];
    const d=Math.abs(diff(rel.now.x[p],tgt.lon));
    for(const ang of angs){
     const err=Math.abs(d-ang);
@@ -430,30 +440,42 @@ export function analyzeRelationshipTransits(rel,a,b,hasTimeA,hasTimeB,nameA,name
   else list.push([h.t]);
   groups.set(key,list);
  }
- const timeline=[];
+ const timeline=[],commitPool=[];
+ const commitPts=new Set([0,3,4,16,19]);
  for(const [key,spans] of groups){
   const [pStr,who,kStr,angStr]=key.split('-');
   const p=+pStr,k=+kStr,ang=+angStr;
   for(const ts of spans){
-   const pri=(who==='comp'?4:1.6)+({9:3.2,7:2.8,6:2.6,8:2.4,5:2.2}[p]||1)+(ang===0?1:ang===180||ang===90?.6:.4);
+   const isJupCommit=p===5&&commitPts.has(k)&&(ang===0||ang===120||ang===180);
+   const isSatCommit=p===6&&commitPts.has(k)&&(ang===0||ang===120);
+   const commitKind=isJupCommit?'jupiter':isSatCommit?'saturn':null;
+   const pri=(who==='comp'?4:1.6)+({9:3.2,7:2.8,6:2.6,8:2.4,5:2.2}[p]||1)+(ang===0?1:ang===180||ang===90?.6:.4)+(k===19?1.1:0)+(commitKind?.8:0);
    const hard=ang===90||ang===180?1:0;
    const months=[...new Set(ts.map(x=>month(toIso(x),en)))].join(' · ');
    const isNow=ts[0]-45<=rel.now.t&&ts.at(-1)+45>=rel.now.t;
    const meta=relTransitMeta[p];
-   timeline.push({
-    t:ts[0],p,who,k,ang,pri,isNow,
+   const commitBadge=commitKind==='jupiter'
+    ?t('Ciddi Adım & Evlilik Penceresi (Jüpiter)','Commitment & Marriage Window (Jupiter)')
+    :commitKind==='saturn'
+    ?t('Kalıcı Söz & Çimento Penceresi (Satürn)','Lasting Vows & Structure Window (Saturn)')
+    :'';
+   const item={
+    t:ts[0],p,who,k,ang,pri,isNow,commitKind,commitBadge,
     when:months,
-    tag:say(meta.tag,en),
-    cls:meta.cls,
+    tag:commitBadge||say(meta.tag,en),
+    cls:commitKind==='jupiter'?'tr-good':commitKind==='saturn'?'tr-sat':meta.cls,
     title:`${t('Transit','Transiting')} ${name[p]} – ${targetLabel(who,k)}`,
     sub:`${kinds[ang]} · ${who==='comp'?t('Ortak Kompozit Harita','Shared Composite Chart'):t('Kişisel İlişki Noktası','Personal Relationship Point')}`,
-    text:say(relTransitText[p][hard],en)
-   });
+    text:commitKind?say(commitmentText[commitKind],en):say(relTransitText[p][hard],en)
+   };
+   timeline.push(item);
+   if(commitKind)commitPool.push(item);
   }
  }
- // Keep up to 10 highest-impact windows sorted chronologically!
+ // Keep up to 10 highest-impact windows sorted chronologically, plus top 4 Commitment/Marriage windows!
  const picked=timeline.sort((u,v)=>v.pri-u.pri).slice(0,10).sort((u,v)=>u.t-v.t);
- return {live,timeline:picked};
+ const commitmentWindows=commitPool.sort((u,v)=>v.pri-u.pri).slice(0,4).sort((u,v)=>u.t-v.t);
+ return {live,timeline:picked,commitmentWindows};
 }
 
 // Analyze optional Meeting / Relationship Start Date sky against A, B & Composite!
@@ -525,5 +547,6 @@ export const allSynastryTransitTexts=()=>[
  ...Object.values(compAspectText).flatMap(([,g,h])=>h?[g,h]:[g]),
  ...Object.values(relTransitText).flat(),
  ...Object.values(meetPhaseText),
- ...Object.values(meetRetroText)
+ ...Object.values(meetRetroText),
+ ...Object.values(commitmentText)
 ];

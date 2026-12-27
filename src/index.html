@@ -18,7 +18,13 @@
 <header id="baslangic">
 <button id="menu" class="round" hidden aria-label="Bölümler" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 <a class="brand" href="#baslangic"><img src="./star.svg" width="35" height="35" alt="">Yıldız Haritası</a><span id="here" aria-hidden="true"></span>
-<div class="spacer"></div><button id="find" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Ara</button><button id="catalogBtn" type="button">Burçlar</button><button id="language" type="button">EN</button>
+<nav class="topNav" id="topNav" aria-label="Ana menü">
+ <a href="#haritam" data-page="home" aria-current="page">Doğum Haritası</a>
+ <a href="#burclar" data-page="sign">Burç Rehberi</a>
+ <a href="#uyum-hesapla" data-page="match">Eş &amp; Harita Uyumu</a>
+ <a href="#saat-bul" data-page="rectify">Doğum Saati Bul</a>
+</nav>
+<div class="spacer"></div><button id="find" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Ara</button><button id="language" type="button">EN</button>
 <button id="info">Nasıl çalışır?</button>
 <button class="round" id="theme" aria-label="Koyu tema" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.4a9 9 0 1 0 10.5 10.6Z"/></svg></button>
 </header>

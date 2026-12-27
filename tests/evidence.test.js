@@ -393,31 +393,37 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   assert.equal(fullRes.coreAxes.length,4);
   assert.equal(fullRes.elements.elems.length,4);
   assert.equal(fullRes.seventhAndReceptions.seventh.length,2);
+  assert.ok(a0.juno&&b0.juno&&comp0.juno&&fullRes.juno&&fullRes.juno.aSign&&fullRes.juno.bSign&&fullRes.juno.compSign);
   assert.ok(fullRes.dualProgress&&fullRes.dualProgress.text.length>80);
-  assert.ok(fullRes.biWheel.includes('<svg')&&fullRes.techTable.includes('<details class="tech'));
+  assert.ok(fullRes.biWheel.includes('<svg')&&fullRes.techTable.includes('<details class="tech')&&fullRes.techTable.includes('Juno'));
   assert.equal(fullRes.overlays.bInA.length,3);
   assert.equal(fullRes.overlays.aInB.length,3);
-  assert.ok(fullRes.transits.timeline.length>0);
+  assert.ok(fullRes.transits.timeline.length>0&&Array.isArray(fullRes.transits.commitmentWindows));
   assert.ok(fullRes.meeting&&fullRes.meeting.phaseName&&fullRes.meeting.phaseText.length>100);
   const html=renderSynastryReport(fullRes,'Ahmet','Deniz',c);
   assert.doesNotMatch(html,/undefined|NaN|\[object|style=|\|/);
   // No degree symbols leak outside closed <details class="tech">!
   assert.doesNotMatch(html.replace(/<details class="tech[\s\S]*?<\/details>/g,''),/°/);
-  // 5-method Birth Time Rectification engine check across 24h window!
+  // 7-method Birth Time Rectification engine check across 24h window AND narrow minute range (17:40-17:59)!
   const dayStartJd=swe.julday(1990,6,15,0)-3/24;
-  const rectRes=rectifyBirthTime(swe,{
-   dayStartJd,site:home,startMin:0,endMin:1436,career:'tech',
-   events:[
-    {type:'abroad',jd:swe.julday(2012,9,18,12),dateStr:'18.09.2012',note:'Üniversite'},
-    {type:'career',jd:swe.julday(2016,4,10,12),dateStr:'10.04.2016',note:'Terfi'},
-    {type:'marriage',jd:swe.julday(2019,7,20,12),dateStr:'20.07.2019',note:'Nikâh'},
-    {type:'move',jd:swe.julday(2022,11,5,12),dateStr:'05.11.2022',note:'Yeni şehir'}
-   ]
-  });
+  const sampleEvents=[
+   {type:'study',jd:swe.julday(2012,9,18,12),dateStr:'18.09.2012',note:'Üniversite'},
+   {type:'promotion',jd:swe.julday(2016,4,15,12),dateStr:'04.2016',approxDay:true,note:'Terfi'},
+   {type:'marriage',jd:swe.julday(2019,7,20,12),dateStr:'20.07.2019',note:'Nikâh'},
+   {type:'move',jd:swe.julday(2022,11,5,12),dateStr:'05.11.2022',note:'Yeni şehir'}
+  ];
+  const rectRes=rectifyBirthTime(swe,{dayStartJd,site:home,startMin:0,endMin:1439,career:'tech',ascHint:'air',events:sampleEvents});
   assert.equal(rectRes.candidates.length,3);
-  for(const cand of rectRes.candidates){
+  assert.ok(rectRes.separation==='clear'||rectRes.separation==='close');
+  const narrowRes=rectifyBirthTime(swe,{dayStartJd,site:home,startMin:17*60+40,endMin:17*60+59,career:'tech',ascHint:'air',events:sampleEvents});
+  assert.equal(narrowRes.coarseStep,1);
+  assert.equal(narrowRes.minuteProfile.length,20);
+  assert.ok(narrowRes.candidates.every(x=>x.min>=17*60+40&&x.min<=17*60+59));
+  for(const cand of [...rectRes.candidates,...narrowRes.candidates]){
    assert.match(cand.timeStr,/^\d\d:\d\d$/);
    assert.ok(cand.confidence>=46&&cand.confidence<=95);
+   assert.ok(cand.sunHouse>=1&&cand.sunHouse<=12&&cand.moonHouse>=1&&cand.moonHouse<=12&&cand.ascRulerHouse>=1&&cand.ascRulerHouse<=12);
+   assert.ok(typeof cand.counts.ruler==='number');
    assert.equal(cand.proofs.length,4);
    for(const pr of cand.proofs)for(const h of pr.hits){
     const txt=formatRectifyHit(h,c);

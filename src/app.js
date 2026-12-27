@@ -99,17 +99,37 @@ function reset(){
  for(const l of document.querySelectorAll('.list')){l.replaceChildren();l.hidden=true}
  $('text').innerHTML=template;rendered=false;entry();$('who').focus();
 }
-function entry(){
- document.body.classList.remove('report');closeMenu();
+const pageHashes={home:'',sign:'#burclar',match:'#uyum-hesapla',rectify:'#saat-bul'};
+const hashToPage=h=>h==='#burclar'||h==='#rehber'?'sign':h==='#uyum-hesapla'?'match':h==='#saat-bul'?'rectify':'home';
+let activePage='home';
+function syncNav(page){
+ activePage=page;
+ for(const a of document.querySelectorAll('#topNav [data-page]')){
+  if(a.dataset.page===page)a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current');
+ }
+}
+function entry(pushHash=false){
+ document.body.classList.remove('report');closeMenu();syncNav('home');
  $('entry').hidden=false;$('guideView').hidden=true;$('output').hidden=true;
  $('menu').hidden=$('find').hidden=true;$('here').textContent='';
- $('info').hidden=false;history.replaceState(null,'',route());window.scrollTo(0,0);
+ $('info').hidden=false;
+ history[pushHash?'pushState':'replaceState'](null,'',route());
+ window.scrollTo(0,0);
 }
-function openGuide(){
- document.body.classList.remove('report');closeMenu();
+function openPage(page,pushHash=true){
+ if(page==='home'){
+  if(rendered&&latest){reveal();syncNav('home');history[pushHash?'pushState':'replaceState'](null,'',route());window.scrollTo(0,0)}
+  else entry(pushHash);
+  return;
+ }
+ document.body.classList.remove('report');closeMenu();syncNav(page);
  $('entry').hidden=true;$('output').hidden=true;$('guideView').hidden=false;
  $('menu').hidden=$('find').hidden=true;$('here').textContent='';
- $('info').hidden=false;catalog.render();window.scrollTo(0,0);
+ $('info').hidden=false;
+ catalog.openPage(page);
+ history[pushHash?'pushState':'replaceState'](null,'',route()+pageHashes[page]);
+ window.scrollTo(0,0);
 }
 // The drawer follows the finger and goes where the movement was heading. Its open and closed states live in the style sheet.
 function setMenu(open){
@@ -143,7 +163,7 @@ $('veil').onclick=closeMenu;
 $('menu').onclick=()=>setMenu(!$('rail').classList.contains('open'));
 $('rail').onclick=e=>{if(e.target.closest('a'))closeMenu()};
 $('reset').onclick=reset;$('edit').onclick=()=>{history.pushState(null,'',route());entry()};
-document.querySelector('.brand').onclick=e=>{e.preventDefault();if(!$('guideView').hidden){if(rendered)reveal();else entry()}else if(rendered)entry();else window.scrollTo(0,0)};
+document.querySelector('.brand').onclick=e=>{e.preventDefault();if(activePage!=='home')openPage('home',true);else if(rendered)entry(true);else window.scrollTo(0,0)};
 $('up').onclick=()=>{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('chartTitle').focus({preventScroll:true})};
 // A link may point into a closed list. It opens before the browser goes there.
 $('text').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),el=a&&document.getElementById(a.hash.slice(1));if(el)unfold(el)});
@@ -154,8 +174,9 @@ document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 let latest=null,sample=null;
 const template=$('text').innerHTML;
 setupShare(()=>latest);setupFinder();
-const catalog=setupCatalog($('guideView'),()=>{if(rendered&&latest){reveal();window.scrollTo(0,0)}else entry()},{
+const catalog=setupCatalog($('guideView'),()=>openPage('home',true),{
  bindCity,computeSynastry,computeRectify,defaultSite:()=>fallbackSite(),
+ onNavigate(page){syncNav(page);history.pushState(null,'',route()+pageHashes[page])},
  applyBirthTime({who,dayStr,timeStr,site}){
   reset();
   if(who)$('who').value=who;
@@ -169,8 +190,13 @@ const catalog=setupCatalog($('guideView'),()=>{if(rendered&&latest){reveal();win
   $('birthForm').requestSubmit();
  }
 });
-$('catalogBtn').onclick=()=>{if(!$('guideView').hidden){if(rendered&&latest)reveal();else entry()}else openGuide()};
-$('openRectify').onclick=()=>{catalog.openRectify({who:$('who').value.trim(),dayStr:day.value,site:fields.home.site,cityText:$('home').value});openGuide()};
+$('topNav').onclick=e=>{
+ const a=e.target.closest('[data-page]');
+ if(!a)return;
+ e.preventDefault();
+ openPage(a.dataset.page,true);
+};
+$('openRectify').onclick=()=>{catalog.openRectify({who:$('who').value.trim(),dayStr:day.value,site:fields.home.site,cityText:$('home').value});openPage('rectify',true)};
 function controls(){
  $('language').textContent=T('EN','TR');
  $('language').ariaLabel=T('Switch to English','Türkçeye geç');
@@ -183,7 +209,7 @@ $('language').onclick=()=>{
  const active=document.body.classList.contains('report');
  const target=lastHash;
  const state=active?[...$('text').querySelectorAll('select:not(#synastryForm select)')].map(s=>s.value):[];
- swap();controls();for(const [id,f] of Object.entries(fields))if(f.site&&f.row)$(id).value=label(f.row);history.replaceState(null,'',route());
+ swap();controls();for(const [id,f] of Object.entries(fields))if(f.site&&f.row)$(id).value=label(f.row);history.replaceState(null,'',route()+(pageHashes[activePage]||''));
  if(sample)$('sampleChart').innerHTML=skyGuide(sample.sky,sample.profile,true);
  if(active&&latest){
   const {sky,profile,list,turns}=latest;
@@ -216,17 +242,22 @@ function navigate(){
  lastHash='';window.onscroll=track;track();
 }
 function reveal(){
- document.body.classList.add('report');
+ document.body.classList.add('report');syncNav('home');
  $('entry').hidden=true;$('guideView').hidden=true;$('output').hidden=false;$('info').hidden=true;
  $('menu').hidden=$('find').hidden=false;
 }
-// Back from the form returns to the section of the report the reader came from.
-window.addEventListener('popstate',()=>{
+// Back / Forward and direct URL hashes route cleanly across dedicated pages.
+function applyHash(){
+ const p=hashToPage(location.hash);
+ if(p!=='home'){openPage(p,false);return}
+ if(!$('guideView').hidden){if(rendered&&latest)reveal();else entry(false);return}
  if(!rendered||!$('output').hidden)return;
  reveal();
  const el=location.hash&&document.querySelector('#text '+location.hash);
  if(el)el.scrollIntoView();else window.scrollTo(0,0);
-});
+}
+window.addEventListener('popstate',applyHash);
+window.addEventListener('hashchange',applyHash);
 // Paper has no closed sections to open.
 let unfolded=[];
 window.addEventListener('beforeprint',()=>{unfolded=[...$('text').querySelectorAll('details:not([open]):not(.tech)')];for(const el of unfolded)el.open=true});
@@ -265,7 +296,7 @@ function toJd(dayStr,timeStr,site){
  if(ms>Date.now())throw Error(T('Doğum anı gelecekte olamaz.','Birth time cannot be in the future.'));
  return ms/86400000+2440587.5;
 }
-function computeRectify({day:dayStr,site,startMin,endMin,events,career}){
+function computeRectify({day:dayStr,site,startMin,endMin,events,career,ascHint}){
  return new Promise((resolve,reject)=>{
   try{
    const home=site||fallbackSite();
@@ -280,7 +311,7 @@ function computeRectify({day:dayStr,site,startMin,endMin,events,career}){
    const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
    w.onerror=()=>{w.terminate();reject(Error(T('Rektifikasyon tamamlanamadı.','Rectification failed.')))};
    w.onmessage=e=>{w.terminate();if(e.data?.rectifyData)resolve(e.data.rectifyData);else reject(Error(T('Rektifikasyon tamamlanamadı.','Rectification failed.')))};
-   w.postMessage({mode:'rectify',dayStartJd,site:home,startMin,endMin,events:evRows,career});
+   w.postMessage({mode:'rectify',dayStartJd,site:home,startMin,endMin,events:evRows,career,ascHint});
   }catch(err){reject(err)}
  });
 }
@@ -398,6 +429,7 @@ async function init(){
   reset();day.value=example.day;time.value=example.time;fields.home.select(row);$('who').value=example.who;$('birthForm').requestSubmit();
  };
  start({ms:localTimes(moment,example.day,example.time,home.zone)[0],home,base:home,birthYear,start:birthYear},true);
- if(location.hash==='#rehber')openGuide();
+ const initPage=hashToPage(location.hash);
+ if(initPage!=='home')openPage(initPage,false);
 }
 init().catch(e=>{console.error(e);message(T('Şehir veya saat verisi yüklenemedi. Sayfayı yenile.','Location or time data unavailable. Reload the page.'))});
