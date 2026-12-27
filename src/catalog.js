@@ -89,7 +89,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    },
    rectify:{
     h:t('Doğum Saati Bul (Rektifikasyon)','Find Your Birth Time (Rectification)'),
-    p:t('Doğum saatini bilmiyor ya da dar bir dakika aralığından emin olmak istiyorsan hayatındaki kırılımlardan yedi ayrı astroloji tekniğiyle en tutarlı aday saatleri hesapla.','Estimate an unknown birth time or narrow a tight minute window by cross-checking major life milestones across seven astrological methods.')
+    p:t('Doğum saatini bilmiyor ya da dar bir dakika aralığından emin olmak istiyorsan hayatındaki kırılımlardan sekiz ayrı astroloji tekniğiyle en tutarlı aday saatleri hesapla.','Estimate an unknown birth time or narrow a tight minute window by cross-checking major life milestones across eight astrological methods.')
    }
   }[state.tab];
 
@@ -386,7 +386,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
     </div>
 
     <div id="rectErr" class="syncErr" role="alert">${esc(state.rectErr)}</div>
-    <button type="submit" id="rectSubmit" class="primary"${state.rectBusy?' disabled':''}>${state.rectBusy?t('7 teknikle dakikalar taranıyor…','Scanning minutes across 7 methods…'):t('Doğum Saatimi 7 Teknikle Tara','Scan My Birth Time Across 7 Methods')}</button>
+    <button type="submit" id="rectSubmit" class="primary"${state.rectBusy?' disabled':''}>${state.rectBusy?t('8 teknikle dakikalar taranıyor…','Scanning minutes across 8 methods…'):t('Doğum Saatimi 8 Teknikle Tara','Scan My Birth Time Across 8 Methods')}</button>
    </form>`;
 
    let rectResultHtml='';
@@ -408,11 +408,13 @@ export function setupCatalog(host,onBackToForm,tools={}){
       cand.counts.prog?`Progress: ${cand.counts.prog}/${rr.eventCount}`:'',
       cand.counts.sr?`Solar Return: ${cand.counts.sr}/${rr.eventCount}`:'',
       cand.counts.ruler?`${t('Ev Yöneticisi','House Ruler')}: ${cand.counts.ruler}/${rr.eventCount}`:'',
+      cand.counts.firdaria?`Firdaria: ${cand.counts.firdaria}/${rr.eventCount}`:'',
       cand.counts.eclipse?`${t('Tutulma','Eclipse')}: ${cand.counts.eclipse}`:'',
       cand.careerHit?t('MC Meslek ✓','MC Career ✓'):'',
       cand.ascHit?t('Yükselen Mizaç ✓','Rising Vibe ✓'):''
      ].filter(Boolean).map(x=>`<span class="syncPill tr-good">${x}</span>`).join('');
      const checkStrip=`<div class="rectChartCheck">
+      <span><b>${t('Doğum Vakti','Sect')}:</b> ${cand.isDay?t('Gündüz Doğumu','Day Birth'):t('Gece Doğumu','Night Birth')}</span>
       <span><b>${t('Harita Yöneticisi','Chart Ruler')}:</b> ${c.name[cand.ascRuler]} (${zodiac[cand.ascRulerSign]} · ${t(`${cand.ascRulerHouse}. ev`,`H${cand.ascRulerHouse}`)})</span>
       <span><b>${t('Güneş','Sun')}:</b> ${t(`${cand.sunHouse}. ev`,`H${cand.sunHouse}`)} (${c.areas[cand.sunHouse-1]})</span>
       <span><b>${t('Ay','Moon')}:</b> ${t(`${cand.moonHouse}. ev`,`H${cand.moonHouse}`)} (${c.areas[cand.moonHouse-1]})</span>
@@ -433,7 +435,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
       </div>
       ${checkStrip}
       <details class="more rectProofs"${idx===0?' open':''}>
-       <summary>${t('Olay bazlı 7 teknik kanıtları gör','See event-by-event 7-method proofs')} (${cand.proofs.length})</summary>
+       <summary>${t('Olay bazlı 8 teknik kanıtları gör','See event-by-event 8-method proofs')} (${cand.proofs.length})</summary>
        <ul class="rectProofList">${proofItems}</ul>
       </details>
       <details class="tech"><summary>${t('Teknik derece ayrıntısı','Technical degree details')}</summary><small>ASC ${c.degree(cand.asc)} · MC ${c.degree(cand.mc)}</small></details>
@@ -442,7 +444,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
     rectResultHtml=`<article class="catArticle syncArticle" id="rectifyResult">
      <div class="rectResHead">
       <h2>${t('En Tutarlı Aday Doğum Saatlerin','Your Strongest Candidate Birth Times')}</h2>
-      <small>${t(`${rr.scanned} aday zaman dilimi 7 teknikle tarandı (${rr.coarseStep===1?'her dakika tek tek':'zirveler 1 dakikalık adımlarla netleştirildi'} · ${rr.eventCount} kırılım).`,`Scanned ${rr.scanned} time points across 7 methods (${rr.coarseStep===1?'every single minute tested':'peaks refined to 1-minute precision'} · ${rr.eventCount} milestones).`)}</small>
+      <small>${t(`${rr.scanned} aday zaman dilimi 8 teknikle tarandı (${rr.coarseStep===1?'her dakika tek tek':'zirveler 1 dakikalık adımlarla netleştirildi'} · ${rr.eventCount} kırılım).`,`Scanned ${rr.scanned} time points across 8 methods (${rr.coarseStep===1?'every single minute tested':'peaks refined to 1-minute precision'} · ${rr.eventCount} milestones).`)}</small>
      </div>
      ${sepBanner}
      ${minChart}

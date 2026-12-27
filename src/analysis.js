@@ -2,6 +2,7 @@ import {aspectReading,theme} from './aspect-readings.js';
 import {signReading,roleReading} from './sign-readings.js';
 import {topics} from './connections.js';
 import {overview} from './overview.js';
+import {natalSignatureHtml} from './master-astro.js';
 import {placementNote} from './placements.js';
 import {pointReading} from './points.js';
 import {owner,sign,structure,cityOf} from './evidence.js';
@@ -22,7 +23,7 @@ export function aspectNote([a,p,k],c){
 export function readChart({natal},profile,c){
  const {t,en,name,zodiac,kinds,dm,degree,num,house}=c;
  const b=natal[1],{main,chains,paths}=structure(b);
- $('overview').innerHTML=overview(b,c);
+ $('overview').innerHTML=overview(b,c)+natalSignatureHtml(b,c);
  const heading=i=>`${name[i]} · ${zodiac[sign(b.x[i])]}`;
  const portrait=i=>`<section class="portrait" id="p${i}"><h3>${heading(i)}</h3><small>${roleReading(i,en)}</small>${placement(b,i,c)}</section>`;
  $('signature').innerHTML=[0,1,16].map(portrait).join('');

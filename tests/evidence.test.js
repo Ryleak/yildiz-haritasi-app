@@ -27,7 +27,8 @@ import {allPartnerParts,allSynastryTexts,pairCompatibility,synastry} from '../sr
 import {allSynastryTransitTexts} from '../src/synastry-transits.js';
 import {allSynastryProTexts} from '../src/synastry-pro.js';
 import {renderSynastryReport} from '../src/synastry-view.js';
-import {allRectifyTexts,formatRectifyHit,rectifyBirthTime} from '../src/rectify.js';
+import {allRectifyTexts,firdariaAt,formatRectifyHit,rectifyBirthTime} from '../src/rectify.js';
+import {allMasterAstroTexts} from '../src/master-astro.js';
 import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
 import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
 import {allYearSynthesisTexts} from '../src/year-synthesis.js';
@@ -352,6 +353,7 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   for(const raw of allSynastryTransitTexts())check('sinastri-transit',raw,105,2);
   for(const raw of allSynastryProTexts())check('sinastri-pro',raw,105,2);
   for(const raw of allRectifyTexts())check('rektifikasyon',raw,120,2);
+  for(const raw of allMasterAstroTexts())check('usta-astro',raw,75,1);
   assert.deepEqual(bad,[]);
   const c=terms(en);
   assert.equal(signFacts.length,12);
@@ -389,13 +391,13 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   assert.ok(rel0.upcoming.length>0);
   const meet0=skyAt(swe,meetJd);
   const fullRes=synastry(a0,b0,true,c,{hasTimeA:true,nameA:'Ahmet',nameB:'Deniz',rel:rel0,meet:meet0,meetDateStr:'19.05.2024'});
-  assert.ok(fullRes.composite.sunSign&&fullRes.composite.sunHouseText&&fullRes.composite.moonSign&&fullRes.composite.venusSign&&fullRes.composite.marsSign&&fullRes.composite.ascSign&&fullRes.composite.nodeText);
+  assert.ok(fullRes.composite.sunSign&&fullRes.composite.sunHouseText&&fullRes.composite.moonSign&&fullRes.composite.moonHouse&&fullRes.composite.venusSign&&fullRes.composite.venusHouse&&fullRes.composite.marsSign&&fullRes.composite.ascSign&&fullRes.composite.nodeText);
   assert.equal(fullRes.coreAxes.length,4);
   assert.equal(fullRes.elements.elems.length,4);
   assert.equal(fullRes.seventhAndReceptions.seventh.length,2);
   assert.ok(a0.juno&&b0.juno&&comp0.juno&&fullRes.juno&&fullRes.juno.aSign&&fullRes.juno.bSign&&fullRes.juno.compSign);
   assert.ok(fullRes.dualProgress&&fullRes.dualProgress.text.length>80);
-  assert.ok(fullRes.biWheel.includes('<svg')&&fullRes.techTable.includes('<details class="tech')&&fullRes.techTable.includes('Juno'));
+  assert.ok(fullRes.biWheel.includes('viewBox="-264 -264 528 528"')&&fullRes.techTable.includes('<details class="tech')&&fullRes.techTable.includes('Juno'));
   assert.equal(fullRes.overlays.bInA.length,3);
   assert.equal(fullRes.overlays.aInB.length,3);
   assert.ok(fullRes.transits.timeline.length>0&&Array.isArray(fullRes.transits.commitmentWindows));
@@ -404,7 +406,10 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   assert.doesNotMatch(html,/undefined|NaN|\[object|style=|\|/);
   // No degree symbols leak outside closed <details class="tech">!
   assert.doesNotMatch(html.replace(/<details class="tech[\s\S]*?<\/details>/g,''),/°/);
-  // 7-method Birth Time Rectification engine check across 24h window AND narrow minute range (17:40-17:59)!
+  // Firdaria Day vs Night Sect check
+  assert.equal(firdariaAt(true,5).main,0);
+  assert.equal(firdariaAt(false,5).main,1);
+  // 8-method Birth Time Rectification engine check across 24h window AND narrow minute range (17:40-17:59)!
   const dayStartJd=swe.julday(1990,6,15,0)-3/24;
   const sampleEvents=[
    {type:'study',jd:swe.julday(2012,9,18,12),dateStr:'18.09.2012',note:'Üniversite'},
@@ -422,6 +427,7 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   for(const cand of [...rectRes.candidates,...narrowRes.candidates]){
    assert.match(cand.timeStr,/^\d\d:\d\d$/);
    assert.ok(cand.confidence>=46&&cand.confidence<=95);
+   assert.ok(typeof cand.isDay==='boolean'&&typeof cand.counts.firdaria==='number');
    assert.ok(cand.sunHouse>=1&&cand.sunHouse<=12&&cand.moonHouse>=1&&cand.moonHouse<=12&&cand.ascRulerHouse>=1&&cand.ascRulerHouse<=12);
    assert.ok(typeof cand.counts.ruler==='number');
    assert.equal(cand.proofs.length,4);

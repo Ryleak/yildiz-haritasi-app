@@ -667,9 +667,15 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 .rectChartCheck{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;padding:10px 14px;border-radius:11px;background:var(--paper);border:1px solid var(--line);font-size:.84rem;color:var(--muted)}
 .rectChartCheck b{color:var(--ink);font-weight:650}
 .junoBlock{margin:4px 0 18px}
-.junoHits{display:grid;gap:10px;margin-top:10px}
+.junoHits{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-top:12px}
+.junoHits .syncAspectCard{max-width:none;width:100%;margin-bottom:0}
 .commitBox{background:color-mix(in srgb,var(--rose) 52%,var(--paper));border:1px solid color-mix(in srgb,var(--red) 30%,var(--line));border-radius:14px;padding:16px 18px;margin-bottom:18px}
 .commitBox .syncSubHead{margin-top:0}
+.natalSigBox{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--wash);border:1px solid var(--line);display:grid;gap:10px}
+.natalSigPills{display:flex;flex-wrap:wrap;gap:6px}
+.natalSigText{margin:0!important;font-size:.9rem;line-height:1.58;color:var(--ink)}
+.yrEclipseBox{margin:16px 0 8px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--rose) 44%,var(--paper));border:1px solid color-mix(in srgb,var(--red) 24%,var(--line))}
+.yrEclipseBox .syncSubHead{margin-top:0}
 @media(max-width:780px){
  .modernForm{padding:18px 16px}
  .formRow2,.formRowDate,.rectRangeGrid{grid-template-columns:1fr}
