@@ -1,3 +1,4 @@
+import {commonGround,interaction} from './pair-dynamics.js';
 import {pairContext} from './relationship-pair.js';
 import {sign} from './evidence.js';
 import {coupleCalendar} from './couple-calendar.js';
@@ -34,9 +35,9 @@ const affection=[
 ];
 const comfort=[
  'biraz hareket etmek|getting up and moving',
- 'bildiği düzene dönmek|returning to a familiar routine',
+ 'tanıdık bir düzene dönmek|returning to a familiar routine',
  'olanları sesli düşünerek anlatmak|talking through what happened',
- 'anlattıklarının yargılanmadan dinlenmesi|being heard without judgement'
+ 'yargılanmadan konuşabilmek|being heard without judgement'
 ];
 
 function preferences(a,b,labels,names,c,home){
@@ -44,8 +45,8 @@ function preferences(a,b,labels,names,c,home){
  const [x,y]=names,first=read(a),second=read(b);
  const who=n=>n==='Sen'?'Senin':n==='You'?'you':n;
  if(a===b)return home
-  ?t('Yorucu bir günün sonunda ikinize de '+first+' iyi geliyor. Zor bir günün ardından neye ihtiyaç duyduğunuzu tarif etmek ikiniz için de kolaylaşıyor.',
-     'After a hard day, you both find comfort in '+first+'. That makes it easier to recognise what the other needs.')
+  ?t('Yorucu bir günün sonunda ikinize de '+first+' iyi geliyor. Yine de aynı şeye farklı saatlerde ihtiyaç duyabilirsiniz.',
+     'After a hard day, you both find comfort in '+first+'. You can still need it at different times.')
   :t('İkiniz için de '+first+' sevginin en açık işaretlerinden biri. Sizde karşılık bulan bu davranışı birbirinize de kolayca gösteriyorsunuz.',
      'For both of you, '+first+' is a clear sign of affection. You recognise that gesture as easily as you offer it.');
  return home
@@ -68,8 +69,9 @@ const action=[
  'başka hangi seçeneklerin olduğu|what other choices are available',
  'sonucun ikinizi nasıl etkileyeceği|how the outcome affects both of you'
 ];
-function compareNeeds(mode,a,b,names,c){
+function compareNeeds(mode,a,b,names,c,restSigns){
  const frames={
+  general:['Yakınlık kurarken|In closeness','Günün sonunda|At the end of the day','Bir anlaşmazlık çıktığında|In a disagreement','Karar aşamasında|When making a decision'],
   married:['Evliliğinizde|In your marriage','Eve yorgun döndüğünüzde|When you get home tired','Eşinizle bir konuyu çözerken|When resolving a concern with your spouse','Ortak bir sorumluluk alırken|When sharing a responsibility'],
   dating:['İlişkinizde|In your relationship','Birlikte sakin bir akşam geçirirken|On a quiet evening together','Partnerinizle anlaşamadığınızda|When you disagree with your partner','Geleceği konuşurken|When discussing the future'],
   single:['İlk tanışmada|When getting acquainted','Yeni birinin yanında|Around someone new','Farklı düşündüğünüz bir konuda|When your views differ','Bir plan yapmadan önce|Before making plans']
@@ -77,7 +79,8 @@ function compareNeeds(mode,a,b,names,c){
  if(!Object.hasOwn(frames,mode))return [];
  const {t,en}=c,read=x=>x.split('|')[+en];
  return [affection,comfort,speech,action].map((list,i)=>{
-  const p=[3,1,2,4][i],x=sign(a.x[p])%list.length,y=sign(b.x[p])%list.length;
+  const p=[3,1,2,4][i];
+  const [x,y]=i===1?restSigns:[sign(a.x[p])%list.length,sign(b.x[p])%list.length];
   const f=read(list[x]),s=read(list[y]),when=read(frames[mode][i]),[u,v]=names;
   if(x===y)return [
    t(`${when} ikiniz de ${f} gibi bir jesti önemsiyorsunuz.`,`${when}, both of you value ${f}.`),
@@ -98,7 +101,7 @@ function compareNeeds(mode,a,b,names,c){
 // sentence belongs to this paragraph only, never to a second advice list.
 const scenes={
  slow:'Biriniz karşılık vermekte gecikince öteki hevesinin boşa çıktığını düşünüyor. Bir jest hoşunuza gittiyse bunu söylemeniz yeterli.|A slow response leaves the other person wondering if their effort fell flat. Say when a gesture delights you, even if you need time to reciprocate.',
- spark:'Aranızdaki çekim güçlü, ama biriniz yakınlaşmak istediğinde diğerinin de aynı anda hazır olduğunu varsayıyorsunuz. Küçük bir davette bulunun ve cevabı bekleyin.|Attraction is strong, but you can mistake your own excitement for your partner’s readiness. Make a small invitation and give the other person time to respond.',
+ spark:'Biriniz yakınlaşmak istediğinde diğerinin de aynı anda hazır olduğunu varsaymak baskı yaratabilir. Küçük bir davette bulunun ve cevabı bekleyin.|Attraction is strong, but you can mistake your own excitement for your partner’s readiness. Make a small invitation and give the other person time to respond.',
  date:'Günlük işler arttıkça flörtü ilk günlerde bıraktığınız oluyor. Sıradaki buluşmada birbirinizi şaşırtmak için sırayla plan yapmayı deneyin.|Flirting gets lost as the errands pile up. Take turns planning a date that gives the other person a pleasant surprise.',
  missed:'Kendi sevdiğiniz jesti karşınızdaki de bekliyor sanınca çabanız gözden kaçıyor. Son zamanlarda sizi en çok mutlu eden davranışı birbirinize anlatın.|Offering what you would love to receive can leave your effort unnoticed. Tell each other which recent gesture made you happiest.',
  space:'Biriniz yalnız kalmak istediğinde diğeri kendini dışlanmış hissediyor. “Biraz dinleneyim, yemekten sonra yanına gelirim” demek bu bekleyişi kolaylaştırır.|When one person wants time alone, the other feels shut out. Saying “I need a rest and I’ll join you after dinner” makes the wait easier.',
@@ -117,22 +120,24 @@ const scenes={
  family:'Ev düzeni konusunda ailelerinizden taşıdığınız alışkanlıklar önem kazanıyor. Biriniz için haber vermeden gelen misafir evin neşesi, diğeri içinse bozulan bir akşam planı. Kendi evinizin kurallarını birlikte belirlemek ikinizi de rahatlatır. Ailenize bu kararları anlatırken herkes kendi yakınlarıyla konuşsun.|Living together brings family habits into focus. An unannounced visitor delights one person and disrupts the other’s evening. You both feel more at ease setting your own house rules together. Each of you can explain those choices to your own relatives.'
 };
 
-export function buildCoupleSynthesis({a,b,cross,seventhAndReceptions:ties,juno,elements,composite,overlays,transits,eclipses,nameA,nameB,c,rel,meeting,relationship}){
+export function buildCoupleSynthesis({a,b,hasTimeA=true,hasTimeB=true,cross:allContacts,seventhAndReceptions:ties,juno,elements,composite,overlays,transits,eclipses,nameA,nameB,c,rel,meeting,relationship}){
  const {t,en}=c;
+ const timed=hasTimeA&&hasTimeB;
+ const cross=allContacts.filter(([p,q])=>(hasTimeA||p!==1)&&(hasTimeB||q!==1));
  const pair=(left,right,hard)=>cross.some(([p,q,angle])=>{
   if(!(left.includes(p)&&right.includes(q)||left.includes(q)&&right.includes(p)))return false;
   const tense=angle===90||angle===180||angle===0&&[6,7,8,9,12,13].includes(Math.max(p,q));
   return hard==null||hard===tense;
  });
  const shared=(planet,hard)=>composite.raw.aspects.some(([p,q,k,err])=>
-  err<=4&&(p===planet||q===planet)&&Math.min(p,q)<=4&&hard===(k===90||k===180));
+  (timed||p!==1&&q!==1)&&err<=4&&(p===planet||q===planet)&&Math.min(p,q)<=4&&hard===(k===90||k===180));
  const retro=p=>a.v?.[p]<0||b.v?.[p]<0;
  const houses=[...overlays.aInB,...overlays.bInA].map(o=>o.h);
  const focus=composite.sunHouse??(sign(composite.raw.x[0])+1);
  const verdict=together[focus-1].split('|')[+en];
  const names=[nameA,nameB].map((n,i)=>!n||n==='Sen'||n==='You'||n===nameA&&nameA===nameB||['Diğer Kişi','Partner','1. Kişi','2. Kişi','Person 1','Person 2'].includes(n)
   ?[t('İlk kişi','the first person'),t('Diğer kişi','the other person')][i]:n);
- const va=sign(a.x[3]),vb=sign(b.x[3]),ma=sign(a.x[1])%4,mb=sign(b.x[1])%4;
+ const va=sign(a.x[3]),vb=sign(b.x[3]),ma=sign(a.x[hasTimeA?1:0])%4,mb=sign(b.x[hasTimeB?1:0])%4;
  const romance=preferences(va,vb,affection,names,c,false);
  const home=preferences(ma,mb,comfort,names,c,true);
  const passion=retro(3)||pair([3],[6],true)?'slow'
@@ -159,9 +164,22 @@ export function buildCoupleSynthesis({a,b,cross,seventhAndReceptions:ties,juno,e
   section('marriage',t('Ortak kararlar','Shared decisions'),marriage)
  ];
  const signals=[['slow','spark'].includes(passion),['care','space'].includes(domestic),['heat','tone','review'].includes(talk),['control','plan'].includes(marriage)];
- const custom=pairContext(relationship,c,focus,signals,compareNeeds(relationship,a,b,names,c));
+ const openings=compareNeeds(relationship||'general',a,b,names,c,[ma,mb]);
+ const custom=pairContext(relationship,c,focus,signals,openings);
+ const report=custom||{verdict,fourPillars};
+ report.verdict+=' '+commonGround(a,b,en);
+ report.fourPillars.forEach((part,i)=>{
+  const example=interaction(cross,i,names,en,relationship);
+  if(custom){
+   if(example)part.text=openings[i]+' '+example;
+  }else{
+   const intro=[romance,home,openings[2],openings[3]][i];
+   if(example)part.text=intro+' '+example;
+   else if(i>=2)part.text=intro+' '+part.text;
+  }
+ });
  const calendar=coupleCalendar(transits,eclipses,rel,meeting,c,{marriage,talk,domestic,passion,relationship});
- return {...(custom||{verdict,fourPillars}),...calendar,relationship};
+ return {...report,...calendar,relationship};
 }
 export const allCoupleSynthesisTexts=()=>[...together,...Object.values(scenes)];
 

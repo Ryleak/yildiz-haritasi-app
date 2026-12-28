@@ -423,7 +423,7 @@ export function synastry(birthA,birthB,hasTimeB,c,opts={}){
   ?t('Canlı denge ve öğretici bağ','Lively balance and rewarding bond')
   :t('Yüksek kıvılcım, açık çaba isteyen bağ','High spark that rewards honest effort');
  const synthesis=buildCoupleSynthesis({
-  a:birthA,b:birthB,cross,relationship:opts.relationship,rel:opts.rel,meeting,seventhAndReceptions,juno,elements,
+  a:birthA,b:birthB,hasTimeA,hasTimeB,cross,relationship:opts.relationship,rel:opts.rel,meeting,seventhAndReceptions,juno,elements,
   composite,overlays,transits,eclipses,nameA,nameB,c
  });
  const pairSigns={
