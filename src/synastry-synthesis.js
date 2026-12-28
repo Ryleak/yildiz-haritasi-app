@@ -1,3 +1,4 @@
+import {pairContext} from './relationship-pair.js';
 import {sign} from './evidence.js';
 import {coupleCalendar} from './couple-calendar.js';
 
@@ -18,7 +19,7 @@ const together=[
  'Birbirinizin yanında sürekli bir şey anlatmak zorunda hissetmiyorsunuz. Aynı odada herkesin kendi işiyle uğraştığı bir akşam bile size birlikte vakit geçirmiş olma duygusu veriyor.|You feel no pressure to fill every silence. An evening spent on separate interests in the same room still feels like time together.'
 ];
 const affection=[
- 'ilk adımı karşı tarafın atması|a partner making the first move',
+ 'beklenmedik bir davet|a spontaneous invitation to do something together',
  'sevdiği bir yemeğin özenle hazırlanması|a favourite meal prepared with care',
  'gün içinde sırf güldürmek için gelen bir mesaj|a message sent just to make them laugh',
  'özel bir günün hatırlanması|someone remembering a meaningful date',
@@ -35,7 +36,7 @@ const comfort=[
  'biraz hareket etmek|getting up and moving',
  'bildiği düzene dönmek|returning to a familiar routine',
  'olanları sesli düşünerek anlatmak|talking through what happened',
- 'yargılanmadan dinlenmek|being heard without judgement'
+ 'anlattıklarının yargılanmadan dinlenmesi|being heard without judgement'
 ];
 
 function preferences(a,b,labels,names,c,home){
@@ -43,7 +44,7 @@ function preferences(a,b,labels,names,c,home){
  const [x,y]=names,first=read(a),second=read(b);
  const who=n=>n==='Sen'?'Senin':n==='You'?'you':n;
  if(a===b)return home
-  ?t('Yorucu bir günün sonunda ikinize de '+first+' iyi geliyor. Bu yüzden birbirinizin neye ihtiyaç duyduğunu çabuk fark ediyorsunuz.',
+  ?t('Yorucu bir günün sonunda ikinize de '+first+' iyi geliyor. Zor bir günün ardından neye ihtiyaç duyduğunuzu tarif etmek ikiniz için de kolaylaşıyor.',
      'After a hard day, you both find comfort in '+first+'. That makes it easier to recognise what the other needs.')
   :t('İkiniz için de '+first+' sevginin en açık işaretlerinden biri. Sizde karşılık bulan bu davranışı birbirinize de kolayca gösteriyorsunuz.',
      'For both of you, '+first+' is a clear sign of affection. You recognise that gesture as easily as you offer it.');
@@ -52,6 +53,45 @@ function preferences(a,b,labels,names,c,home){
      'You unwind in different ways. For '+who(x)+', relief comes from '+first+', while for '+y+' it comes from '+second+'.')
   :t(who(x)+' için '+first+' bir sevgi işareti. '+y+' içinse '+second+' daha anlamlı.',
      'For '+who(x)+', '+first+' is a sign of love. For '+y+', '+second+' means more.');
+}
+
+// Compare named partners within a specific question, without inferring a relationship.
+const speech=[
+ 'doğrudan konuya girmeyi|get to the point',
+ 'yaşanmış bir örnekle anlatmayı|give an example',
+ 'farklı açıklamaları tartmayı|explore different explanations',
+ 'önce duygularını anlatmayı|describe feelings first'
+];
+const action=[
+ 'ilk adımı kimin atacağı|who starts',
+ 'işi kimin tamamlayacağı|who will finish the task',
+ 'başka hangi seçeneklerin olduğu|what other choices are available',
+ 'sonucun ikinizi nasıl etkileyeceği|how the outcome affects both of you'
+];
+function compareNeeds(mode,a,b,names,c){
+ const frames={
+  married:['Evliliğinizde|In your marriage','Eve yorgun döndüğünüzde|When you get home tired','Eşinizle bir konuyu çözerken|When resolving a concern with your spouse','Ortak bir sorumluluk alırken|When sharing a responsibility'],
+  dating:['İlişkinizde|In your relationship','Birlikte sakin bir akşam geçirirken|On a quiet evening together','Partnerinizle anlaşamadığınızda|When you disagree with your partner','Geleceği konuşurken|When discussing the future'],
+  single:['İlk tanışmada|When getting acquainted','Yeni birinin yanında|Around someone new','Farklı düşündüğünüz bir konuda|When your views differ','Bir plan yapmadan önce|Before making plans']
+ };
+ if(!Object.hasOwn(frames,mode))return [];
+ const {t,en}=c,read=x=>x.split('|')[+en];
+ return [affection,comfort,speech,action].map((list,i)=>{
+  const p=[3,1,2,4][i],x=sign(a.x[p])%list.length,y=sign(b.x[p])%list.length;
+  const f=read(list[x]),s=read(list[y]),when=read(frames[mode][i]),[u,v]=names;
+  if(x===y)return [
+   t(`${when} ikiniz de ${f} gibi bir jesti önemsiyorsunuz.`,`${when}, both of you value ${f}.`),
+   t(`${when} ikinize de ${f} iyi geliyor.`,`${when}, you both find comfort in ${f}.`),
+   t(`${when} ikiniz de ${f} tercih ediyorsunuz.`,`${when}, you both prefer to ${f}.`),
+   t(`${when} ikinizin de aklına gelen ilk soru, ${f}.`,`${when}, the first thing you both consider is ${f}.`)
+  ][i];
+  return [
+   t(`${when} ${u} için ${f} bir ilgi işareti. ${v} içinse ${s} daha anlamlı.`,`${when}, ${u} values ${f}. For ${v}, ${s} means more.`),
+   t(`${when} ${u} için ${f}, ${v} içinse ${s} rahatlatıcı.`,`${when}, ${u} finds comfort in ${f}, while ${v} prefers ${s}.`),
+   t(`${when} ${u} ${f} tercih ediyor. ${v} ise ${s} seçiyor.`,`${when}, ${u} prefers to ${f}. ${v} would like to ${s}.`),
+   t(`${when} ${u} için ${f} önemli. ${v} için öncelik ${s}.`,`${when}, ${u} considers ${f}. ${v} pays attention to ${s}.`)
+  ][i];
+ });
 }
 
 // Each alternative addresses a different source of friction. The final
@@ -77,7 +117,7 @@ const scenes={
  family:'Ev düzeni konusunda ailelerinizden taşıdığınız alışkanlıklar önem kazanıyor. Biriniz için haber vermeden gelen misafir evin neşesi, diğeri içinse bozulan bir akşam planı. Kendi evinizin kurallarını birlikte belirlemek ikinizi de rahatlatır. Ailenize bu kararları anlatırken herkes kendi yakınlarıyla konuşsun.|Living together brings family habits into focus. An unannounced visitor delights one person and disrupts the other’s evening. You both feel more at ease setting your own house rules together. Each of you can explain those choices to your own relatives.'
 };
 
-export function buildCoupleSynthesis({a,b,cross,seventhAndReceptions:ties,juno,elements,composite,overlays,transits,eclipses,nameA,nameB,c,rel,meeting}){
+export function buildCoupleSynthesis({a,b,cross,seventhAndReceptions:ties,juno,elements,composite,overlays,transits,eclipses,nameA,nameB,c,rel,meeting,relationship}){
  const {t,en}=c;
  const pair=(left,right,hard)=>cross.some(([p,q,angle])=>{
   if(!(left.includes(p)&&right.includes(q)||left.includes(q)&&right.includes(p)))return false;
@@ -90,7 +130,7 @@ export function buildCoupleSynthesis({a,b,cross,seventhAndReceptions:ties,juno,e
  const houses=[...overlays.aInB,...overlays.bInA].map(o=>o.h);
  const focus=composite.sunHouse??(sign(composite.raw.x[0])+1);
  const verdict=together[focus-1].split('|')[+en];
- const names=[nameA,nameB].map((n,i)=>!n||n===nameA&&nameA===nameB||['Diğer Kişi','Partner','1. Kişi','2. Kişi','Person 1','Person 2'].includes(n)
+ const names=[nameA,nameB].map((n,i)=>!n||n==='Sen'||n==='You'||n===nameA&&nameA===nameB||['Diğer Kişi','Partner','1. Kişi','2. Kişi','Person 1','Person 2'].includes(n)
   ?[t('İlk kişi','the first person'),t('Diğer kişi','the other person')][i]:n);
  const va=sign(a.x[3]),vb=sign(b.x[3]),ma=sign(a.x[1])%4,mb=sign(b.x[1])%4;
  const romance=preferences(va,vb,affection,names,c,false);
@@ -114,11 +154,14 @@ export function buildCoupleSynthesis({a,b,cross,seventhAndReceptions:ties,juno,e
  };
  const fourPillars=[
   section('passion',t('Sevginizi nasıl gösteriyorsunuz?','How you show affection'),passion,romance),
-  section('home',t('Birlikte yaşarken','Everyday life together'),domestic,home),
+  section('home',t('Günün yorgunluğu','After a long day'),domestic,home),
   section('talk',t('Fikir ayrılıkları','When you disagree'),talk),
-  section('marriage',t('Evlilik ve ortak kararlar','Marriage and shared decisions'),marriage)
+  section('marriage',t('Ortak kararlar','Shared decisions'),marriage)
  ];
- return {verdict,fourPillars,...coupleCalendar(transits,eclipses,rel,meeting,c,{marriage,talk,domestic,passion})};
+ const signals=[['slow','spark'].includes(passion),['care','space'].includes(domestic),['heat','tone','review'].includes(talk),['control','plan'].includes(marriage)];
+ const custom=pairContext(relationship,c,focus,signals,compareNeeds(relationship,a,b,names,c));
+ const calendar=coupleCalendar(transits,eclipses,rel,meeting,c,{marriage,talk,domestic,passion,relationship});
+ return {...(custom||{verdict,fourPillars}),...calendar,relationship};
 }
 export const allCoupleSynthesisTexts=()=>[...together,...Object.values(scenes)];
 

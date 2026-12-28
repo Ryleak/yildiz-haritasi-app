@@ -43,11 +43,11 @@ function sample(jd=time){
  const natal=[-10,0,10].map(d=>({...chart(swe,jd+d/1440,home),light:0.45,date:'2000-01-01 12.00'}));
  return {natal};
 }
-function render(sky,en,who){
+function render(sky,en,who,relationship='general'){
  const dom={};
  globalThis.document={getElementById(id){return dom[id]??={innerHTML:''}}};
  try{
- readChart(sky,{home,base:home,who,utc:'10:00',start:2026,offset:'+02:00'},terms(en));
+ readChart(sky,{home,base:home,who,utc:'10:00',start:2026,offset:'+02:00'},terms(en),relationship);
  return Object.values(dom).map(x=>x.textContent||x.innerHTML).join(' ');
  }finally{delete globalThis.document}
 }
@@ -60,7 +60,7 @@ test('Okur aynı yorumu iki başlıkta görmez, hesaplar ana metne karışmaz',(
    const natal=render(a,en,'T').split(c.t('Doğum saatin ne kadar önemli?','How much does your birth time matter?'))[0];
    const r=synastry(a.natal[1],b.natal[1],!!(i%2),c,{hasTimeA:!!(i%3),nameA:'Ada',nameB:'Deniz'});
    const html=renderSynastryReport(r,'Ada','Deniz',c).split('<details')[0];
-   assert.deepEqual([...natal.matchAll(/data-house="(\d+)"/g)].map(x=>+x[1]),Array.from({length:12},(_,i)=>i+1));
+   assert.deepEqual([...natal.matchAll(/data-house="(\d+)"/g)].map(x=>+x[1]).sort((a,b)=>a-b),Array.from({length:12},(_,i)=>i+1));
    assert.equal(new Set([...natal.matchAll(/id="placement-(\d+)"/g)].map(x=>x[1])).size,12);
    assert.equal((html.match(/<p[ >]/g)||[]).length,5);
    const full=renderSynastryReport(r,'Ada','Deniz',c);
@@ -356,7 +356,7 @@ test('12 evde burç, yönetici, gezegenler ve ilişki bağlamı iki dilde doğru
     assert.doesNotMatch(a.text,cliche[+en]);
     const variants=['general','single','dating','married'].map(context=>answerQuestion(id,{birth,c,context}).text);
     assert.equal(variants[0],a.text);
-    assert.equal(new Set(variants).size,[4,6,7].includes(h)?4:1);
+    assert.equal(new Set(variants).size,[3,4,5,6,7].includes(h)?4:1);
     for(const s of split(a.text))assert.ok(s.split(/\s+/).length<=27,id+' uzun '+s);
    }
   }
@@ -486,6 +486,49 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
    for(const pr of cand.proofs)for(const h of pr.hits){
     const txt=formatRectifyHit(h,c);
     assert.ok(txt.length>8&&!/undefined|NaN|°|\|/.test(txt),txt);
+   }
+  }
+ }
+});
+
+test('İlişki durumu beş evin tamamını, Venüs yorumunu ve çiftin her bölümünü yeniden kurar',()=>{
+ const modes=['general','single','dating','married'];
+ for(const en of [false,true]){
+  const c=terms(en);
+  for(let i=0;i<24;i++){
+   const a=sample(time+i*601.3),b=sample(time-i*149.9),birth=a.natal[1];
+   const reports=modes.map(relationship=>render(a,en,'T',relationship).split(c.t('Doğum saatin ne kadar önemli?','How much does your birth time matter?'))[0]);
+   const distinct=xs=>assert.equal(new Set(xs).size,modes.length,xs.join(' / '));
+   for(const {id,h} of questions.filter(q=>q.h>=3&&q.h<=7)){
+    const readings=modes.map(context=>answerQuestion(id,{birth,context,c}));
+    distinct(readings.map(x=>x.title));
+    distinct(readings.map(x=>split(x.text)[0]));
+    distinct(readings.map(x=>split(x.text).at(-1)));
+    for(const [j,r] of readings.entries()){
+     assert.ok(reports[j].includes(r.title)&&reports[j].includes(r.text));
+     if(j)assert.ok(!r.text.includes(readings[0].text)&&split(r.text).length>=3&&r.detail.length>25,id);
+    }
+   }
+   distinct(reports.map(x=>x.match(/id="placement-3"[^>]*>([\s\S]*?)<\/details>/)[1]));
+   for(const [j,html] of reports.entries()){
+    assert.equal(html.includes('id="bond"'),j>0);
+    assert.doesNotMatch(html,/undefined|\bNaN\b|\[object|\|/);
+    const sentences=[...html.matchAll(/<p>(.*?)<\/p>/g)].flatMap(m=>split(m[1].replace(/(\d+)\. ev/g,'$1 ev'))).filter(x=>x.length>40);
+    assert.equal(new Set(sentences).size,sentences.length,sentences.filter((s,z)=>sentences.indexOf(s)!==z).join(' / '));
+   }
+   const pairs=modes.map(relationship=>synastry(birth,b.natal[1],i%2===0,c,{nameA:'Ada',nameB:'Deniz',hasTimeA:!!(i%3),relationship}));
+   distinct(pairs.map(r=>r.synthesis.verdict));
+   for(let k=0;k<4;k++){
+    distinct(pairs.map(r=>r.synthesis.fourPillars[k].title));
+    distinct(pairs.map(r=>split(r.synthesis.fourPillars[k].text)[0]));
+    distinct(pairs.map(r=>split(r.synthesis.fourPillars[k].text).at(-1)));
+   }
+   assert.ok(pairs.every(r=>r.overall===pairs[0].overall));
+   for(const r of pairs){
+    const prose=renderSynastryReport(r,'Ada','Deniz',c).split('<details class="tech')[0];
+    assert.doesNotMatch(prose,/undefined|\bNaN\b|\[object|\|/);
+    const paragraphs=[...prose.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(m=>m[1]);
+    assert.equal(new Set(paragraphs).size,paragraphs.length);
    }
   }
  }

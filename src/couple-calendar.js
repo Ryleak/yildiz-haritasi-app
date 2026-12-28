@@ -27,6 +27,8 @@ export function coupleCalendar(transits,eclipses,rel,meeting,{t,en},scenes={}){
  // A month and a subject each get one place. Prefer the closest shared
  // contacts. Do not restate a discussion already covered in the portrait.
  const used=new Set();
+ if(scenes.relationship==='married')used.add('repair');
+ if(scenes.relationship==='single')for(const k of ['repair','promise','costs','home','decision'])used.add(k);
  if(scenes.marriage==='control')used.add('costs');
  if(scenes.marriage==='plan')used.add('promise');
  if(scenes.domestic==='space')used.add('space');
@@ -50,7 +52,7 @@ export function coupleCalendar(transits,eclipses,rel,meeting,{t,en},scenes={}){
  }
  unifiedTimeline.sort((a,b)=>a.t-b.t);
  let current='',start='';
- if(rel?.progA&&rel.progB){
+ if(rel?.progA&&rel.progB&&scenes.relationship!=='single'){
   const a=rel.progA.phase<4,b=rel.progB.phase<4;
   current=a!==b?t('Biriniz yeni bir başlangıca hazırken diğeriniz önce yarım kalan işleri bitirmek istiyor. Bir deneme süresi belirlemek ikinize de düşünme fırsatı verir.','One of you is ready to start something new while the other wants to finish outstanding tasks. A trial period gives you both room to think.')
    :a?t('İkiniz de bu aralar yeni bir şey denemeye açıksınız. Birkaç hedefe birden yetişmeye çalışırsanız birbirinize ayıracak vaktiniz azalır.','You are both keen to try something new. Taking on too many goals at once leaves little time for each other.')
@@ -58,12 +60,11 @@ export function coupleCalendar(transits,eclipses,rel,meeting,{t,en},scenes={}){
  }
  if(meeting){
   start=read({
-   new:'İlk günlerde birbirinize dair merakınız ağır basmış. Peş peşe sorduğunuz sorular, yeniden görüşmek için size bir neden vermiş.|Curiosity drew you in at the start. Each new question gave you a reason to meet again.',
-   first:'Başlangıçta asıl belirleyici olan, görüşmek için kimin nasıl çaba gösterdiği olmuş. Küçük bir engeli beraber aşmak aranızdaki mesafeyi azaltmış.|At first, what mattered was the effort each of you made to meet. Getting past a small obstacle together brought you closer.',
-   full:'İlk karşılaşmada birbirinizden ne kadar farklı olduğunuzu fark etmişsiniz. Sizi yeniden görüşmeye iten de bu farklılıkları daha iyi anlama isteği olmuş.|You noticed your differences early. Wanting to understand them better drew you back for another meeting.',
-   last:'İlk günlerde eski deneyimlerinizden ne öğrendiğinizi tartmışsınız. Bu kez neyi farklı yapmak istediğinizi söylemek birbirinizi tanımanızı kolaylaştırmış.|At the start you took stock of past experiences. Saying what you wanted to do differently helped you get to know each other.'
+   new:'Tanışma tarihiniz merak ve ilk izlenimlerle ilişkilendiriliyor. İlk konuşmanızda aklınızda kalan sorunun cevabını bugün nasıl verirdiniz?|Your meeting date highlights curiosity and first impressions. Think of a question from that first conversation. How would you answer it today?',
+   first:'Başlangıçta kimin neye emek verdiğini düşünün. İlk görüşmelerinizi kolaylaştıran küçük bir davranış bugün de aynı anlamı taşıyor mu?|Think about the effort each of you brought to the beginning. Does a small gesture that made it easier to meet still mean as much today?',
+   full:'İlk karşılaşmada dikkatinizi çeken farklılıkları hatırlayın. O gün size yabancı gelen bir özelliği şimdi nasıl yorumluyorsunuz?|Recall differences you noticed at your first meeting. How do you now understand a trait that seemed unfamiliar then?',
+   last:'İlk izleniminizi geçmişteki deneyimlerinizle karşılaştırın. O günkü beklentilerinizden hangileri bu kişiyi daha iyi tanıdıkça değişti?|Compare your first impressions with earlier experiences. Which expectations changed as you got to know this person?'
   }[meeting.phaseKey]);
-  if(meeting.retroNotes.length)start+=t(' İlk izleniminiz zamanla değişmiş.',' Your first impressions changed over time.');
  }
  return {current,start,unifiedTimeline};
 }

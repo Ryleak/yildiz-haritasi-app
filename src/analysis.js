@@ -11,7 +11,7 @@ export function readChart({natal},profile,c,mode='general'){
  $('overview').innerHTML=overview(b,c);
  const mood=topics(b,paths,c)[0];
  $('signature').innerHTML=`<section class="portrait" id="p1"><h3>${mood.title}</h3><p>${mood.text}</p></section>`;
- $('ask').innerHTML=houseMenu(c,mode);
+ $('ask').innerHTML=houseMenu(c,mode,b);
  $('life').innerHTML=houseHtml(b,c,mode,chart);
  const personal=main.filter(([a])=>a<5).slice(0,MAX_ASPECTS);
  $('connections').innerHTML=personal.map(([a,p,k])=>`<section class="portrait" data-pair="${a}-${p}"><small>${name[a]} · ${name[p]}</small><h3>${theme(a,p,en)}</h3><p>${aspectReading(a,p,k,en)}</p></section>`).join('');
