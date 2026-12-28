@@ -31,7 +31,7 @@ const breathe=()=>new Promise(done=>{const c=new MessageChannel();c.port1.onmess
 const clean=s=>s.replace(/\s+/g,' ').trim();
 // The words of the report in reading order. Controls, tables and calculation details stay on the page.
 export function collect(root){
- const items=[],skip='.tech,.relationshipPicker,.basis,#aspectDetail:not([open]),#timing:not([open]),#annual:not([open]),.optionalDates:not([open]),.placement:not([open]),#uclu,#synastryInfo,#synastryForm,nav,.lifeline,#drawing,#bigThree,.actions,.skytools,#themes,#carto,.share,#chartTitle,#birthInfo,#yontem,#citiesInfo,#yearIntro,#feedback';
+ const items=[],skip='.tech,.chartQuestions,.relationshipPicker,.basis,#aspectDetail:not([open]),#timing:not([open]),#annual:not([open]),.optionalDates:not([open]),.placement:not([open]),#uclu,#synastryInfo,#synastryForm,nav,.lifeline,#drawing,#bigThree,.actions,.skytools,#themes,#carto,.share,#chartTitle,#birthInfo,#yontem,#citiesInfo,#yearIntro,#feedback';
  for(const el of root.querySelectorAll('h2,h3,h4,p,small,ul.when,summary,[data-year],[data-goto]')){
   if(el.matches('#acilar')&&!root.querySelector('#aspectDetail[open]')||el.matches('#gecisler')&&!root.querySelector('#timing[open]')||el.closest(skip)||el.closest('#uyum,#uyum+details')&&!root.querySelector('#synastryResult .coupleReading')||el.tagName!=='SUMMARY'&&el.closest('summary'))continue;
   const box=el.closest('details');

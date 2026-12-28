@@ -745,3 +745,14 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 #ask .bond{margin:14px 0 20px;padding:0 0 0 16px;border-left:3px solid var(--red)}#ask .bond small{margin-top:8px}#ask .bond h3{line-height:1.4}
 
 #life .chapterTitle{font-size:1.55rem;font-weight:700;margin:2.1rem 0 .65rem;line-height:1.25;letter-spacing:-.025em}#life .chapterTitle+.house{border:0;padding-top:6px}
+
+.chartQuestions{max-width:74ch;border:1px solid var(--line);border-radius:16px;padding:18px;margin:22px 0;background:var(--paper)}
+.chartQuestions:empty{display:none}
+#text .chartQuestions h3,.catArticle .chartQuestions h3{margin:0 0 14px;font-size:1.15rem;line-height:1.3}
+.chartQuestions .askChips{margin:0;gap:8px}
+.chartQuestions .askChips button{white-space:normal;text-align:left;line-height:1.4;font-size:.94rem}
+.chartQuestions .questionStep{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.chartQuestions strong{display:block;font-size:.95rem;margin-bottom:10px}
+.chartQuestions [role=status] p{margin:16px 0 8px;line-height:1.7}
+.chartQuestions summary,.chartQuestions small{font-size:.9rem;color:var(--muted)}
+@media print{.chartQuestions{display:none}}

@@ -1,3 +1,4 @@
+import {mountQuestions} from './chart-questions.js';
 import {modePicker} from './ask.js';
 import {pairContext} from './relationship-pair.js';
 import {quickReading} from './synastry-synthesis.js';
@@ -608,6 +609,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    if(syncBox&&state.chartResult){
     const cr=state.chartResult;
     const res=synastry(cr.a,cr.b,cr.hasTimeB,c,{relationship:relationship(),hasTimeA:cr.hasTimeA,nameA:cr.nameA,nameB:cr.nameB,rel:cr.rel,meet:cr.meet,meetDateStr:cr.meetDateStr});
+    mountQuestions(syncBox.querySelector('.chartQuestions'),cr,c);
     hydrateSynastryReport(syncBox,{
      onShare:()=>openCustomCard({
       kicker:`${cr.nameA} & ${cr.nameB} · ${en?res.overall+'%':'%'+res.overall}`,
