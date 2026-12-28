@@ -756,3 +756,12 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 .chartQuestions [role=status] p{margin:16px 0 8px;line-height:1.7}
 .chartQuestions summary,.chartQuestions small{font-size:.9rem;color:var(--muted)}
 @media print{.chartQuestions{display:none}}
+
+.chartQuestions .qaSearch{width:100%;min-width:0;background:var(--wash);color:var(--ink);border:1px solid var(--line);padding:11px 14px;border-radius:12px;font-size:1rem;margin-bottom:14px}
+.qaContent>button,.qaRows button{background:transparent;white-space:normal;text-align:left;line-height:1.45;min-height:44px;padding:11px 0;color:var(--red);font-size:.95rem;border:0;border-radius:0}
+.qaRows{margin-top:12px}
+.qaRows button{width:100%;display:flex;justify-content:space-between;gap:15px;color:var(--ink);border-bottom:1px solid var(--line)}
+.qaRows button::after{content:'›';color:var(--red)}
+.qaRows button:hover{color:var(--red)}
+.qaContent .questionStep .askChips{margin-top:10px}
+.qaContent strong{scroll-margin:95px 0;font-size:1.08rem}

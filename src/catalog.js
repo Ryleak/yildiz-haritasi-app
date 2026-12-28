@@ -609,7 +609,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    if(syncBox&&state.chartResult){
     const cr=state.chartResult;
     const res=synastry(cr.a,cr.b,cr.hasTimeB,c,{relationship:relationship(),hasTimeA:cr.hasTimeA,nameA:cr.nameA,nameB:cr.nameB,rel:cr.rel,meet:cr.meet,meetDateStr:cr.meetDateStr});
-    mountQuestions(syncBox.querySelector('.chartQuestions'),cr,c);
+    mountQuestions(syncBox.querySelector('.chartQuestions'),{...cr,relationship:relationship()},c);
     hydrateSynastryReport(syncBox,{
      onShare:()=>openCustomCard({
       kicker:`${cr.nameA} & ${cr.nameB} · ${en?res.overall+'%':'%'+res.overall}`,

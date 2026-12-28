@@ -1,3 +1,8 @@
+import {houseAt} from './periods.js';
+import {fold} from './search.js';
+import {natalQuestions} from './natal-questions.js';
+import {pairQuestions} from './pair-questions.js';
+import {contextQuestions} from './context-questions.js';
 import {owner,sign} from './evidence.js';
 import {crossAspects} from './synastry.js';
 
@@ -95,28 +100,126 @@ function couple({a,b,hasTimeA,hasTimeB},topic,c){
  const meaning=c.t(`Bu soruya özel belirgin bir açı bulunmadığı için iki haritadaki ${c.name[p]} burçları karşılaştırıldı.`,`No direct contact matched this question, so the two ${c.name[p]} signs were compared.`);
  return {index,meaning,evidence:`${c.name[p]} · A · ${c.zodiac[x]} / B · ${c.zodiac[y]}`};
 }
+
+const sections={
+ self:'Kişilik ve sınırlar|Personality and boundaries',love:'Aşk ve evlilik|Love and marriage',
+ career:'İş ve para|Work and money',family:'Aile ve çevre|Family and friends',growth:'Gelişim|Growth',
+ spark:'Çekim ve yakınlık|Attraction and intimacy',talk:'İletişim|Communication',trust:'Güven ve sınırlar|Trust and boundaries',
+ future:'Evlilik ve gelecek|Marriage and future',home:'Ortak yaşam ve para|Home and money'
+};
+const prompts=[
+ 'Görüşmede iki ekibe de son ayrılan kişinin görevlerinin nasıl paylaşıldığını sor. Bu cevap, yoğun bir haftada seni bekleyen desteği somutlaştırır.|Ask both teams how they covered the last vacancy. This gives a concrete picture of support during a busy week.',
+ 'Kalmayı seçersen bu kararı tekrar değerlendireceğin bir gün belirle. O güne kadar hangi değişikliği görmüş olman gerektiğini şimdiden yaz.|If you stay, set a review date. Write down what should have changed by then.',
+ 'İlk denemende seni masadan kaldıran düşünceyi not et. İkinci denemeyi o engeli azaltacak şekilde düzenle.|Note the thought that pulls you away on your first try. Adjust your second attempt around that obstacle.',
+ 'Bitmiş sayacağın en küçük sonucu tarif et. Bu sınırı koymak, sonradan eklediğin ayrıntıların işi uzatmasını önler.|Describe the smallest result you can call complete. That keeps new details from extending the task indefinitely.',
+ 'Konuşmanın sonunda birbirinizden duyduğunuz yeni bir şeyi sırayla söyleyin. Aklınıza yalnızca kendi cevabınız geliyorsa kaçırdığınız noktayı sorun.|End by naming something new you heard from each other. If you only remember your reply, ask what you missed.',
+ 'Yüz yüze dile gelmeyen kısmı kısa bir notla paylaşmayı deneyebilirsiniz. Sonrasında hangi sözü duymanın konuşmayı kolaylaştırdığını hatırlayın.|Try a brief note for what was hard to say face to face. Afterwards recall which words made speaking easier.',
+ 'İlk denemeyi geri dönmesi kolay bir kararla yapın. Sonradan kimin fikrinin daha çok yer bulduğunu birbirinize sorun.|Start with a reversible choice. Later compare whose preferences got more space.',
+ 'Bir sonraki buluşmada değişiklik ihtimali doğar doğmaz birbirinize haber verin. En çok hangi hazırlığın boşa gitmesini önlediğinizi konuşun.|Next time, flag a possible change as soon as it arises. Compare which preparations that early warning saved.'
+];
+const challenging=([p,q,k])=>k===90||k===180||k===0&&[4,6,7,9].some(x=>x===p||x===q);
+const nearest=(rows,p,q)=>rows.filter(([i,j])=>i===p&&j===q||i===q&&j===p).sort((x,y)=>x[3]-y[3])[0];
+function reading(data,{group,h,p,q,lines,overlay},c,contacts){
+ const {a,b,hasTimeA,hasTimeB}=data;
+ const {t,name,zodiac,house,areas,kinds}=c;
+ const placement=(chart,i)=>name[i]+' · '+zodiac[sign(chart.x[i])];
+ let first,tense,meaning,evidence,focus;
+ if(b){
+  if(!hasTimeA||!hasTimeB){
+   if(p===1)p=q===3?0:3;
+   if(q===1)q=p===3?0:3;
+  }
+  const link=nearest(contacts,p,q);
+  const x=sign(a.x[p]),y=sign(b.x[p]);
+  first=x%2===y%2;
+  const style=t(['harekete geçmek','somut bir sonuç görmek','konuşarak anlamak','duyguyu paylaşmak'],['taking action','seeing a concrete result','talking it through','sharing feelings']);
+  meaning=t(`İlk kişinin eğilimi ${style[x%4]}, ikinci kişinin eğilimi ${style[y%4]}.`,`The first person leans towards ${style[x%4]}, the second towards ${style[y%4]}.`);
+  evidence=['A · '+placement(a,p),'B · '+placement(b,p)];
+  if(overlay){
+   for(const i of [p,q]){
+    if(hasTimeA&&houseAt(b.x[i],a.c)===h-1){
+     focus=overlay;
+     evidence.push('B · '+name[i]+' → A · '+house(h)+' · '+areas[h-1]);
+    }
+    if(hasTimeB&&houseAt(a.x[i],b.c)===h-1){
+     focus=overlay;
+     evidence.push('A · '+name[i]+' → B · '+house(h)+' · '+areas[h-1]);
+    }
+   }
+  }
+  if(link){
+   tense=challenging(link);
+   evidence.push(`A · ${name[link[0]]} – B · ${name[link[1]]} · ${kinds[link[2]]}`);
+  }else{
+   tense=x%2!==sign(b.x[q])%2||y%2!==sign(a.x[q])%2;
+   evidence.push('A · '+placement(a,q),'B · '+placement(b,q));
+  }
+ }else{
+  const ruler=owner(a.c[h-1]),dest=a.h[ruler];
+  const link=nearest(a.aspects,p,q)||nearest(a.aspects,p,ruler);
+  const outward=i=>sign(a.x[i])%2===0;
+  first=p===ruler?outward(p):[outward(p),outward(ruler),sign(a.c[h-1])%2===0].filter(Boolean).length>=2;
+  tense=link?challenging(link):outward(q)!==first;
+  meaning=t(`${areas[h-1]} konusunu ${areas[dest-1]} ile birlikte düşün. Bu iki alanı birbirine bağlayan gezegen ${name[ruler]}.`,`Consider ${areas[h-1]} alongside ${areas[dest-1]}. The connection is through ${name[ruler]}.`);
+  if(dest===h)meaning=t(`${name[ruler]} yönettiği evde. Bu yüzden yorumun odağında ${areas[h-1]} var.`,`${name[ruler]} is in its own house, highlighting ${areas[h-1]}.`);
+  evidence=[house(h)+' · '+zodiac[sign(a.c[h-1])],placement(a,ruler)+' → '+house(dest),placement(a,p),placement(a,q)];
+  if(link)evidence.push(name[link[0]]+' – '+name[link[1]]+' · '+kinds[link[2]]);
+ }
+ const label=local(lines[0],c);
+ const answer=[focus||lines[first?1:2],lines[3],lines[tense?4:5]].map(s=>local(s,c)).join('\n\n');
+ return {label,group,meaning,evidence:[...new Set(evidence)].join(' / '),direct:true,choices:[{label,answer}]};
+}
 export function questionSet(data,c){
- return topics.filter(topic=>Boolean(topic.pairs)===Boolean(data.b)).map(topic=>{
-  const {index,evidence,meaning}=data.b?couple(data,topic,c):individual(data,topic,c);
-  return {label:local(topic.label,c),meaning,evidence,choices:topic.choices.map(row=>({label:local(row[0],c),answer:local(row[index+1],c)}))};
+ const pair=!!data.b;
+ const contacts=pair?crossAspects(data.a,data.b,data.hasTimeB,data.hasTimeA):null;
+ const guided=topics.filter(topic=>!!topic.pairs===pair).map((topic,i)=>{
+  const {index,evidence,meaning}=pair?couple(data,topic,c):individual(data,topic,c);
+  const group=(pair?['talk','future']:['career','growth'])[i];
+  return {group,label:local(topic.label,c),meaning,evidence,choices:topic.choices.map((row,j)=>({label:local(row[0],c),answer:local(row[index+1],c)+' '+local(prompts[(pair?4:0)+i*2+j],c)}))};
  });
+ const bank=pair?pairQuestions:natalQuestions;
+ return guided.concat(bank.map(topic=>{
+  if(pair&&topic.group==='spark'&&topic.h===11&&['dating','married'].includes(data.relationship))topic=contextQuestions[0];
+  if(!pair&&topic.group==='love'&&topic.p===1&&topic.h===8&&data.relationship==='married')topic=contextQuestions[1];
+  return reading(data,topic,c,contacts);
+ }));
 }
 export function mountQuestions(host,data,c){
  const questions=questionSet(data,c),{t}=c;
- let current=-1,choice=-1;
+ const groups=Object.keys(sections).filter(k=>questions.some(q=>q.group===k));
+ const title=data.b?t('İkiniz için bir soru seç','A question for both of you'):t('Haritana bir soru sor','Ask your chart');
+ const search=t('Sorularda ara','Search questions');
+ host.innerHTML=`<h3>${title}</h3><input class="qaSearch" type="search" aria-label="${search}" placeholder="${search} · ${data.b?t('güven, evlilik, para','trust, marriage, money'):t('aşk, iş, aile','love, work, family')}"><div class="qaContent"></div>`;
+ const input=host.querySelector('input'),body=host.querySelector('.qaContent');
+ let group='',current=-1,choice=-1,all=false;
  function render(){
-  const buttons=(rows,attr,selected)=>`<div class="askChips">${rows.map(({label},i)=>`<button type="button" data-${attr}="${i}" aria-pressed="${selected===i}">${label}</button>`).join('')}</div>`;
   const q=questions[current];
-  host.innerHTML=`<h3>${data.b?t('İkiniz için bir soru seç','A question for both of you'):t('Haritana bir soru sor','Ask your chart')}</h3>${buttons(questions,'subject',current)}
-  ${q?`<div class="questionStep"><strong>${t('Hangisi sana daha yakın?','Which sounds closer?')}</strong>${buttons(q.choices,'choice',choice)}</div>`:''}
-  <div role="status">${choice>=0?`<p>${q.choices[choice].answer}</p><details><summary>${t('Bu yorum neye dayanıyor?','Chart connection')}</summary><small>${q.meaning}<br>${q.evidence}</small></details>`:''}</div>`;
+  if(q){
+   body.innerHTML=`<button type="button" data-back>← ${t('Sorulara dön','Back to questions')}</button><strong tabindex="-1">${q.label}</strong>
+   ${q.direct?'':`<div class="questionStep">${t('Hangisi sana daha yakın?','Which sounds closer?')}<div class="askChips">${q.choices.map((row,i)=>`<button type="button" data-choice="${i}" aria-pressed="${choice===i}">${row.label}</button>`).join('')}</div></div>`}
+   <div role="status">${choice>=0?`${q.choices[choice].answer.split('\n\n').map(s=>`<p>${s}</p>`).join('')}<details><summary>${t('Bu yorum neye dayanıyor?','Chart connection')}</summary><small>${q.meaning}<br>${q.evidence}</small></details>`:''}</div>`;
+   return;
+  }
+  const term=fold(input.value);
+  const matches=questions.map((q,i)=>({...q,i})).filter(q=>(!group||q.group===group)&&term.split(/\s+/).every(word=>fold(q.label+' '+local(sections[q.group],c)).includes(word))).sort((x,y)=>Number(fold(y.label).includes(term))-Number(fold(x.label).includes(term)));
+  const rows=term||group||all?matches:groups.map(k=>matches.find(q=>q.group===k));
+  body.innerHTML=`<div class="askChips">${['',...groups].map(k=>`<button type="button" data-category="${k}" aria-pressed="${group===k}">${k?local(sections[k],c):t('Tümü','All')+' ('+questions.length+')'}</button>`).join('')}</div>
+   <div class="qaRows">${rows.map(({label,i})=>`<button type="button" data-subject="${i}">${label}</button>`).join('')}</div>
+   ${!rows.length?`<button type="button" data-reset>${t('Sonuç yok. Aramayı temizle','No results. Clear search')}</button>`:matches.length>rows.length?`<button type="button" data-all>${t('Tüm soruları gör','Show all questions')} (${questions.length})</button>`:''}`;
  }
+ input.oninput=()=>{group='';current=choice=-1;render()};
  host.onclick=e=>{
-  const btn=e.target.closest('[data-subject],[data-choice]');if(!btn)return;
-  const attr=btn.hasAttribute('data-subject')?'subject':'choice',n=+btn.dataset[attr];
-  if(attr==='subject'){current=current===n?-1:n;choice=-1}else choice=choice===n?-1:n;
+  const btn=e.target.closest('button');if(!btn)return;
+  const d=btn.dataset,prev=current;
+  let target='strong';
+  if('subject' in d){current=+d.subject;choice=questions[current].direct?0:-1}
+  else if('choice' in d){choice=+d.choice;target=`[data-choice="${choice}"]`}
+  else if('back' in d){current=choice=-1;target=`[data-subject="${prev}"]`}
+  else {group=d.category||'';input.value='';all=!group;target=`[data-category="${group}"]`}
   render();
-  host.querySelector(`[data-${attr}="${n}"]`).focus({preventScroll:true});
+  const el=body.querySelector(target);
+  el.focus({preventScroll:true});
+  if(el.getBoundingClientRect().top<80||el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:'center'});
  };
  render();
 }
