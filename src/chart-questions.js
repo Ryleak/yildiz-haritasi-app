@@ -107,34 +107,108 @@ const sections={
  spark:'Çekim ve yakınlık|Attraction and intimacy',talk:'İletişim|Communication',trust:'Güven ve sınırlar|Trust and boundaries',
  future:'Evlilik ve gelecek|Marriage and future',home:'Ortak yaşam ve para|Home and money'
 };
-const prompts=[
- 'Görüşmede iki ekibe de son ayrılan kişinin görevlerinin nasıl paylaşıldığını sor. Bu cevap, yoğun bir haftada seni bekleyen desteği somutlaştırır.|Ask both teams how they covered the last vacancy. This gives a concrete picture of support during a busy week.',
- 'Kalmayı seçersen bu kararı tekrar değerlendireceğin bir gün belirle. O güne kadar hangi değişikliği görmüş olman gerektiğini şimdiden yaz.|If you stay, set a review date. Write down what should have changed by then.',
- 'İlk denemende seni masadan kaldıran düşünceyi not et. İkinci denemeyi o engeli azaltacak şekilde düzenle.|Note the thought that pulls you away on your first try. Adjust your second attempt around that obstacle.',
- 'Bitmiş sayacağın en küçük sonucu tarif et. Bu sınırı koymak, sonradan eklediğin ayrıntıların işi uzatmasını önler.|Describe the smallest result you can call complete. That keeps new details from extending the task indefinitely.',
- 'Konuşmanın sonunda birbirinizden duyduğunuz yeni bir şeyi sırayla söyleyin. Aklınıza yalnızca kendi cevabınız geliyorsa kaçırdığınız noktayı sorun.|End by naming something new you heard from each other. If you only remember your reply, ask what you missed.',
- 'Yüz yüze dile gelmeyen kısmı kısa bir notla paylaşmayı deneyebilirsiniz. Sonrasında hangi sözü duymanın konuşmayı kolaylaştırdığını hatırlayın.|Try a brief note for what was hard to say face to face. Afterwards recall which words made speaking easier.',
- 'İlk denemeyi geri dönmesi kolay bir kararla yapın. Sonradan kimin fikrinin daha çok yer bulduğunu birbirinize sorun.|Start with a reversible choice. Later compare whose preferences got more space.',
- 'Bir sonraki buluşmada değişiklik ihtimali doğar doğmaz birbirinize haber verin. En çok hangi hazırlığın boşa gitmesini önlediğinizi konuşun.|Next time, flag a possible change as soon as it arises. Compare which preparations that early warning saved.'
+// House groups follow the topic ruler into self-expression, practical life,
+// relationships or private life. These are examples, never inferred biography.
+const followUps=[
+ [
+  "Tekliflerden hangisinde kendi fikrini denemek için bütçe isteyebileceğini öğren.|Find out which offer gives you resources to test your ideas.",
+  "Yol ile mesai dışı talepleri de hesaba katınca hangi teklif sana daha fazla serbest zaman bırakıyor?|Which offer leaves more free time after commuting and after-hours demands?",
+  "Anlaşmazlıkta son kararı kimin verdiğini iki ekibe de sor.|Ask both teams who has the last word in a disagreement.",
+  "İzin aldığında işleri kimin devralacağını sormak, işten gerçekten uzaklaşabileceğin zamanı gösterir.|Ask who covers leave to learn how fully you can disconnect."
+ ],
+ [
+  "Kalmanın sana hangi yeni beceriyi kazandıracağını netleştir.|Clarify which skill staying would add.",
+  "Aynı tempoyu altı ay daha sürdürmenin özel zamanına etkisini düşün.|Consider what six more months at this pace would cost in personal time.",
+  "Kalman için verilen sözü uygulayacak kişiyle doğrudan konuş.|Talk directly to whoever would implement the promise.",
+  "İş yerinde seni tutan güveni başka bir ekipte kurmanın hangi şartlara bağlı olduğunu düşün.|What would it take to build similar trust in another team?"
+ ],
+ [
+  "İlk adımı kimseye göstermeden denemek üzerindeki baskıyı azaltabilir.|A private first attempt may ease the pressure.",
+  "Hazırlık için ayrı zaman harcamamak üzere gerekli araçları akşamdan hazırla.|Set out your tools the night before.",
+  "Başlamadan önce bir arkadaşına ne göstereceğini söylemek sana bir başlangıç saati verebilir.|Promising a preview to a friend can give you a starting time.",
+  "İlk on dakikada başka kimsenin talebine cevap vermeyeceğin bir yer seç.|Choose somewhere free of demands for the first ten minutes."
+ ],
+ [
+  "Son aşamayı da ilk fikir kadar ilginç kılacak küçük bir deneme seç.|Choose a small experiment that keeps the last step interesting.",
+  "Ara verdiğinde dosyada bir sonraki işlemi işaretle.|Mark the next operation in the file before pausing.",
+  "İlk sürümü kime teslim edeceğini baştan belirle.|Choose the recipient of your first draft in advance.",
+  "Yarım kalanı açarken suçluluk hissediyorsan yalnızca son yaptığın kısmı gözden geçirerek başla.|If guilt makes returning difficult, begin by reviewing only the most recent step."
+ ],
+ [
+  "hemen bir çözüm önermek|an immediate solution",
+  "bir ayrıntıyı düzeltmek|a factual correction",
+  "benzer bir örnek anlatmak|a related story",
+  "karşıdakini teselli etmek|reassurance"
+ ],
+ [
+  "kendi fikrini açıkça savunmak|speaking frankly",
+  "düşünmek için zaman kazanmak|time to think",
+  "soruyu başka türlü duymak|a rephrased question",
+  "önce kırgınlığın anlaşılması|recognition of hurt"
+ ],
+ [
+  "yeni bir deneyim|a new experience",
+  "masrafı belli bir seçenek|a predictable cost",
+  "birlikte karar vermek|shared choice",
+  "rahat bir ortam|a relaxed setting"
+ ],
+ [
+  "hızlıca yeni bir seçenek bulmak|an immediate alternative",
+  "boşa giden emeği telafi etmek|recognition of lost effort",
+  "değişikliğin nedenini duymak|an explanation",
+  "hayal kırıklığının görülmesi|acknowledgement of disappointment"
+ ]
 ];
+const followFrames=[
+ 'konuşmada araya girme nedeni|a reason to interrupt',
+ 'sessizliği aşmaya yardımcı olan şey|what helps break silence',
+ 'planı cazip kılan şey|the appeal of a plan',
+ 'plan değiştiğinde öncelik|a priority after plans change'
+];
+function compareNeeds(frame,needs,x,y,c,contrast,shared){
+ const key=local(frame,c),left=local(needs[x],c),right=local(needs[y],c);
+ if(!c.en&&contrast){
+  const sentence=(x===y?shared:contrast).replace('{a}',left).replace('{b}',right);
+  return sentence[0].toLocaleUpperCase('tr')+sentence.slice(1);
+ }
+ if(x===y)return c.t(`İkiniz için de ${key} ${left} olabilir.`,`For both of you, ${key} may be ${left}.`);
+ return c.t(`İlk kişi için ${key} ${left} olabilir. İkinci kişi içinse ${right} daha önemli görünüyor.`,`For the first person, ${key} may be ${left}. For the second, ${right} may matter more.`);
+}
+function guidedAnswer(data,topic,i,j,c,result){
+ const {a,b}=data;
+ const row=topic.choices[j],base=local(row[result.index+1],c);
+ const slot=2*i+j;
+ if(!b){
+  const houseIndex=topic.factors[result.index][0];
+  const dest=a.h[owner(a.c[houseIndex])];
+  return base+' '+local(followUps[slot][(dest-1)%4],c);
+ }
+ const p=i===0?2:3;
+ const detail=compareNeeds(followFrames[slot],followUps[slot+4],sign(a.x[p])%4,sign(b.x[p])%4,c);
+ return base+' '+detail;
+}
 const challenging=([p,q,k])=>k===90||k===180||k===0&&[4,6,7,9].some(x=>x===p||x===q);
 const nearest=(rows,p,q)=>rows.filter(([i,j])=>i===p&&j===q||i===q&&j===p).sort((x,y)=>x[3]-y[3])[0];
-function reading(data,{group,h,p,q,lines,overlay},c,contacts){
+function reading(data,{group,h,p,q,lines,overlay,scenes,frame,needs,contrast,shared,alternative},c,contacts){
  const {a,b,hasTimeA,hasTimeB}=data;
  const {t,name,zodiac,house,areas,kinds}=c;
  const placement=(chart,i)=>name[i]+' · '+zodiac[sign(chart.x[i])];
- let first,tense,meaning,evidence,focus;
+ let first,tense,meaning,evidence,focus,detail,useAlternative;
  if(b){
   if(!hasTimeA||!hasTimeB){
    if(p===1)p=q===3?0:3;
    if(q===1)q=p===3?0:3;
   }
   const link=nearest(contacts,p,q);
-  const x=sign(a.x[p]),y=sign(b.x[p]);
-  first=x%2===y%2;
+  const anchor=p>=5&&q<5?q:p;
+  const x=sign(a.x[anchor]),y=sign(b.x[anchor]);
+  first=x%4===y%4;
+  const secondary=anchor===p?q:p;
+  useAlternative=sign(a.x[secondary])%2===sign(b.x[secondary])%2;
+  detail=compareNeeds(frame,needs,x%4,y%4,c,contrast,shared);
   const style=t(['harekete geçmek','somut bir sonuç görmek','konuşarak anlamak','duyguyu paylaşmak'],['taking action','seeing a concrete result','talking it through','sharing feelings']);
   meaning=t(`İlk kişinin eğilimi ${style[x%4]}, ikinci kişinin eğilimi ${style[y%4]}.`,`The first person leans towards ${style[x%4]}, the second towards ${style[y%4]}.`);
-  evidence=['A · '+placement(a,p),'B · '+placement(b,p)];
+  evidence=['A · '+placement(a,anchor),'B · '+placement(b,anchor)];
   if(overlay){
    for(const i of [p,q]){
     if(hasTimeA&&houseAt(b.x[i],a.c)===h-1){
@@ -147,15 +221,16 @@ function reading(data,{group,h,p,q,lines,overlay},c,contacts){
     }
    }
   }
+  evidence.push('A · '+placement(a,secondary),'B · '+placement(b,secondary));
   if(link){
    tense=challenging(link);
    evidence.push(`A · ${name[link[0]]} – B · ${name[link[1]]} · ${kinds[link[2]]}`);
   }else{
-   tense=x%2!==sign(b.x[q])%2||y%2!==sign(a.x[q])%2;
-   evidence.push('A · '+placement(a,q),'B · '+placement(b,q));
+   tense=x%2!==sign(b.x[secondary])%2||y%2!==sign(a.x[secondary])%2;
   }
  }else{
   const ruler=owner(a.c[h-1]),dest=a.h[ruler];
+  detail=local(scenes[(dest-1)%4],c);
   const link=nearest(a.aspects,p,q)||nearest(a.aspects,p,ruler);
   const outward=i=>sign(a.x[i])%2===0;
   first=p===ruler?outward(p):[outward(p),outward(ruler),sign(a.c[h-1])%2===0].filter(Boolean).length>=2;
@@ -166,16 +241,26 @@ function reading(data,{group,h,p,q,lines,overlay},c,contacts){
   if(link)evidence.push(name[link[0]]+' – '+name[link[1]]+' · '+kinds[link[2]]);
  }
  const label=local(lines[0],c);
- const answer=[focus||lines[first?1:2],lines[3],lines[tense?4:5]].map(s=>local(s,c)).join('\n\n');
+ const lead=local(focus||lines[first?1:2],c),practice=local(useAlternative?alternative:lines[3],c);
+ const action=local(lines[tense?4:5],c);
+ // Keep the example tied to the advice. Where two different styles are
+ // already described, don't assign a second, unrelated set of roles.
+ const answer=b?[detail+' '+lead,practice,action].join('\n\n')
+  :[lead,detail+' '+practice,action].join('\n\n');
  return {label,group,meaning,evidence:[...new Set(evidence)].join(' / '),direct:true,choices:[{label,answer}]};
 }
 export function questionSet(data,c){
  const pair=!!data.b;
  const contacts=pair?crossAspects(data.a,data.b,data.hasTimeB,data.hasTimeA):null;
  const guided=topics.filter(topic=>!!topic.pairs===pair).map((topic,i)=>{
-  const {index,evidence,meaning}=pair?couple(data,topic,c):individual(data,topic,c);
+  const result=pair?couple(data,topic,c):individual(data,topic,c);
+  let {evidence,meaning}=result;
+  if(pair){
+   const p=i===0?2:3;
+   evidence+=' / '+c.name[p]+' · A · '+c.zodiac[sign(data.a.x[p])]+' / B · '+c.zodiac[sign(data.b.x[p])];
+  }
   const group=(pair?['talk','future']:['career','growth'])[i];
-  return {group,label:local(topic.label,c),meaning,evidence,choices:topic.choices.map((row,j)=>({label:local(row[0],c),answer:local(row[index+1],c)+' '+local(prompts[(pair?4:0)+i*2+j],c)}))};
+  return {group,label:local(topic.label,c),meaning,evidence,choices:topic.choices.map((row,j)=>({label:local(row[0],c),answer:guidedAnswer(data,topic,i,j,c,result)}))};
  });
  const bank=pair?pairQuestions:natalQuestions;
  return guided.concat(bank.map(topic=>{
