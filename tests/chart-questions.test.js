@@ -20,7 +20,7 @@ test('Sorular duruma, doğum haritasına ve iki kişi arasındaki açılara gör
    const seen=new Set();
    for(const [j,q] of queries.entries()){
     assert.ok(q.label&&q.evidence);
-    assert.doesNotMatch(JSON.stringify(q),/undefined|NaN|\||<script|\.pdf/);
+    assert.doesNotMatch(JSON.stringify(q),/undefined|NaN|\{[ab]\}|\||<script|\.pdf/);
     assert.equal(new Set(q.choices.map(x=>x.answer)).size,q.direct?1:2);
     assert.equal(!!q.direct,j%27>=2);
     for(const para of q.choices[0].answer.split('\n\n')){
@@ -37,8 +37,7 @@ test('Sorular duruma, doğum haritasına ve iki kişi arasındaki açılara gör
   }
  }
  for(const [j,group] of answers.entries()){
-  if(j%27<2)assert.equal(group.size,3);
-  else assert.ok(group.size>=3,j+' variants '+group.size);
+  assert.ok(group.size>=8,j+' variants '+group.size);
  }
 });
 
@@ -53,4 +52,18 @@ test('Evli profillerde bağlam güncellenir, bilinmeyen saatten ev çıkarılmaz
  }
  const both=questionSet({a,b,hasTimeA:true,hasTimeB:true},c);
  assert.ok(both.some(q=>/→ [AB]/.test(q.evidence)));
+});
+
+test('Aynı örnek herkese gösterilmez, ihtiyaçlar kişiyi takip eder',()=>{
+ const c=terms(false),a=sample(0),b=sample(1);
+ const pair=(a,b)=>questionSet({a,b,hasTimeA:true,hasTimeB:true},c);
+ const runs=Array.from({length:32},(_,i)=>pair(sample(i),sample(-1-i)));
+ for(let j=2;j<27;j++){
+  const middle=runs.map(rows=>rows[j].choices[0].answer.split('\n\n')[1]);
+  assert.equal(new Set(middle).size,2,runs[0][j].label);
+ }
+ const x={...a,x:[...a.x]},y={...b,x:[...b.x]};
+ x.x[3]=5;y.x[3]=35;
+ assert.match(pair(x,y)[2].choices[0].answer,/İlk kişinin dikkatini ilk adımı/);
+ assert.match(pair(y,x)[2].choices[0].answer,/İlk kişinin dikkatini verdiği sözü/);
 });

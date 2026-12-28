@@ -1,5 +1,7 @@
 export const natalQuestions=[
- {group:"self",h:1,p:0,q:4,lines:[
+ {group:"self",h:1,p:0,q:4,
+  scenes:["Bir karar beklerken ilk denemeyi üstlenmen, çevrendekilerin kendi fikirlerini sınamasına da cesaret verebilir.|Taking on a first trial can give others the courage to test their ideas.","Kimsenin takip etmediği küçük bir işi düzenli yürütüyorsan değerini en iyi sen yokken aksayan kısımdan anlayabilirsin.|If you quietly keep a task running, its value shows when you are away.","İki kişi aynı sözcükle farklı şeyler anlatırken ikisinin de anlayacağı bir örnek bulman başlı başına bir beceri.|Finding a shared example when two people mean different things by the same word is a skill.","Birinin rahatsızlığını o söylemeden sezip ortamı yumuşattığında önlediğin gerginliği kimse fark etmeyebilir.|When you sense discomfort early and soften the mood, the tension you prevented goes unseen."],
+  lines:[
   "En güçlü yanımı neden sıradan görüyorum?|Which strength do I take for granted?",
   "İnsanlar nereden başlayacağını bilemezken sen ilk adımı buluyorsun. Bunu çabuk yaptığın için de harcadığın emeği küçümsüyorsun.|You find the first step while others are still wondering where to begin. Speed makes you underestimate that skill.",
   "Başkalarının gözden kaçırdığı küçük ayrıntıları fark ediyorsun. Bir sorunu ortaya çıkmadan çözdüğün için katkını sen bile görmeyebiliyorsun.|You notice small details other people miss. Preventing problems makes your own contribution almost invisible to you.",
@@ -7,7 +9,9 @@ export const natalQuestions=[
   "Aynı işi tekrar üstlenmeden önce nasıl yaptığını birine göster. Onun soru sorduğu adım, senin ustalığının başladığı yer.|Show someone your method before doing it for them again. Their first question reveals where your expertise begins.",
   "Bu beceriyi bir sonraki görüşmende tek bir olayla anlat. Müdahalenden önce ve sonra neyin değiştiğini söylemen yeterli.|Describe the skill through one incident at your next review. Explain what changed because you stepped in."
  ]},
- {group:"self",h:1,p:16,q:1,lines:[
+ {group:"self",h:1,p:16,q:1,
+  scenes:["Yeni bir fikre heyecanlanman, işin tamamını üstlenmeye hazır olduğun izlenimini verebilir.|Enthusiasm for an idea may look like an offer to run the whole project.","İlk sorunun süre veya maliyetle ilgili olması, teklifi ciddiye aldığın halde isteksiz görünmene yol açabilir.|Asking about time or cost can look unenthusiastic even when you take the offer seriously.","Karşındakine çok soru sorduğunda o seni tanımadan sohbet bitebilir.|Asking many questions can leave the other person knowing very little about you.","Kendini güvende hissedene kadar kişisel ayrıntıları saklaman mesafe olarak okunabilir.|Saving personal details until you feel safe can come across as distance."],
+  lines:[
   "İlk tanıştığımızda insanlar beni neden yanlış anlıyor?|Why do people get the wrong first impression?",
   "Dışarıdan verdiğin hızlı ve rahat tepki, içinde hâlâ tarttığın konuları görünmez kılıyor. İlk anda gülümsemen bile onay sayılabiliyor.|A quick, relaxed response hides how much you are still considering. Even a smile can be taken for agreement.",
   "Karşındakini anlamak için önce bekliyorsun. Sana düşünme fırsatı veren o sessizliği yeni tanıştığın biri soğukluk sanabiliyor.|You wait to understand someone before responding. A newcomer can read that thoughtful pause as distance.",
@@ -15,7 +19,9 @@ export const natalQuestions=[
   "“Bunu duymak hoşuma gitti, karar vermek için biraz düşüneceğim” cümlesi sana süre kazandırır. Sonradan geri adım atmış gibi de hissetmezsin.|“I am glad you asked and I need time to think” buys time. You avoid feeling you have to backtrack later.",
   "Konuşmanın sonunda ilgini çeken ayrıntıyı hatırlat. Böylece karşındaki, tavrına bakarak tahmin yürütmek yerine neyi önemsediğini duyar.|Mention the detail that caught your interest as the conversation ends. They hear what mattered to you directly."
  ]},
- {group:"self",h:3,p:2,q:6,lines:[
+ {group:"self",h:3,p:2,q:6,
+  scenes:["Öneriyi kendin geliştirdiysen yöntemine gelen itirazı karar hakkına müdahale gibi duyabilirsin.|When the idea was yours, criticism of the method may feel like a challenge to your autonomy.","Düzeltmenin kaç saatlik emeği yeniden gerektireceğini ilk anda hesaplaman, önerinin yararını duymanı zorlaştırabilir.|Immediately tallying hours of rework can drown out the value of feedback.","Aynı yorum baş başayken yol gösterici, ekip önünde söylendiğinde küçük düşürücü gelebilir.|The same comment may guide you in private and embarrass you in front of a team.","Yakın gördüğün birinden duyduğun tek bir cümle, onun seni ne kadar tanıdığına dair kuşkuya dönüşebilir.|One remark from someone close can leave you questioning how well they know you."],
+  lines:[
   "Eleştiri aldığımda neden kendimi savunuyorum?|Why do I get defensive about feedback?",
   "Birisi eksik bulduğu şeyi söylediğinde önce neden öyle yaptığını açıklıyorsun. Niyetin bağlam vermek, ama karşı taraf önerisini reddettiğini duyuyor.|Your first instinct is to explain why you did it that way. You mean to give context but the speaker hears a rejection.",
   "Eleştiriyi sessizce dinleyip konuşma bittikten sonra asıl cevabını buluyorsun. O zamana kadar ufak bir yorum bütün işin hakkında verilmiş bir hüküm gibi büyüyor.|You listen quietly and find your reply afterwards. By then one remark can feel like a judgement of the entire job.",
@@ -23,7 +29,9 @@ export const natalQuestions=[
   "İtirazını saklama, ama önce duyduğun eleştiriyi kendi sözlerinle doğrula. Böylece yanlış anladığın bir şeyi savunmakla vakit kaybetmezsin.|Check what you heard in your own words before objecting. This saves you from defending a point nobody made.",
   "Geri bildirimi veren kişiye değiştireceğin tek yeri göster. İkinci denemede işin kolaylaşıp kolaylaşmadığı senin için daha sağlam bir ölçüdür.|Show the reviewer one change you made. Whether the second attempt helps them is a more useful measure."
  ]},
- {group:"self",h:12,p:1,q:9,lines:[
+ {group:"self",h:12,p:1,q:9,
+  scenes:["Konuşmayı zihninde yeniden oynatırken özellikle başka türlü davranabileceğin anda duruyor olabilirsin.|You may keep pausing the replay at the moment you could have acted differently.","Bir hatanın sonraki işlerini nasıl etkileyeceğini hesapladıkça zihnin henüz yaşanmamış sonuçlarla da uğraşır.|Calculating how one mistake affects later work can leave you wrestling with consequences that have yet to happen.","Bir mesajı tekrar okurken noktalama işaretinden bile karşındakinin niyetini çıkarmaya çalışabilirsin.|Rereading a message can turn even punctuation into a clue about intent.","Olay bittikten sonra bedende kalan huzursuzluk, hâlâ çözülmesi gereken bir şey varmış gibi gelebilir.|Unease lingering after an event may feel like unfinished business."],
+  lines:[
   "Neden bir olayı günlerce kafamda çeviriyorum?|Why do I keep replaying one incident?",
   "Aklına her dönüşünde olayın başka bir açıklamasını buluyorsun. Yeni bir ihtimal keşfetmek kısa süreliğine rahatlatıyor ama cevapsız soruların sayısını da artırıyor.|Every replay produces another explanation. Each possibility brings brief relief but leaves another question to answer.",
   "Seni meşgul eden şey olayın kendisinden çok o sırada ifade edemediğin duygu. Zihninde sahneye dönüp kendi cevabını değiştirmen bu yüzden.|The feeling you could not express stays longer than the event. You revisit the scene and rewrite your reply.",
@@ -31,7 +39,9 @@ export const natalQuestions=[
   "İkinci satırda bir başkasının niyetinden söz ediyorsan bunu tek başına kesinleştiremezsin. Sormaya değer bir konuysa bir soru seç, diğer ihtimalleri şimdilik bırak.|If the second line guesses at someone’s motive, reflection alone cannot settle it. Choose one worthwhile question and leave the other possibilities aside.",
   "İlk satırda seni hâlâ etkileyen somut bir davranış varsa ona dön. Tekrarında ne söyleyeceğini belirlemek geçmişi yeniden kurma ihtiyacını azaltır.|Return to the specific act that still matters. Deciding what to say next time reduces the need to rewrite the past."
  ]},
- {group:"self",h:11,p:0,q:7,lines:[
+ {group:"self",h:11,p:0,q:7,
+  scenes:["Bir grupta kendine ait bir fikir ortaya koyamadığında sohbete katılmış olsan bile eksik hissedebilirsin.|Joining in may still feel empty when you cannot offer an idea of your own.","Seni hep bir işi halletmen için çağırıyorlarsa iş bitince de yanında kalanlara dikkat et.|If people invite you to solve things, notice who stays when the work is done.","Sana söz verenlerle anlattığını daha sonra hatırlayıp soranlar arasındaki fark belirleyici olabilir.|Notice who gives you a turn and who remembers your story later.","Şakalaşabildiğin insanların yanında zor bir gün geçirdiğini söyleyememek yalnızlığı artırabilir.|Feeling unable to share a hard day with people you joke with can deepen loneliness."],
+  lines:[
   "Kalabalıkta neden kendimi yalnız hissediyorum?|Why can I feel lonely in a crowd?",
   "Ortamı canlandırmak sana kolay geliyor. Bir akşam boyunca herkesi sohbete katmaya çalışırken kendi derdini anlatacak bir fırsat bulamadığını eve dönünce fark ediyorsun.|You bring a group to life. Once home you notice that including everyone left no opening for your own story.",
   "Bir topluluğa katılmadan önce kimin yanında kendin gibi davranabileceğini anlamak istiyorsun. Hızla değişen grup sohbetinde bunu ölçmek zor.|You want to know where you can be yourself before joining in. A fast-moving group conversation gives you little evidence.",
@@ -39,7 +49,9 @@ export const natalQuestions=[
   "Kendinle ilgili küçük bir şeyi paylaş ve karşı tarafın da merak gösterip göstermediğine bak. Sürekli sohbeti taşıman gerekiyorsa yakınlık için daha fazla çaba tek başına yetmez.|Share a small detail about yourself and look for curiosity in return. More effort alone cannot create closeness if the conversation is entirely yours to carry.",
   "Bir sonraki buluşmada yan yana yapılacak bir şey öner. Birlikte yemek hazırlarken kurulan sakin sohbet sana kalabalığın ortasında bulamadığın yakınlığı verir.|Suggest doing something side by side next time. A quiet conversation while cooking gives a connection that a crowded room can miss."
  ]},
- {group:"love",h:5,p:3,q:7,lines:[
+ {group:"love",h:5,p:3,q:7,
+  scenes:["Kendi başına bir yola çıkan insanlarda senin ertelediğin bir cesareti görüyor olabilirsin.|People who set off on their own may embody courage you have postponed.","Hayatını iyi yöneten birinin yanında belirsizliğin azalması, kişiye duyduğun ilginin bir parçası olabilir.|The relief of less uncertainty around someone organised may be part of the attraction.","Konuşurken sürekli yeni kapılar açan biriyle anlaşmazlık yaşadığında da aynı merakı görüp görmediğine bak.|See if a fascinating conversationalist stays curious when you disagree.","Sana çok erken içini açan biriyle aranda özel bir bağ kurulduğunu sanman kolaylaşabilir.|Early confidences may feel like evidence of a special bond."],
+  lines:[
   "Neden benzer insanlardan hoşlanıyorum?|Why do I keep falling for a similar type?",
   "Seni ilk anda şaşırtan, bildiğin düzenin dışına çıkaran kişilere dikkat kesiliyorsun. Merak arttıkça o insanı gerçekte ne kadar tanıdığını gözden kaçırman kolaylaşıyor.|People who surprise you and interrupt familiar routines catch your eye. Curiosity can outrun what you actually know about them.",
   "Birinde tanıdığın bir ses tonu ya da davranış gördüğünde hızla rahatlıyorsun. Bu tanıdıklık duygusu henüz oluşmamış bir güvenin yerini tutabiliyor.|A familiar tone or gesture puts you at ease. Familiarity can stand in for trust that has yet to develop.",
@@ -47,7 +59,9 @@ export const natalQuestions=[
   "İlk çekimi korumak için hep sen uyum sağlıyorsan kendi tercihini açıkça söyle. Bağın buna nasıl dayandığı, tekrar eden seçimini anlaman için önemli bir ipucu.|If you keep adapting to preserve the spark, state one preference. The response reveals something important about the pattern.",
   "Hoşuna giden özelliği gündelik bir davranışla eşleştir. Örneğin cesaretin yanında zor bir konuşmayı yarım bırakmama özelliğini de aradığında seçimlerin netleşir.|Pair the attractive quality with everyday conduct. Courage means more when someone also stays for a difficult conversation."
  ]},
- {group:"love",h:7,p:1,q:3,lines:[
+ {group:"love",h:7,p:1,q:3,
+  scenes:["Aklına koyduğun bir şeye önce senin kadar heyecanlanan biri, sana kendini görünür hissettirebilir.|Someone who shares your excitement about a personal goal may help you feel seen.","Yoğun bir sabah unuttuğun bir işi sessizce üstlenmek senin için güçlü bir sevgi ifadesi olabilir.|Quietly taking care of a forgotten task on a busy morning may speak volumes to you.","Yarım kalan bir sohbeti günler sonra hatırlayıp devam ettirmesi sana dinlendiğini gösterebilir.|Returning to an unfinished conversation days later may tell you that you were heard.","Neşeli görünmek zorunda kalmadan yanında susabildiğin birinin varlığı sana iyi gelebilir.|You may feel cared for when you can be quiet together without performing cheerfulness."],
+  lines:[
   "Sevildiğimi en çok nasıl hissediyorum?|What makes me feel loved?",
   "İlginin kendiliğinden gelmesi sana çok şey anlatır. Sıradan bir günde biri sen hatırlatmadan sana zaman ayırdığında, onun aklında yerin olduğunu hissedersin.|Unprompted attention means a lot. Someone making time on an ordinary day without a reminder tells you that you were on their mind.",
   "Sevildiğini, birinin sana dair küçük bir ayrıntıyı uzun süre sonra bile hatırlamasından anlarsın. O dikkat sende süreklilik duygusu yaratır.|You feel loved when someone remembers a small detail much later. That kind of attention gives you a sense of continuity.",
@@ -55,7 +69,9 @@ export const natalQuestions=[
   "Bir isteği söylersen değerini yitireceğini düşünebilirsin. Bir kez tarif ettiğin ihtiyaca sonraki günlerde gösterilen özen de kendiliğinden gelen bir ilgidir.|Naming a wish can feel like spoiling it. Care someone freely shows later, after learning what matters, counts too.",
   "Teşekkür ederken o anın sende bıraktığı etkiyi de anlat. “Araman iyi geldi, bugün yalnız hissetmedim” sözü karşı tarafa hangi davranışın sana ulaştığını gösterir.|When thanking someone, name the effect. “Your call helped me feel less alone today” tells them exactly what reached you."
  ]},
- {group:"love",h:7,p:6,q:7,lines:[
+ {group:"love",h:7,p:6,q:7,
+  scenes:["Özellikle tek başına öğrenmek istediğin bir beceriyi hemen ortak bir hobiye çevirmemen sana iyi gelebilir.|Keeping a new skill as a personal pursuit can help preserve independence.","Kendi gelirin veya çalışma saatlerin hakkında hangi kararları tek başına vereceğini bilmek seni rahatlatabilir.|Clarity about control over your own earnings or hours can be reassuring.","Arkadaşlarınla baş başa görüşebildiğinde ilişkideki rolünün dışında kalan yanlarını da canlı tutabilirsin.|Seeing friends independently can keep other parts of your identity alive.","Aynı evde olsanız bile günün bir kısmını kimseye açıklama yapmadan sessiz geçirmek isteyebilirsin.|Even under one roof, you may want some quiet time without needing to explain it."],
+  lines:[
   "Uzun bir ilişkide özgürlüğümü nasıl korurum?|How do I keep my independence in a lasting relationship?",
   "Birlikteyken bile kendi kararını verebildiğini hissetmek istiyorsun. Her boş saatin ortak plana dönüşmesi bir süre sonra seni sevdiğin uğraşlardan uzaklaştırıyor.|You want to keep making your own choices within a bond. Turning every free hour into shared time gradually crowds out the activities you love.",
   "Kendi düzenini koruduğunda bir başkasına daha rahat yer açıyorsun. Küçük alışkanlıklarından sürekli vazgeçtiğinde ise yakınlık sana fazladan sorumluluk gibi geliyor.|Keeping familiar routines helps you make room for another person. Giving up small habits repeatedly makes closeness feel like another duty.",
@@ -63,7 +79,9 @@ export const natalQuestions=[
   "İzin istemekle haber vermek arasındaki farkı netleştir. Başkasının programını etkileyen bir değişikliği konuşmak kendi zamanın üzerindeki karar hakkından vazgeçmeni gerektirmez.|Separate asking permission from giving notice. Discussing the part that affects another schedule leaves your right to choose intact.",
   "Ayrı geçirdiğin zamanın ardından neyle döndüğüne bak. Kendine ait bir merakı sürdürmek, birlikte konuşacağınız konuları da zenginleştirir.|Notice what you bring back after time apart. An interest of your own gives you more to talk about together."
  ]},
- {group:"love",h:8,p:3,q:9,lines:[
+ {group:"love",h:8,p:3,q:9,
+  scenes:["Bir başkasının hedefine destek olurken kendi planının başlangıç tarihini kaç kez değiştirdiğine bak.|Notice how often helping someone shifts the start date of your own plans.","Bir kerelik bir yardım her hafta takviminde yer tutuyorsa verdiğin sözün kapsamı değişmiş olabilir.|If a one-off favour fills your calendar every week, the commitment has changed.","İtirazını sürekli şakaya vuruyorsan karşındaki teklifin sana neye mal olduğunu duymayabilir.|Joking away objections can hide what a favour costs you.","Karşındakinin üzüntüsü geçene kadar kendi rahatsızlığını ertelemek zamanla tek taraflı bir alışkanlığa dönüşebilir.|Putting discomfort aside until the other feels better may become a one-sided habit."],
+  lines:[
   "Güvenmekle fazla ödün vermeyi nasıl ayırırım?|How do I distinguish trust from giving too much?",
   "Yakın olduğun birine hemen destek sunmak seni güçlü hissettiriyor. Senden ne istendiği netleşmeden sorumluluğu üstlendiğinde kendi sınırını sonradan fark ediyorsun.|Offering help quickly feels empowering. Taking responsibility before the request is clear can leave you discovering your limits afterwards.",
   "Bir bağın sürmesi için bazı sıkıntıları kendi içinde çözmeyi seçiyorsun. Karşındaki bunu görmediğinde ne kadar fedakârlık yaptığını da anlamıyor.|You handle discomfort privately to preserve a bond. Someone who never sees that effort cannot know its cost.",
@@ -71,7 +89,9 @@ export const natalQuestions=[
   "Tepkiden çekindiğin için evet diyorsan cevabını ertele. Güvendiğin birine danışıp neyi gerçekten üstlenmek istediğini kendi başına belirle.|If fear of a reaction drives the yes, take time. Consult someone you trust and decide what you genuinely want to take on.",
   "Vereceğin desteği süre ve kapsam açısından tarif et. “Bugün yanında kalırım, yarınki işi senin planlaman gerekiyor” demek yakınlığı korurken yükü sınırlar.|Give the help a scope and an end. “I can stay today and you will need to plan tomorrow” keeps care and limits together."
  ]},
- {group:"career",h:10,p:17,q:6,lines:[
+ {group:"career",h:10,p:17,q:6,
+  scenes:["Bir fikri küçük ölçekte deneyip sonucuna göre yön değiştirebildiğin işlerde gelişebilirsin.|You may thrive where small experiments can change the course of work.","Bir işin başından teslimine kadar sorumluluğun sende kalması emeğinin karşılığını görmeni kolaylaştırabilir.|Owning a task through delivery can make the payoff of your effort visible.","Farklı uzmanların birbirine nasıl geri bildirim verdiği, senin için ofisin fiziksel koşulları kadar önemli olabilir.|How specialists exchange feedback may matter as much as the physical office.","Bir aksilikten sonra suçlu aranmadan sorunu anlatabileceğin bir yönetici odaklanmanı kolaylaştırabilir.|A manager who lets you describe problems without assigning blame can protect your focus."],
+  lines:[
   "Hangi iş ortamında daha iyi çalışırım?|What kind of workplace brings out my best?",
   "Fikrini hızlıca denediğin ve karşılığını gördüğün bir ekip seni canlı tutar. Bir önerinin haftalarca onay beklemesi işin zorluğundan daha çok yorar.|You thrive where you can test an idea and see a response quickly. Weeks of waiting for approval exhaust you more than difficult work.",
   "Dikkatini uzun süre tek işe verebildiğin bir ortamda ustalığın görünür oluyor. Görevler sürekli el değiştirdiğinde yaptığın işin sonucunu görememek hevesini kırıyor.|Sustained ownership lets your skill show. Constant handovers leave you missing the result of your work.",
@@ -79,7 +99,9 @@ export const natalQuestions=[
   "Sorumluluk sende kalıp düzeltme yetkisi başkasındaysa o görev uzun vadede seni sıkıştırır. Başlamadan önce hangi kararı tek başına alacağını netleştir.|Responsibility without power to fix a problem wears you down. Clarify one decision you can make alone before starting.",
   "Gelişimini görmek için düzenli geri bildirim alacağın bir iş seç. Özellikle sonucunu son kullanıcıdan duyduğun projelerde neyi geliştireceğini çabuk bulursun.|Look for regular feedback. Hearing directly from the end user makes the next improvement clear."
  ]},
- {group:"career",h:6,p:4,q:7,lines:[
+ {group:"career",h:6,p:4,q:7,
+  scenes:["Seni çeken şey yeni bir fikir başlatmaksa işin rutin takibini kimin yürüteceği belirleyici olur.|If launching ideas appeals to you, consider who will maintain them.","Çalışma yöntemini seçmekle gelir belirsizliğini aynı anda üstlenmeye ne kadar istekli olduğunu ayır.|Separate the appeal of choosing methods from your willingness to handle uncertain income.","Kendi işinde bile kararları sınayabileceğin bir meslektaşa ihtiyaç duyabilirsin.|Even in your own business, you may need a peer to challenge your decisions.","İşin zorluğunu akşam eve taşıdığında yanında yükü paylaşacak birinin olması seçimini etkileyebilir.|Having someone to share the strain when work follows you home can affect your choice."],
+  lines:[
   "Kendi işimi kurmak mı, bir ekiple çalışmak mı bana daha uygun?|Would I prefer independent work or a team?",
   "Yöntemini kendin belirlemek seni motive ediyor. Kendi işinin cazip gelen kısmı, iyi bir fikri denemek için sıra beklememek.|Choosing your methods motivates you. The attraction of independent work is trying an idea without waiting your turn.",
   "İşini iyi yapmak kadar kime ne zaman danışacağını bilmek de sana güven veriyor. Bir ekipte aradığın en değerli şey uzmanlığı paylaşabilmek.|Knowing who to consult gives you confidence. Shared expertise is what you most value in a team.",
@@ -87,7 +109,9 @@ export const natalQuestions=[
   "Özgürlük isteğini bütün yükü üstlenerek sınamak zorunda değilsin. Bir ekip içinde başından sonuna senin yönettiğin küçük bir proje daha iyi bir deneme sunar.|You can test autonomy without carrying everything. Try owning a small project from start to finish within a team.",
   "Bağımsızlığı merak ediyorsan kapsamı ve teslim tarihi belli tek bir iş dene. Sonunda hangi görevleri tekrar yapmak istediğin sana çalışma biçimin hakkında fikir verir.|Try one independent assignment with clear limits and a deadline. Which parts you want to repeat tells you about the arrangement."
  ]},
- {group:"career",h:2,p:3,q:6,lines:[
+ {group:"career",h:2,p:3,q:6,
+  scenes:["Yeni bir müşteri veya proje kazandırdıysan ilk adımın nerede senden geldiğini göster.|If you won new work, show where your initiative began.","Tekrarlanan bir işlemi kısalttıysan bir ayda ekibe kaç saat kazandırdığını hesapla.|If you shortened a recurring task, estimate the hours saved each month.","İki ekip arasında üstlendiğin koordinasyonu görünür kılmak için önlediğin bir yanlış teslimi anlat.|Make coordination visible with an example of a delivery error you prevented.","Kimsenin istemediği zor görüşmeleri üstleniyorsan bunun görev tanımında nasıl karşılandığını sor.|If difficult conversations fall to you, ask how that responsibility is recognised."],
+  lines:[
   "Emeğimin karşılığını nasıl isterim?|How do I ask for fair pay?",
   "Konuşma iyi giderken rakamı da o an belirlemek sana doğal gelir. Karşı tarafın ilk tereddüdünde kendi teklifini gereğinden erken düşürme riskin var.|You like naming a fee in the moment. The first sign of hesitation can lead you to discount too soon.",
   "Ücret konusunu açmadan önce yaptığın işin kusursuz görünmesini istiyorsun. Bu sırada ek görevler ilk anlaşmanın parçası hâline geliyor.|You want the work to look impeccable before discussing pay. Extra duties can quietly become part of the original deal.",
@@ -95,7 +119,9 @@ export const natalQuestions=[
   "Rakamı söyledikten sonra sessizliği yeni bir indirimle doldurma. Bütçe sınırlıysa aynı ücretle hangi kısmı teslim edebileceğini belirt.|After naming a fee, leave room for a reply. If funds are limited, define what you can deliver for that amount.",
   "İki kapsam hazırlamak konuşmayı kolaylaştırır. Temel iş ile ek taleplerin ayrı görünmesi, pazarlığın kişisel değerine dönüşmesini engeller.|Prepare two levels of scope. Separating core work from extras keeps a negotiation from becoming a judgement of your worth."
  ]},
- {group:"career",h:2,p:5,q:3,lines:[
+ {group:"career",h:2,p:5,q:3,
+  scenes:["Yeni bir heves için aldığın ekipmanı kaç kez kullandığın, heyecanın maliyetini gösterebilir.|How often you used equipment for a new interest may reveal the cost of excitement.","İşini kolaylaştıracağını düşündüğün küçük aboneliklerin toplamı beklediğinden büyük çıkabilir.|Small subscriptions meant to simplify work may add up unexpectedly.","Bir davete katılmamanın arkadaşlarından uzaklaşmak anlamına gelmesinden çekiniyorsan bütçeyi aşmak kolaylaşabilir.|Fear of missing out with friends may make overspending easier.","Yorgun bir akşam rahatlamak için verdiğin sipariş ertesi gün sana aynı değerde gelmeyebilir.|An order placed for comfort after a tiring day may look less valuable in the morning."],
+  lines:[
   "Para biriktirirken nerede zorlanıyorum?|What gets in the way of saving?",
   "Bir fırsatı kaçırma düşüncesi planında olmayan bir harcamayı cazip kılıyor. Özellikle bir deneyime davet edildiğinde ilk düşündüğün şey onun sana ne katacağı.|Fear of missing out can make an unplanned expense appealing. An invitation has you picturing the experience first.",
   "Sana rahatlık veren küçük alışkanlıkları sürdürmek istiyorsun. Tek tek önemsiz görünen ödemelerin ay boyunca ne kadar yer tuttuğunu fark etmek zor.|Familiar small comforts matter to you. Their combined cost over a month is less obvious than each payment.",
@@ -103,7 +129,9 @@ export const natalQuestions=[
   "Bir şeye para ayırırken hangi başka isteğinin bekleyeceğini de adlandır. İki gerçek tercih arasında seçim yapmak soyut bir kısıtlamadan daha anlaşılır gelir.|Name the other wish that would wait. Choosing between real preferences makes the trade-off tangible.",
   "Bir hafta boyunca yalnızca plan dışı harcamaların nedenini not et. Para kadar hangi duygunun kararı hızlandırdığını da görürsün.|For a week note why each unplanned expense happened. Watch which feelings speed up a decision."
  ]},
- {group:"family",h:4,p:1,q:6,lines:[
+ {group:"family",h:4,p:1,q:6,
+  scenes:["Kendi planını seçmek ailenden uzaklaşmak gibi geliyorsa bağımsızlıkla ilgisizliği birbirine karıştırabilirsin.|Choosing your own plans may feel like distancing yourself from family.","Düzenli yaptığın bir iş için senden izin bile istenmediğinde hayır demek daha zor gelebilir.|A regular duty can become harder to decline when nobody asks anymore.","Bir yakınının kararını ailede başkalarına açıklamak zorunda kalacağını düşünmen cevabını değiştirebilir.|Expecting to defend your decision to relatives may sway your answer.","Birinin hayal kırıklığını hemen gidermek istemen, onun duygusunu kendi sorumluluğun gibi görmene yol açabilir.|Wanting to relieve someone's disappointment can make their feelings seem like your responsibility."],
+  lines:[
   "Aileme hayır derken neden suçluluk duyuyorum?|Why do I feel guilty saying no to family?",
   "Yakınlarından bir talep geldiğinde hemen çözüm bulmak sana iyi geliyor. İlk anda verdiğin sözün kendi planına maliyetini daha sonra görüyorsun.|Solving family requests immediately feels good. You see the cost to your plans only after promising.",
   "Aile içinde uzun süredir yaptığın bir işin senden beklenmesine alışıyorsun. Bir gün yapmadığında görevini aksatmış gibi hissetmen bu yüzden.|A task you regularly do can turn into an expectation. Missing one occasion then feels like neglecting a duty.",
@@ -111,7 +139,9 @@ export const natalQuestions=[
   "Uzun bir gerekçe sunmak karşı tarafa her gerekçeyi ayrı ayrı çözme fırsatı verir. Müsait olmadığın zamanı kısa ve açık söylemen yeterli.|A long defence invites someone to solve each objection. Naming the time you cannot offer is enough.",
   "Destek olmak istediğin kısmı seçerek başlayabilirsin. Örneğin bütün organizasyonu üstlenmeden ulaşımı ayarlamayı teklif etmek sana da hareket alanı bırakır.|Choose one part you want to support. Offering to arrange transport leaves room without taking over the whole event."
  ]},
- {group:"family",h:4,p:16,q:9,lines:[
+ {group:"family",h:4,p:16,q:9,
+  scenes:["Evde kimin fikirlerinin ciddiye alındığını, bugün kendi kararlarını nasıl açıkladığınla karşılaştır.|Compare whose ideas got attention at home with how you explain decisions now.","Misafir geldiğinde kimin dinlenip kimin sürekli ayakta kaldığı, bugün doğal bulduğun iş bölümünü açıklayabilir.|Who rested and who served guests may illuminate the division of work you now take for granted.","Bir anlaşmazlık çıktığında doğrudan ilgili kişiye mi gidiyorsun, yoksa araya başka birini mi koyuyorsun?|When conflict arises, do you speak directly or involve a third person?","Kırgınken sofraya yine de birlikte oturmak sende barışma mı, meseleyi kapatma baskısı mı yaratıyor?|Does sharing a meal while hurt feel like reconciliation or pressure to move on?"],
+  lines:[
   "Ailemden taşıdığım hangi alışkanlıkları sürdürüyorum?|Which family habits do I carry forward?",
   "Bir aksilik çıktığında sözü alıp yön vermen evde alıştığın çözüm biçimlerini görmeni sağlar. Özellikle herkesin yerine konuştuğun anlara dikkat et.|How you take charge when plans fail can reveal familiar habits. Notice when you speak on everyone’s behalf.",
   "Evde huzur bozulmasın diye küçük rahatsızlıklarını saklama eğilimin var. Bir tartışmayı daha başlamadan kapattığında kendi isteğini de duymak zorlaşıyor.|You keep small discomforts private to protect the peace. Ending a debate before it begins makes your own wishes harder to hear.",
@@ -119,7 +149,9 @@ export const natalQuestions=[
   "Bugünkü koşullara uymayan kısmı bir kereliğine değiştir. Herkesin tepkisini yönetme sorumluluğunu da üstlenmeden ne olduğunu izle.|Change one part that no longer fits. Observe without also taking charge of everybody’s reaction.",
   "Sana iyi gelen geleneği kendi tarzınla sürdür. Sofrada bir araya gelmek kıymetliyse hazırlığı paylaşmak da aynı sıcaklığı korur.|Keep the tradition on your terms. Sharing preparation can preserve the pleasure of coming together."
  ]},
- {group:"family",h:9,p:5,q:1,lines:[
+ {group:"family",h:9,p:5,q:1,
+  scenes:["Taşınmanın sana hangi beceriyi deneme veya hangi eğitimi alma fırsatı vereceğini araştır.|Find out which skill or course the move would put within reach.","Kiranın yanı sıra her gün yolda geçecek zamanın çalışma düzenini nasıl değiştireceğini hesapla.|Look beyond rent to how commuting would change your working day.","Orada senden bağımsız bir çevresi olan birini tanımakla kendine bir arkadaş çevresi kurmak farklı deneyimler.|Knowing one local person and building your own circle are different experiences.","Özellikle zor bir haftada sana tanıdık gelecek bir yer veya arayabileceğin birini bulmak önemli olabilir.|A familiar place or someone to call may matter most in a hard week."],
+  lines:[
   "Başka bir şehirde veya ülkede yaşamak bana iyi gelir mi?|Would living in another city or country suit me?",
   "Yeni çevrenin sana kazandıracağı beceriler ve tanışacağın insanlar heyecanını büyütüyor. İlk haftaların keşif duygusu sıradan günlerin nasıl geçeceğini gölgeleyebilir.|New skills and people make a move exciting. Exploration can overshadow what an ordinary week would feel like.",
   "Bir yere alışırken tanıdık bir düzen kurabilmek senin için önemli. Taşınmanın seni düşündüren kısmı, ihtiyaç anında kime ve nereye gideceğin.|Familiar rhythms help you settle. The real question is where you would turn when you need help.",
@@ -127,7 +159,9 @@ export const natalQuestions=[
   "Hayatında en zor kurduğun şeyi yeni yerde nasıl sürdüreceğini araştır. Bir şehrin sana uygunluğunu harita tek başına belirleyemez.|Investigate how you would maintain what took longest to build. A chart alone cannot decide whether a place fits you.",
   "Mümkünse kısa bir denemede günlük sorumluluklarını da sürdür. Yenilik hissi azalınca orada neyi tekrar yapmak istediğin daha iyi bir işaret verir.|If possible, take ordinary responsibilities on a short trial stay. Notice what still appeals after the novelty fades."
  ]},
- {group:"family",h:11,p:1,q:3,lines:[
+ {group:"family",h:11,p:1,q:3,
+  scenes:["Kendi yolunu seçtiğinde seninle aynı fikirde olmasa bile yanında duran kişiye dikkat et.|Notice who supports your path even when they disagree.","İşin zorlaştığında küçük ama düzenli bir katkı sunan arkadaş sana güven verebilir.|A friend who helps consistently in small ways may earn your trust.","Sohbetten çıktığında kendi fikrini daha iyi anlayabiliyorsan o dostluk sana düşünme alanı açıyor olabilir.|Understanding your own thoughts better after a conversation can signal a supportive friendship.","Sürekli neşeli olmak zorunda hissetmediğin bir dostluğun değeri özellikle zor günlerde ortaya çıkabilir.|A friendship that allows a low mood may matter most during difficult days."],
+  lines:[
   "Hangi arkadaşlıklar bana iyi geliyor?|Which friendships are good for me?",
   "Bir fikrini büyüten ve seni harekete geçiren insanlarla çabuk yakınlaşıyorsun. Dostluğun asıl niteliği, hevesin düştüğünde ilişkinizin nasıl sürdüğünde belirginleşir.|Friends who build on your ideas attract you. What happens when enthusiasm fades reveals another side of the bond.",
   "Kaldığın yerden konuşmaya devam edebildiğin dostluklar sana iyi geliyor. Uzun süredir tanışıyor olmak tek başına bugünkü ihtiyaçlarının karşılandığını göstermiyor.|You appreciate being able to resume a conversation after time apart. Long history alone says little about your needs today.",
@@ -135,7 +169,9 @@ export const natalQuestions=[
   "Sürekli dinleyen taraftaysan bir sonraki konuşmanın başında kendi konuna yer iste. Vereceği karşılık sana bu dostlukta ne kadar alanın olduğunu anlatır.|If you always listen, ask for time at the beginning of the next conversation. The response shows how much space you have.",
   "Kendini rahat hissettiğin kişinin yanında hangi yönün ortaya çıkıyor? O yönünü besleyen bir buluşmayı bu kez sen başlat.|Which side of you appears around an easy friend? Initiate a meeting that brings it out."
  ]},
- {group:"growth",h:9,p:2,q:5,lines:[
+ {group:"growth",h:9,p:2,q:5,
+  scenes:["Kendine küçük bir meydan okuma seçip yeni bilgiyi daha önce çözmediğin bir soruda kullan.|Set yourself a challenge and apply the idea to an unfamiliar problem.","Bilgiyi her gün yaptığın bir işle eşleştirmek ne zaman kullanacağını hatırlamana yardım edebilir.|Pair the idea with a daily task to remember when to use it.","Aynı kavramı biri konuyu bilen, diğeri ilk kez duyan iki kişiye nasıl anlatacağını düşün.|Explain the idea to an expert and a newcomer in different ways.","Bir bilgiyi sende iz bırakmış bir olayla ilişkilendirdiğinde ayrıntıyı geri çağırmak kolaylaşabilir.|Linking a fact to a vivid personal memory may improve recall."],
+  lines:[
   "Hangi öğrenme yöntemi bende kalıcı olur?|How do I remember what I learn?",
   "Yeni bilgiyi hemen anlatmak veya denemek aklında tutmanı kolaylaştırıyor. Konuyu ilk seferde akıcı anlatınca eksiklerini fark etmek zorlaşıyor.|Trying or teaching something immediately helps you retain it. Early fluency can hide gaps.",
   "Bir bilginin nereye oturduğunu anladığında uzun süre hatırlıyorsun. Ayrıntıya dalınca bütünü kurmak için gereken denemeyi geciktiriyorsun.|You remember an idea once you see where it fits. Detail can delay the practice that completes the picture.",
@@ -143,7 +179,9 @@ export const natalQuestions=[
   "Takıldığın adımı tek bir soruya dönüştür. Cevabı aradıktan sonra aynı örneği farklı sayılar veya koşullarla yeniden çöz.|Turn the gap into one question. Once answered, change the conditions and solve the example again.",
   "Başka birine kullanabileceği kısa bir rehber hazırla. Onun ilk sorusu açıklamanda neyi fazla hızlı geçtiğini gösterecek.|Write a short guide for another learner. Their first question reveals what you skipped."
  ]},
- {group:"growth",h:5,p:0,q:8,lines:[
+ {group:"growth",h:5,p:0,q:8,
+  scenes:["Denemeyi yeteneğinin kanıtı saydığında oyuna ayıracağın yer daralabilir.|Treating a trial as proof of talent can crowd out play.","İlk denemeye bile teslim edilecek iş gibi yaklaşman hata yapabileceğin alanı daraltabilir.|Treating the first draft like a final delivery leaves little room for mistakes.","Daha fikir oluşmadan kimin beğeneceğini düşünmek sana özgü ayrıntıları silebilir.|Thinking about the audience too early can erase distinctive details.","Kişisel bir duygunun fazla görünür olmasından çekiniyorsan ilk taslağı kendine sakla.|If the work feels revealing, keep the first draft private."],
+  lines:[
   "Yaratıcılığımı ne engelliyor?|What gets in the way of my creativity?",
   "Fikir üretmekte hızlanırken seçenekleri elemekte zorlanıyorsun. Yeni bir fikir ilk çalışmanın eksiklerini düzeltmekten daha çekici geliyor.|Ideas come faster than decisions. A fresh idea can be more inviting than revising the first.",
   "Ortaya çıkacak işi zihninde ayrıntılı canlandırıyorsun. İlk deneme hayalindeki kadar iyi görünmediğinde hevesin kırılıyor.|You picture a finished result vividly. A rough attempt that falls short can discourage you.",
@@ -151,7 +189,9 @@ export const natalQuestions=[
   "Değerlendirmeyi üretimden ayrı bir güne bırak. Aynı anda hem üretip hem eleştirdiğinde sürprizlere yer kalmıyor.|Review on a different day. Creating and judging at once leaves little space for surprise.",
   "Beğendiğin ayrıntıyı seçip yeni bir işte tekrar kullan. Zamanla seni ayırt eden tercihlerin hangileri olduğunu görürsün.|Carry a favourite detail into a new piece. Over time you will recognise your distinctive choices."
  ]},
- {group:"growth",h:10,p:0,q:5,lines:[
+ {group:"growth",h:10,p:0,q:5,
+  scenes:["Kimse senden istemeden hangi konuda daha zor bir şey denemek istediğine bak.|Look for the field where you seek a harder challenge unprompted.","Düzenli emek verdiğinde ilerleyişini görebildiğin bir iş sana uzun süre anlamlı gelebilir.|Visible progress from regular effort may sustain your sense of purpose.","Birinin sorununa çözüm ararken kendiliğinden hangi rolü aldığını fark et.|Notice the role you naturally take when helping someone solve a problem.","Başkalarına anlatmasan bile eksikliğini hissedeceğin bir uğraş sana yön gösterebilir.|An activity you would miss even in private can point to a direction."],
+  lines:[
   "Hayatımda neye yönelmek istediğimi nasıl anlarım?|How do I find a direction that matters to me?",
   "Yeni bir hedefi anlattığında insanların heyecanlanması sana güç verir. Kimse görmediğinde sürdürmek istediğin çaba ise sana yönün hakkında daha çok şey söyler.|Enthusiasm from others energises a goal. The effort you choose in private reveals more about direction.",
   "Yıllarca üzerine koyabileceğin bir uğraş arıyorsun. Doğru seçimi baştan yapma isteği, denemeden elemek zorunda kaldığın seçenekleri artırıyor.|You want a pursuit worth years of effort. Trying to choose perfectly can eliminate options before you try them.",
@@ -159,7 +199,9 @@ export const natalQuestions=[
   "Unvanla işin kendisi arasında seni çeken tarafı ayır. Sıkıcı kısmı bir kez denemek uzun bir kararsızlıktan daha öğreticidir.|Separate the appeal of a title from the work itself. Try the dull part once before debating it further.",
   "İki hafta boyunca o göreve küçük bir zaman ayır. Kendiliğinden daha iyi yapmak için geri döndüğün şey güçlü bir adaydır.|Give that activity a little time for two weeks. Notice what you return to voluntarily to improve."
  ]},
- {group:"growth",h:12,p:6,q:1,lines:[
+ {group:"growth",h:12,p:6,q:1,
+  scenes:["Molayı bile kendini geliştirme fırsatı olarak değerlendirmek zihnini iş başında tutabilir.|Turning every break into self-improvement keeps your mind working.","Yarım bıraktığın bir işin sonraki adımını hatırlamaya çalışmak dinlenme sürene sızabilir.|Remembering the next step of unfinished work can intrude on rest.","Cevap yazmasan bile gelen mesajları takip etmek seni sohbetin içinde tutabilir.|Reading messages without replying can keep you mentally in the conversation.","Evde herkesin rahat olup olmadığını kollarken kendi yorgunluğunu geç fark edebilirsin.|Watching over everyone's comfort may delay noticing your own fatigue."],
+  lines:[
   "Dinlendiğim halde neden zihnim hâlâ meşgul?|Why is my mind busy even when I rest?",
   "Bir işi bırakınca zihnin hemen başka bir uğraş arıyor. Dinlenmek için açtığın ekran birbirinden farklı yeni kararlarla seni tekrar meşgul ediyor.|Your mind seeks another activity as soon as work stops. A screen can fill rest with fresh decisions.",
   "Gün bitse de başkalarının senden beklediklerini takip etmeyi sürdürüyorsun. Kimse bir şey istemese bile hazır beklemek dikkatini tüketiyor.|You keep tracking expectations after the day ends. Staying available takes attention even without requests.",
@@ -167,7 +209,9 @@ export const natalQuestions=[
   "Yarım saati korumak için ulaşılabilir olacağın saati önceden söyle. Sürenin sonunda neye daha rahat odaklandığını gözle.|Tell people when you will be reachable again. After half an hour notice what feels easier to focus on.",
   "Karar gerektirmeyen tanıdık bir uğraş seç. Aynı yolu yürümek ya da bildiğin bir yemeği yapmak dikkatin için farklı bir mola sunar.|Choose something familiar that requires few decisions. A known route or recipe gives attention a different break."
  ]},
- {group:"love",h:7,p:3,q:6,lines:[
+ {group:"love",h:7,p:3,q:6,
+  scenes:["Evlilikte kendi hedeflerine yer kalması, beraber büyüdüğünü hissetmen için önemli olabilir.|Room for personal ambitions may help you feel you are growing together.","Evdeki sorumlulukların işler yoğunlaştığında da paylaşılması sana güven verebilir.|Sharing chores even during busy periods may reassure you.","Karar verilmeden önce görüşünün sorulması ile sonradan bilgilendirilmek arasında büyük bir fark hissedebilirsin.|Being consulted before a decision can feel very different from being informed afterwards.","Tartışma sonrasında yeniden rahatça konuşabilmek, senin için ilk baştaki uyumdan daha önemli olabilir.|Being at ease after disagreement may matter more than agreeing at first."],
+  lines:[
   "Evlilikte benim için vazgeçilmez olan ne?|What matters most to me in marriage?",
   "Birbirinizi kendi kararlarını alabilen iki kişi olarak görmeniz senin için değerli. Her konuda birlikte hareket etme beklentisi iyi giden bir bağı bile zorlayabilir.|You value two people retaining their judgement. Expecting to do everything together can strain even a close bond.",
   "Birbirinize verdiğiniz sözlerin yoğun günlerde de geçerli kalması senin için belirleyici. Ani değişiklikler olduğunda ilk aradığın şey birbirinize danışabilmek.|Promises that hold through busy days matter deeply. With sudden changes you want a chance to consult each other.",
@@ -175,7 +219,9 @@ export const natalQuestions=[
   "Uyum adına sürekli aynı kişi vazgeçiyorsa kararları yeniden ele almak gerekir. Kendi vazgeçilmezini sonucu beklemeden adlandır.|If one person always yields, revisit how decisions are made. Name your non-negotiable before settling the outcome.",
   "Ortak bir geleceği değerlendirirken gerçekleşmiş küçük bir iş bölümünü hatırla. Beklenmedik şartlarda birbirinize nasıl davrandığınız soyut vaatlerden daha açıklayıcıdır.|Recall a real task you shared. Conduct under unexpected pressure tells you more than abstract promises."
  ]},
- {group:"love",h:8,p:1,q:6,lines:[
+ {group:"love",h:8,p:1,q:6,
+  scenes:["Özlediğin şey o kişinin yanında kendine yakıştırdığın gelecek olabilir.|You may miss the future you imagined for yourself beside them.","Birlikte yaptığınız sıradan bir işin şimdi tek başına sana ağır gelmesi özlemi artırabilir.|A shared routine that feels harder alone may deepen longing.","Günün sonunda haberlerini ilk kime anlatacağını bilememek eski konuşmaları aklına getirebilir.|Not knowing whom to tell first may bring back memories of old conversations.","Her şeyi baştan açıklamadan anlaşılma isteği, eskiden kurduğun yakınlığı gözünde büyütebilir.|Wanting to be understood without explanations can magnify remembered intimacy."],
+  lines:[
   "Geçmiş bir ilişkiyi neden bırakamıyorum?|Why is a past relationship hard to let go of?",
   "Yarım kalan konuşmalara dönüp farklı bir son tasarlamak sana kısa süreli bir kontrol duygusu veriyor. O kişiye söyleyeceklerin bitmedikçe bağ da canlı kalıyor.|Rehearsing different endings offers temporary control. Unsaid words can keep a connection alive.",
   "Bir insanı özlemekle onunla kurduğun düzeni özlemek birbirine karışıyor. Günün belli bir saatinde eksikliğini daha yoğun hissetmen bu ayrımı anlamana yardım eder.|Missing a person can blur into missing a routine. Notice which hour of the day brings the feeling back.",
@@ -183,7 +229,9 @@ export const natalQuestions=[
   "Karşı taraftan gelecek tek bir cevaba bağladığın rahatlamayı fark et. Cevap gelmese de bugün kendi adına verebileceğin kararı belirle.|Notice any relief tied to getting one particular answer. Identify a choice that remains yours even without a reply.",
   "O ihtiyaca bugünkü hayatında küçük bir yer aç. Güvendiğin bir dostla düzenli görüşmek bile eski alışkanlığı başka bir ilişkiye taşımadan destek verir.|Make room for that need today. A standing date with a friend can offer support without recreating a past bond."
  ]},
- {group:"self",h:1,p:4,q:6,lines:[
+ {group:"self",h:1,p:4,q:6,
+  scenes:["Kendi önceliğini savunmayı bencillikle karıştırıp verdiğin kararı geri almak isteyebilirsin.|Mistaking self-advocacy for selfishness may make you retract a decision.","Yardımı reddettikten sonra işin aksadığını görmek, görevin baştan kime ait olduğunu unutturabilir.|Seeing delays after declining can obscure who owned the task.","Cevabından sonra gelen kısa bir mesajı kırgınlık gibi okumak seni gereksiz açıklamalara itebilir.|Interpreting a short reply as hurt may prompt unnecessary explanations.","Yakınlığı kaybetme endişesiyle koyduğun sınırın etrafından dolaşıp aynı yükü yeniden alabilirsin.|Fear of losing closeness may lead you back to the same burden."],
+  lines:[
   "Sınır koyarken neden sonradan pişman oluyorum?|Why do I regret setting a boundary?",
   "Rahatsızlığını ancak iyice gerildiğinde söylemek sözlerini sertleştiriyor. Sonradan ses tonundan duyduğun pişmanlık gerçek ihtiyacını da sorgulatıyor.|Waiting until frustration peaks makes your words sharper. Regret over tone then casts doubt on the need itself.",
   "Bir sınır koyduğunda önce karşındakinin yüz ifadesini izliyorsun. Onun hayal kırıklığı sana yanlış bir şey yaptığını düşündürüyor.|After setting a limit you watch the other face first. Disappointment can look like evidence of wrongdoing.",
@@ -191,7 +239,9 @@ export const natalQuestions=[
   "Üslubun için özür dilerken kararını koruyabilirsin. “Daha sakin söylemek isterdim, yine de bu işi alamıyorum” demek ikisini ayırır.|You can apologise for tone and keep a decision. “I wish I had said that calmly and I still cannot take this on” separates them.",
   "Cevabını geri almadan önce ilk gerekçenin hâlâ geçerli olup olmadığına bak. Başkasının üzülmesi tek başına programında yeni bir yer açmıyor.|Check whether your reason still holds before reversing course. Another person’s disappointment does not create time."
  ]},
- {group:"career",h:10,p:6,q:0,lines:[
+ {group:"career",h:10,p:6,q:0,
+  scenes:["Bir ekip üyesinin senden daha iddialı bir fikir getirmesi sana nasıl hissettiriyor?|How does it feel when someone on the team proposes a bolder idea?","İyi işleyen bir düzen kurmak hoşuna gidiyorsa başkasının o düzeni geliştirmesine de yer açabilecek misin?|If you enjoy building a process, can you let others improve it?","Herkesin konuştuğu bir toplantıda henüz fikrini söylemeyeni fark etmek yöneticilikte güçlü bir yanın olabilir.|Noticing who has yet to speak in a busy meeting can be a leadership strength.","Bir hatayı çalışanın kişiliğine dokunmadan ele alabiliyorsan ekibin sorunları erkenden paylaşması kolaylaşır.|Addressing errors without judging character helps a team speak up early."],
+  lines:[
   "Yöneticilik bana uygun mu?|Would I enjoy leading a team?",
   "Bir ekip tıkandığında hızla yön önermek seni heyecanlandırır. Yönetirken en büyük sınavın, senin kadar hızlı karar vermeyenlere düşünme alanı bırakmak.|You enjoy getting a stuck team moving. Leading also means allowing slower decisions to develop.",
   "Bir işin düzgün ilerlemesi için gereken ayrıntıları izlemeyi seviyorsun. Başkalarının yöntemini sürekli düzeltmek seni bütün işlerin tek sorumlusu hâline getirebilir.|You notice what keeps work on track. Constantly correcting other methods can make every task yours.",
