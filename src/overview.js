@@ -1,4 +1,4 @@
-import {sign} from './evidence.js';
+import {sign,owner} from './evidence.js';
 
 // Read the Sun and Moon together. Each combination has its own scene,
 // tension and resolution, so a second paragraph never contradicts the first.
@@ -20,7 +20,22 @@ const portraits=[
 'Duyduğunu anlamlandırmak için konuşuyorsun|Finding words for what you feel|Bir ortamın havasındaki değişikliği hemen seziyorsun. Bunun seni neden etkilediğini anlaman ise biraz konuşmayı gerektiriyor. Aynı olayı ikinci kez anlatırken ilk seferinde adını koyamadığın bir duyguyu fark edebiliyorsun. Seni dinleyen kişiye henüz ne düşündüğünü bulmaya çalıştığını söylemek, erken gelen önerilerin önünü keser.|You sense a change in atmosphere before you can explain why it affects you. Telling the story a second time can reveal a feeling you missed the first time. Letting someone know you are still making sense of it keeps advice from arriving too early.',
 'Başkalarının duygularına ne kadar yer açıyorsun?|Making room for other people’s feelings|Yakınındaki birinin keyfi kaçtığında nedenini söylemese de fark ediyorsun. Onunla ilgilenirken kendi gününün nasıl geçtiğini anlatmayı unutabiliyorsun. Akşam yalnız kaldığında hissettiğin ağırlığın bir kısmı da burada birikiyor. Bir konuşmada kendi deneyimine de yer açtığında, yakınlığın yükü tek kişide kalmıyor.|You notice when someone close is upset even before they mention it. While listening, you can forget to talk about your own day. That missing turn can leave you feeling heavy later. Making room for your experience gives the other person a chance to care for you too.'
 ];
+const situations=[
+ "Kendi adına bir karar verdiğin anlarda bu yanın belirginleşiyor. Son seçimini başkalarına açıklarken kullandığın gerekçeyle kendine söylediğin gerekçe aynı mı?|This stands out when you decide for yourself. Is the reason you give others the one you give yourself?",
+ "Bunu en iyi uğruna zaman veya para ayırdığın şeylerde görebilirsin. Takviminde koruduğun bir saat, neyi önemsediğini sözlerinden daha açık gösterebilir.|Look at what gets your time or money. One hour you protect in your calendar can reveal a priority.",
+ "Özellikle hazırlıksız yakalandığın bir sohbette ilk söylediğin şeyle sonradan söylemek istediğini karşılaştır. Aradaki fark sana kendinle ilgili ne anlatıyor?|Compare your first words in an unexpected conversation with what you wanted to say later. What does the difference tell you?",
+ "Bunun en açık örneğini seni uzun zamandır tanıyanların yanında bulabilirsin. Evdeyken hangi davranışını açıklama gereği duymuyorsun?|Look for this around people who have known you a long time. What needs no explanation at home?",
+ "Kimse senden bir sonuç beklemediğinde bu tarafını daha rahat gözlemleyebilirsin. Sadece keyif için başladığın son işi nasıl sürdürdüğünü hatırla.|Look at what happens without outside expectations. Recall how you pursued something purely for pleasure.",
+ "Sıradan bir iş günündeki küçük seçimlerine bak. Plan bozulduğunda ilk koruduğun şey sana neyin gerçekten önemli olduğunu gösterir.|Watch small choices in an ordinary working day. What do you protect first when plans change?",
+ "Bunu en iyi bire bir ilişkilerinde fark edebilirsin. Güvendiğin birinin itirazını duyduğunda hangi konuda esniyor, hangisinde kendi çizgini koruyorsun?|Consider your closest one-to-one relationships. When someone you trust disagrees, where do you adapt or hold your ground?",
+ "Sonucu tek başına kontrol edemediğin zamanlarda bu özellik daha görünür. Bir yükü paylaşırken hangi kısmı devretmek sana en zor geliyor?|Notice this when the result depends on someone else. Which part of a shared responsibility is hardest to hand over?",
+ "Alıştığın çevreden çıktığında kendini karşılaştırabileceğin iyi bir örnek bulursun. İlk kez gittiğin bir yerde neyi farklı yaptığına bak.|A change of surroundings offers a useful comparison. What did you do differently somewhere new?",
+ "Bu yanın özellikle sonucundan sorumlu olduğun işlerde belirginleşir. Yaptığın şey başkalarının önüne çıktığında tavrında ne değişiyor?|Look for this when you own the outcome. What changes when your work becomes visible?",
+ "Bunu bir arkadaş grubundaki rolünden de anlayabilirsin. Ortak bir plan aksadığında diğerleri kendiliğinden hangi konuda sana dönüyor?|Consider your place among friends. When a shared plan goes wrong, what do people turn to you for?",
+ "Bunu anlamak için günün sonunda yalnız kaldığın anı düşün. Başkalarının beklentileri aradan çıkınca ilk hangi konuya dönüyorsun?|Consider the end of a day alone. Once others' expectations fall away, what do you return to first?"
+];
 export function overview(b,{en}){
+ const scene=situations[b.h[owner(b.c[0])]-1].split('|')[+en];
  const row=portraits[4*(sign(b.x[0])%4)+sign(b.x[1])%4].split('|');
- return `<h2 class="lead">${row[+en]}</h2><p>${row[2+Number(en)]}</p>`;
+ return `<h2 class="lead">${row[+en]}</h2><p>${row[2+Number(en)]} ${scene}</p>`;
 }

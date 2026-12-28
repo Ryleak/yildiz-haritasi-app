@@ -1,5 +1,5 @@
 import {houseMenu,houseHtml} from './ask.js';
-import {aspectReading,theme} from './aspect-readings.js';
+import {personalContacts} from './personal-contacts.js';
 import {topics} from './connections.js';
 import {overview} from './overview.js';
 import {owner,sign,structure} from './evidence.js';
@@ -13,8 +13,8 @@ export function readChart({natal},profile,c,mode='general'){
  $('signature').innerHTML=`<section class="portrait" id="p1"><h3>${mood.title}</h3><p>${mood.text}</p></section>`;
  $('ask').innerHTML=houseMenu(c,mode,b);
  $('life').innerHTML=houseHtml(b,c,mode,chart);
- const personal=main.filter(([a])=>a<5).slice(0,MAX_ASPECTS);
- $('connections').innerHTML=personal.map(([a,p,k])=>`<section class="portrait" data-pair="${a}-${p}"><small>${name[a]} · ${name[p]}</small><h3>${theme(a,p,en)}</h3><p>${aspectReading(a,p,k,en)}</p></section>`).join('');
+ const personal=personalContacts(main,MAX_ASPECTS,en);
+ $('connections').innerHTML=personal.map(({a,p,title,text})=>`<section class="portrait" data-pair="${a}-${p}"><small>${name[a]} · ${name[p]}</small><h3>${title}</h3><p>${text}</p></section>`).join('');
  $('yearIntro').textContent=t('Her dönem doğum gününde başlar.','Each period begins on your birthday.');
  $('period').textContent=t('Tarihler bir konunun astrolojide ne zaman öne çıktığını gösterir. Bir olayın gerçekleşeceği günü haritadan bilemeyiz.','Dates mark symbolic themes. A chart cannot tell when an event will happen.');
  $('citiesInfo').textContent=t('Bir konu seçip şehirleri karşılaştır.','Choose a subject to compare cities.');

@@ -44,7 +44,7 @@ const cusps=[
  ],
  [ // Fourth house: home
   'Evde hareket istersin. Eşyaların yeri değişir, tamir işi sana kalır. Aile içi tartışmalar çabuk parlar, çabuk da söner.|You want movement at home. Furniture changes place and repairs fall to you. Family quarrels flare fast and settle fast.',
-  'Evin senin kalen. Rahat bir koltuk, dolu bir buzdolabı, değişmeyen bir köşe istersin. Taşınmak seni başkalarından çok yorar.|Home is your fortress. You want a comfortable chair, a full fridge and a corner that never changes. Moving house tires you more than most.',
+  'Evde kendine ait bir yerin olması dinlenmeni kolaylaştırır. Yeni bir düzene geçtiğinde önce alıştığın eşyaları yerleştirmek sana güven verir.|A personal corner helps you rest. When moving, familiar belongings can help you settle.',
   "Evde sohbet ve hareket istersin. Akşamı nasıl geçireceğini konuşmak bile keyfini yerine getirir. Uzun sessizlikler sana uzaklık hissi verir.|You like conversation and activity at home. Even discussing plans for the evening lifts your mood. Long silences feel like distance.",
   "Kendini rahat hissettiğin bir evin kokusu ya da orada pişen bir yemek hafızanda yer eder. Yakınlarını ağırlarken onlara da o rahatlığı yaşatmak istersin.|The scent of a welcoming home or a meal prepared there stays with you. When you host loved ones, you want them to feel the same ease.",
   'Evinin güzel ve gururla gösterilecek bir yer olmasını istersin. Misafir ağırlamak sana keyif verir. Ailede takdir edilmek, dışarıdaki övgüden daha çok dokunur.|You want a home to show with pride. Hosting gives you joy. Praise from family touches you more than praise from outside.',
@@ -67,7 +67,7 @@ const cusps=[
   "Bir şarkıya, kitaba ya da insana ilgi duyduğunda onu derinden tanımak istersin. Gündelik hayatta kolay anlatamadığın duyguları üretirken daha rahat ifade edersin.|When drawn to a song, a book or a person, you want to understand them deeply. Creative work lets you express feelings that are hard to name.",
   'Keyif senin için yola çıkmak demek. Bir festival, bir yürüyüş, başka ülkeden biri kalbini hızlandırır. Aşkın eğlenceli kalmasını istersin, ağırlaştığında nefesin daralır.|Joy means setting off. A festival, a hike or someone from another country quickens your heart. You want love to stay fun and feel short of air when it turns heavy.',
   'Eğlenmeden önce işini bitirmek istersin. Aşkta duygunu hemen belli etmez, emin olmayı beklersin. Yaşın ilerledikçe oynamayı ve gülmeyi daha çok öğrenirsin.|You want to finish work before having fun. In love you hide your feelings until certain. With age you learn to play and laugh more.',
-  'Hobilerin sıra dışı, zevklerin kimseye benzemez. Arkadaşlıktan doğan aşklar sana yakın. Sahiplenilmeden sevilmek istersin.|Your hobbies are unusual and your taste is your own. Love that grows out of friendship suits you. You want affection without possession.',
+  'Bir arkadaşının seni yeni bir uğraşla tanıştırması birlikte geçirdiğiniz zamanı değiştirebilir. Ortak merakın yanında tek başına keşfedeceğin bir alan da bırak.|A new interest introduced by a friend can change your time together. Save space for independent discovery.',
   'Aşkı müzik gibi yaşarsın, bir bakıştan bir hikâye yazarsın. Resim, dans, fotoğraf ya da şiir içini döker. Gerçek kişi ile hayalindeki kişiyi ayırmak biraz zaman alır.|You live love like music and write a story from a single glance. Painting, dance, photography or poetry pours out what is inside. Telling the real person from the imagined one takes time.'
  ],
  [ // Sixth house: routine
@@ -82,7 +82,7 @@ const cusps=[
   'Anlamını bilmediğin iş sana angarya gelir. Esnek saat, hareket ve dışarıda geçen zaman sana yarar. Bir günde yapabileceğini fazla tahmin edersin.|Work without meaning feels like drudgery. Flexible hours, movement and time outdoors help. You overestimate what fits in one day.',
   'Güvenilirsin, söylenen saatte teslim edersin. Hastayken bile çalışmaya kalkabilirsin. Dinlenmeyi takvime yazmadığında hiç gerçekleşmez.|You deliver when you said you would. You can try to work even when ill. Rest that is not in the calendar never happens.',
   'Saat dokuz altı düzeni sana dar gelir. İşi daha kısa yoldan yapmanın yolunu bulursun. Kendi koyduğun üç basit kural, özgürlüğünü bozmadan seni toparlar.|Nine to six feels tight. You find a shorter way to do the job. Three simple rules of your own keep you together without costing your freedom.',
-  'Bir gün harikalar yaratır, ertesi gün hiçbir şey yapamazsın. Başkalarının işini de üstlenebilirsin. Sabah aynı küçük ritüelle başlamak gününü bir iple bağlar.|One day you work wonders and the next nothing moves. You can take on other people’s tasks as well. The same small ritual each morning holds the day together.'
+  'Günlük planına başkalarının işleri girdiğinde kendi işini ne zaman yapacağını şaşırabilirsin. Önce sana ait bir zaman ayır.|Other people’s requests can crowd out your plans. Reserve time for your own work first.'
  ],
  [ // Seventh house: partnership
   "Bir anlaşmazlıkta karşındaki kişinin fikrini açıkça söylemesi sana güven verir. Kararı hızla almak istediğinde sessizliği onay sanabilirsin.|You feel secure when someone can disagree openly with you. In a rush to decide, you can mistake silence for agreement.",

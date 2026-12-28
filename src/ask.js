@@ -1,3 +1,5 @@
+import {houseRoute} from './house-routes.js';
+import {houseStory,houseFocus} from './house-stories.js';
 import {dailyReading,focus} from './daily-reading.js';
 import {bond,placementContext} from './bond.js';
 import {contextual,relationshipHouse} from './relationship-houses.js';
@@ -34,11 +36,13 @@ export function answerQuestion(id,{birth:b,c,context='general',chart=structure(b
  const {h,label,prompt}=questions.find(q=>q.id===id),{name,zodiac,house,en,t}=c;
  const s=sign(b.c[h]),r=owner(b.c[h]),dest=chart.paths[h],planets=chart.groups[h];
  const reading=contextual(context,h)?relationshipHouse(context,h,b,chart,c):null;
- const daily=dailyReading(b,h,c);
- const text=reading?[reading.intro,reading.response].join(' '):daily||cuspReading(h,s,en);
+ const daily=dailyReading(b,h,c)||(!reading&&h>=3&&h<=7?houseStory(b,h,en):'');
+ const indicator=focus[h]??houseFocus[h-3];
+ const application=houseRoute(h,dest,en);
+ const text=reading?[reading.intro,application,reading.response].join(' '):daily+' '+application;
  const detail=reading?reading.topic:houseLink(h,dest,en);
  const explanation=daily?cuspReading(h,s,en):'';
- const origin=`${house(h+1)} · ${local(label,en)}${daily?' · '+name[focus[h]]+' · '+zodiac[sign(b.x[focus[h]])]:''}`;
+ const origin=`${house(h+1)} · ${local(label,en)}${daily?' · '+name[indicator]+' · '+zodiac[sign(b.x[indicator])]:''}`;
  const why=t(`${origin} — ${zodiac[s]} burcunun yöneticisi ${name[r]}, ${house(dest+1)}de (${c.areas[dest]}).`,
  `${origin} — ${zodiac[s]} is ruled by ${name[r]} in ${house(dest+1)} (${c.areas[dest]}).`);
  return {id,h,label:local(label,en),title:reading?.title||local(prompt,en),s,r,dest,planets,text,detail,explanation,why:reading?why.slice(0,-1)+' · '+reading.factor:why};

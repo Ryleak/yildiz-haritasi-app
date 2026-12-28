@@ -1,3 +1,4 @@
+import {variants} from './daily-variants.js';
 import {sign} from './evidence.js';
 
 // Follow one situation through each paragraph. The house interpretation and
@@ -50,5 +51,6 @@ export const focus={0:16,1:3,2:2,8:5,9:17,10:1,11:6};
 export function dailyReading(b,h,c){
  if(!stories[h])return '';
  const planet=focus[h];
- return stories[h][sign(b.x[planet])%4].split('|')[+c.en];
+ const s=sign(b.x[planet]);
+ return (variants[h]?.[s-4]??stories[h][s%4]).split('|')[+c.en];
 }
