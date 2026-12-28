@@ -58,6 +58,7 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{shareBtn=true}={})
    ${unifiedTimeline.map(it=>`<div class="coupleDate"><strong>${it.title}</strong><small>${it.when}</small><p>${it.text}</p></div>`).join('')}</details>`:''}
   ${!res.hasTimeA||!res.hasTimeB?`<small>${t('Doğum saati bilinmeyen kişi için öğle saati kullanıldı.','Unknown birth times were set to noon.')}</small>`:''}
  </div>
+ <section class="chartQuestions"></section>
  <details class="tech coupleData"><summary>${t('Haritalar ve hesap ayrıntıları','Charts and calculations')}</summary>
   <p>${t('Genel uyum','Overall compatibility')} · ${score(res.overall)}</p><ul>${measurements}</ul>
   ${res.biWheel||''}
