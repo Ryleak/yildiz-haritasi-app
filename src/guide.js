@@ -74,7 +74,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  if(preview)return wheel(birth,0);
  let relationship=extras.relationship||'general';
  readChart(sky,profile,context,relationship);
- mountQuestions($('natalQuestions'),{a:birth},context);
+ mountQuestions($('natalQuestions'),{a:birth,relationship},context);
  $('bigThree').innerHTML=[0,1,16].map(i=>{const s=Math.floor(birth.x[i]/30);return `<a href="#${i===1?'p1':'overview'}">${miniStar(s)}<span>${name[i]}</span><b>${zodiac[s]}</b></a>`}).join('');
 
  // The wheel shows where a planet stands. Its reading has one place in the report.
@@ -195,6 +195,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  function selectMode(mode){
   if(relationship===mode)return;
   relationship=mode;
+  mountQuestions($('natalQuestions'),{a:birth,relationship},context);
   $('bondReading').innerHTML=bond(birth,context,mode);
   for(const option of document.querySelectorAll('#ask [data-mode],#syncMode [data-sync-mode]'))option.setAttribute('aria-pressed',String((option.dataset.mode||option.dataset.syncMode)===mode));
   const open=[...$('life').querySelectorAll('details[open]')].map(el=>el.id||el.closest('.house').id);
@@ -237,7 +238,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
    const nameA=profile.who||t('İlk kişi','Person 1'),nameB=st.who||t('Diğer kişi','Person 2');
    const res=synastry(birth,st.chart,st.hasTime,context,{relationship,hasTimeA:true,nameA,nameB,rel:st.rel||null,meet:st.meet||null,meetDateStr:st.meetDateStr||''});
    $('synastryResult').innerHTML=renderSynastryReport(res,nameA,nameB,context);
-   mountQuestions($('synastryResult').querySelector('.chartQuestions'),{a:birth,b:st.chart,hasTimeA:true,hasTimeB:st.hasTime},context);
+   mountQuestions($('synastryResult').querySelector('.chartQuestions'),{a:birth,b:st.chart,relationship,hasTimeA:true,hasTimeB:st.hasTime},context);
    hydrateSynastryReport($('synastryResult'),{
     onShare:()=>openCustomCard({
      kicker:`${nameA} & ${nameB} · ${en?res.overall+'%':'%'+res.overall}`,
