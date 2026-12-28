@@ -175,6 +175,8 @@ let latest=null,sample=null;
 const template=$('text').innerHTML;
 setupShare(()=>latest);setupFinder();
 const catalog=setupCatalog($('guideView'),()=>openPage('home',true),{
+ relationship:()=>latest?.fill?.state().relationship,
+ setRelationship:mode=>latest?.fill?.selectMode(mode),
  bindCity,computeSynastry,computeRectify,defaultSite:()=>fallbackSite(),
  onNavigate(page){syncNav(page);history.pushState(null,'',route()+pageHashes[page])},
  applyBirthTime({who,dayStr,timeStr,site}){

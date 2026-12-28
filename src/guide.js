@@ -1,4 +1,5 @@
-import {terms,cityOf} from './evidence.js';
+import {bond} from './bond.js';
+import {terms,cityOf,structure} from './evidence.js';
 import {themes,cityMatches,cityReading,ownTurns,periodRows,personal,strength,lineLabel} from './periods.js';
 import {yearRows} from './years.js';
 import {lifeLine} from './lifeline.js';
@@ -7,7 +8,7 @@ import {roleReading} from './captions.js';
 import {en} from './language.js';
 import {reach} from './find.js';
 import {figures} from './card.js';
-import {answerQuestion} from './ask.js';
+import {houseHtml,modePicker} from './ask.js';
 import {synastry} from './synastry.js';
 import {hydrateSynastryReport,renderSynastryReport} from './synastry-view.js';
 import {openCustomCard} from './share.js';
@@ -188,16 +189,22 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  $('skyCity').onchange=()=>{const j=+$('skyCity').value,l=nearest(birth,...places[cities[j]])[0];show({j,i:l.i,k:l.k})};
  first();
 
+ let refreshCouple;
+ function selectMode(mode){
+  if(relationship===mode)return;
+  relationship=mode;
+  $('bondReading').innerHTML=bond(birth,context,mode);
+  for(const option of document.querySelectorAll('#ask [data-mode],#syncMode [data-sync-mode]'))option.setAttribute('aria-pressed',String((option.dataset.mode||option.dataset.syncMode)===mode));
+  const open=[...$('life').querySelectorAll('details[open]')].map(el=>el.id||el.closest('.house').id);
+  $('life').innerHTML=houseHtml(birth,context,relationship,structure(birth));
+  for(const id of open){const el=$(id);(el.matches('details')?el:el.querySelector('.basis')).open=true}
+  refreshCouple?.();
+ }
  $('ask').onclick=e=>{
   const link=e.target.closest('.houseLinks a');
   if(link){e.preventDefault();reach($(link.hash.slice(1)));return}
   const btn=e.target.closest('[data-mode]');
-  if(!btn)return;
-  relationship=btn.dataset.mode;
-  for(const option of $('ask').querySelectorAll('[data-mode]'))option.setAttribute('aria-pressed',String(btn===option));
-  for(const id of ['love','marriage','trust']){
-   $(id).querySelector('p').textContent=answerQuestion(id,{birth,c:context,context:relationship}).text;
-  }
+  if(btn)selectMode(btn.dataset.mode);
  };
 
  // Two-chart compatibility (Synastry + Composite + Relationship Transits) — runs completely locally in the browser
@@ -206,7 +213,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   $('synastryInfo').textContent=t('Diğer kişinin doğum bilgilerini gir. Bilgiler bu tarayıcıda kalır.','Enter the other person’s birth details. They stay in this browser.');
   const months=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2020,i,15))));
   const opt=(n,off=0,pad=false)=>Array.from({length:n},(_,i)=>{const v=i+off;return `<option value="${pad?String(v).padStart(2,'0'):v}">${pad?String(v).padStart(2,'0'):v}</option>`}).join('');
-  syncHost.innerHTML=`<form id="synastryForm" autocomplete="off">
+  syncHost.innerHTML=`<div id="syncMode">${modePicker(context,relationship,'data-sync-mode')}</div><form id="synastryForm" autocomplete="off">
    <label>${t('Karşılaştıracağın kişinin adı','Their name')} <small>${t('İsteğe bağlı','Optional')}</small><input id="syncWho" placeholder="${t('Örneğin Deniz','For example Alex')}" maxlength="45"></label>
    <div class="when-field"><span>${t('Doğum tarihi','Birth date')}</span><div class="dates"><select id="syncDay" aria-label="${t('Gün','Day')}" required><option value="">${t('Gün','Day')}</option>${opt(31,1)}</select><select id="syncMonth" aria-label="${t('Ay','Month')}" required><option value="">${t('Ay','Month')}</option>${months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('')}</select><input id="syncYear" aria-label="${t('Yıl','Year')}" placeholder="${t('Yıl','Year')}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div></div>
    <label class="check"><input id="syncNoTime" type="checkbox"> ${t('Doğum saatini bilmiyorum (öğlen saatiyle hesapla)','I do not know their birth time (use midday)')}</label>
@@ -216,6 +223,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
    <div id="syncProblem" role="alert"></div>
    <button type="submit" id="syncSubmit" class="primary">${t('Uyumumuzu yorumla','Read our compatibility')}</button>
   </form><div id="synastryResult"></div>`;
+  $('syncMode').onclick=e=>{const btn=e.target.closest("[data-sync-mode]");if(btn)selectMode(btn.dataset.syncMode)};
   let partnerState=extras.partnerState||null,syncSite=partnerState?.site||null;
   const noTime=$('syncNoTime'),tWrap=$('syncTimeWrap');
   noTime.onchange=()=>{tWrap.hidden=noTime.checked};
@@ -224,8 +232,8 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   function drawSynastry(st){
    if(!st)return;
    partnerState=st;
-   const nameA=profile.who||t('Sen','You'),nameB=st.who||t('Diğer kişi','Partner');
-   const res=synastry(birth,st.chart,st.hasTime,context,{hasTimeA:true,nameA,nameB,rel:st.rel||null,meet:st.meet||null,meetDateStr:st.meetDateStr||''});
+   const nameA=profile.who||t('İlk kişi','Person 1'),nameB=st.who||t('Diğer kişi','Person 2');
+   const res=synastry(birth,st.chart,st.hasTime,context,{relationship,hasTimeA:true,nameA,nameB,rel:st.rel||null,meet:st.meet||null,meetDateStr:st.meetDateStr||''});
    $('synastryResult').innerHTML=renderSynastryReport(res,nameA,nameB,context);
    hydrateSynastryReport($('synastryResult'),{
     onShare:()=>openCustomCard({
@@ -236,6 +244,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
     })
    });
   }
+  refreshCouple=()=>drawSynastry(partnerState);
   if(partnerState){
    $('syncWho').value=partnerState.who||'';
    $('syncDay').value=partnerState.d||'';$('syncMonth').value=partnerState.m||'';$('syncYear').value=partnerState.y||'';
@@ -290,6 +299,6 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   drawYears(turns,rows.marks);
  };
  // The page restores the same reading after a change of language.
- fill.city=()=>chosen;fill.show=show;fill.state=()=>({relationship,partnerState:getPartner?.()||null});
+ fill.city=()=>chosen;fill.show=show;fill.selectMode=selectMode;fill.state=()=>({relationship,partnerState:getPartner?.()||null});
  return fill;
 }

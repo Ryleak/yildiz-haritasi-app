@@ -1,3 +1,5 @@
+import {modePicker} from './ask.js';
+import {pairContext} from './relationship-pair.js';
 import {quickReading} from './synastry-synthesis.js';
 // Measurement-free filterable Signs, Moon, Rising & Deep Compatibility Guide (#guideView).
 // Lets anyone explore 12 Sun × 12 Moon × 12 Rising × Women/Men/General + all 78 Sun pairs deeply without endless scrolling.
@@ -30,6 +32,16 @@ const topMatches=s=>[(s+4)%12,(s+8)%12,(s+6)%12,(s+2)%12,(s+10)%12];
 const esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
 export function setupCatalog(host,onBackToForm,tools={}){
+ let standaloneMode='general';
+ const relationship=()=>tools.relationship?.()||standaloneMode;
+ function quickContext(c){
+  const {aSun:a,bSun:b,aMoon:ma,bMoon:mb,aRising:ra,bRising:rb}=state;
+  const distance=Math.abs(a-b),rise=Math.abs((ra<0?a:ra)-(rb<0?b:rb));
+  const counts=[0,0,0,0];
+  for(const pos of [a,b,ma,mb,ra,rb])if(pos>=0)counts[pos%4]++;
+  const focus=counts.indexOf(Math.max(...counts))+1;
+  return pairContext(relationship(),c,focus,[distance%4!==0,ma>=0&&mb>=0?ma%4!==mb%4:distance%2===1,rise===3||rise===9,Math.min(distance,12-distance)===6]);
+ }
  const state={
   tab:'sign',
   sun:8,
@@ -456,7 +468,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    const modeSwitch=`<div class="syncModeSwitch" role="tablist" aria-label="${t('Uyum modu','Compatibility mode')}">
     <button type="button" role="tab" data-mmode="chart" aria-selected="${state.matchMode==='chart'}">${t('Doğum bilgileriyle uyum','Birth chart compatibility')}</button>
     <button type="button" role="tab" data-mmode="quick" aria-selected="${state.matchMode==='quick'}">${t('Hızlı Burç, Ay & Yükselen','Quick Sun, Moon & Rising')}</button>
-   </div>`;
+   </div>${modePicker(c,relationship(),'data-couple-mode')}`;
 
    if(state.matchMode==='chart'){
     const f=state.chartForm;
@@ -519,7 +531,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
     let resultHtml='';
     if(state.chartResult){
      const cr=state.chartResult;
-     const res=synastry(cr.a,cr.b,cr.hasTimeB,c,{hasTimeA:cr.hasTimeA,nameA:cr.nameA,nameB:cr.nameB,rel:cr.rel,meet:cr.meet,meetDateStr:cr.meetDateStr});
+     const res=synastry(cr.a,cr.b,cr.hasTimeB,c,{relationship:relationship(),hasTimeA:cr.hasTimeA,nameA:cr.nameA,nameB:cr.nameB,rel:cr.rel,meet:cr.meet,meetDateStr:cr.meetDateStr});
      resultHtml=`<article class="catArticle syncArticle" id="catSyncResult">${renderSynastryReport(res,cr.nameA,cr.nameB,c)}</article>`;
     }
     body=modeSwitch+formCard+resultHtml;
@@ -560,7 +572,8 @@ export function setupCatalog(host,onBackToForm,tools={}){
     [t('Huy ve günlük ritim','Temperament & rhythm'),res.scores.rhythm]
    ].map(([lbl,val])=>`<div class="syncBar"><span><b>${lbl}</b><i>${en?val+'%':'%'+val}</i></span><div class="syncMeter"><i data-pct="${val}"></i></div></div>`).join('');
 
-   const sections=quickReading(res,aS,bS,aM,bM,aR,bR,c);
+   const custom=quickContext(c);
+   const sections=custom?custom.fourPillars.map(p=>[p.title,p.text]):quickReading(res,aS,bS,aM,bM,aR,bR,c);
    const profiles=new Map();
    if(state.aLens!=='general')profiles.set(aName,loveBy(aS,state.aLens));
    if(state.bLens!=='general')profiles.set(bName,loveBy(bS,state.bLens));
@@ -568,7 +581,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    <article class="catArticle">
     <div class="coupleReading">
      <div class="coupleHeader"><h3>${aName} &amp; ${bName}</h3><button type="button" id="catShare" class="shareCities">${t('Uyum kartını paylaş','Share match card')}</button></div>
-     <p class="coupleLead">${res.signText}</p>
+     <p class="coupleLead">${custom?.verdict||res.signText}</p>
      ${[...sections,...profiles].map(([title,text])=>`<section><h4>${title}</h4><p>${text}</p></section>`).join('')}
     </div>
     <details class="tech coupleData"><summary>${t('Uyum puanları','Compatibility scores')}</summary>
@@ -594,7 +607,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
    const syncBox=host.querySelector('#catSyncResult');
    if(syncBox&&state.chartResult){
     const cr=state.chartResult;
-    const res=synastry(cr.a,cr.b,cr.hasTimeB,c,{hasTimeA:cr.hasTimeA,nameA:cr.nameA,nameB:cr.nameB,rel:cr.rel,meet:cr.meet,meetDateStr:cr.meetDateStr});
+    const res=synastry(cr.a,cr.b,cr.hasTimeB,c,{relationship:relationship(),hasTimeA:cr.hasTimeA,nameA:cr.nameA,nameB:cr.nameB,rel:cr.rel,meet:cr.meet,meetDateStr:cr.meetDateStr});
     hydrateSynastryReport(syncBox,{
      onShare:()=>openCustomCard({
       kicker:`${cr.nameA} & ${cr.nameB} · ${en?res.overall+'%':'%'+res.overall}`,
@@ -776,6 +789,15 @@ export function setupCatalog(host,onBackToForm,tools={}){
    if(state.tab==='rectify')readRectForm(host,state.rectForm);
    state.tab=tab.dataset.tab;render();return;
   }
+  const modeButton=e.target.closest('[data-couple-mode]');
+  if(modeButton){
+   if(state.matchMode==='chart')readChartForm(host,state.chartForm);
+   standaloneMode=modeButton.dataset.coupleMode;
+   tools.setRelationship?.(standaloneMode);
+   render();
+   host.querySelector('[data-couple-mode][aria-pressed="true"]')?.focus({preventScroll:true});
+   return;
+  }
   const mmode=e.target.closest('[data-mmode]');
   if(mmode){if(state.matchMode==='chart')readChartForm(host,state.chartForm);state.matchMode=mmode.dataset.mmode;render();return}
   const sun=e.target.closest('[data-sun]');
@@ -823,7 +845,7 @@ export function setupCatalog(host,onBackToForm,tools={}){
     openCustomCard({
      kicker:`${t('Burçlar Arası Uyum','Sign Compatibility')} · %${res.scores.overall}`,
      title:res.title,
-     text:res.signText,
+     text:quickContext(c)?.verdict||res.signText,
      figure:'heart',tone:'love',mood:'love'
     });
    }

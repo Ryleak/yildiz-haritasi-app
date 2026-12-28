@@ -217,9 +217,9 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 .askChips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .askChips button{min-height:40px;padding:8px 14px;border-radius:999px;background:var(--wash);border:1px solid var(--line);font-size:.88rem;font-weight:570;color:var(--ink)}
 .askChips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--paper)}
-#ask fieldset{margin:0 0 20px;padding:0;border:0;min-width:0}
-#ask legend{padding:0;margin:0 0 10px;font-weight:650;font-size:1.05rem}
-#ask .askChips{margin-bottom:5px}
+.relationshipPicker{margin:0 0 20px;padding:0;border:0;min-width:0}
+.relationshipPicker legend{padding:0;margin:0 0 10px;font-weight:650;font-size:1.05rem}
+.relationshipPicker .askChips{margin-bottom:5px}
 #ask small,.house .basis{font-size:.89rem;color:var(--muted)}
 .houseLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 15px}
 .houseLinks a{display:flex;align-items:center;gap:.6em;text-decoration:none;color:inherit;font-size:.94rem;line-height:1.25;font-weight:570;min-height:48px;border-bottom:1px solid var(--line);padding:8px 0}
@@ -234,7 +234,7 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 #text .house .placement{border-top:1px solid var(--line)}
 #text .house .placement p{margin:4px 0 12px}
 #timing,#annual{min-width:0}
-@media(max-width:620px){.houseLinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.houseLinks a{font-size:.86rem;gap:.3em}#ask .askChips button{font-size:.87rem;padding:7px 11px}}
+@media(max-width:620px){.houseLinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.houseLinks a{font-size:.86rem;gap:.3em}.relationshipPicker .askChips button{font-size:.87rem;padding:7px 11px}}
 @media print{#timing:not([open]),#annual:not([open]),.optionalDates:not([open]),.placement:not([open]),.basis{display:none}}
 .shareCities{margin-top:10px;background:var(--rose);color:var(--red);font-size:.86rem;padding:8px 14px}
 .findGuard{margin:10px 0 4px;padding:14px 16px;border-radius:14px;background:var(--wash);border:1px solid var(--line);font-size:.9rem;line-height:1.55}
@@ -738,3 +738,10 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 @media print{.coupleData,[data-sync-share]{display:none}}
 
 .yearLink{font-weight:650;max-width:67ch;margin:1rem 0 1.5rem}
+
+.relationshipPicker{max-width:100%;margin-block:1rem}.relationshipPicker .askChips{flex-wrap:wrap}.relationshipPicker legend{color:inherit}.relationshipPicker .askChips button[aria-pressed=true]{color:#fff}
+@media print{.relationshipPicker{display:none}}
+
+#ask .bond{margin:14px 0 20px;padding:0 0 0 16px;border-left:3px solid var(--red)}#ask .bond small{margin-top:8px}#ask .bond h3{line-height:1.4}
+
+#life .chapterTitle{font-size:1.55rem;font-weight:700;margin:2.1rem 0 .65rem;line-height:1.25;letter-spacing:-.025em}#life .chapterTitle+.house{border:0;padding-top:6px}

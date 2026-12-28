@@ -24,13 +24,14 @@ const impacts=[
 ];
 function sharedHouses(res,a,b,{t,en,name,house}){
  const used=new Set(),parts=[];
+ let lastPlanet;
  for(const [items,from,to] of [[res.overlays.aInB,a,b],[res.overlays.bInA,b,a]]){
-  const hit=items.find(x=>!used.has(x.h))||items[0];
+  const hit=items.find(x=>!used.has(x.h)&&x.p!==lastPlanet)||items.find(x=>!used.has(x.h))||items[0];
   if(!hit)continue;
   const {h,p}=hit,action=actions[p].split('|')[+en],impact=impacts[h-1].split('|')[+en];
   const text=used.has(h)?t('Aynı konu ters yönde de öne çıkıyor. İkinizden biri ilk adımı attığında diğerinin nasıl karşılık verdiğine bakın.','The same topic stands out in reverse. Notice how you each respond when the other person takes the lead.')
     :t(`${from} ${action} ${to} ${impact}`,`When ${from} ${action}, ${to} ${impact}`);
-  used.add(h);
+  lastPlanet=p;used.add(h);
   parts.push(`<section><h4>${from} · ${name[p]} → ${to} · ${house(h)}</h4><p>${text}</p></section>`);
  }
  return parts.length?`<details class="more pairHouses"><summary>${t('Birbirinizin hangi evlerini etkiliyorsunuz?','Which houses do you activate for each other?')}</summary>${parts.join('')}</details>`:'';
@@ -50,8 +51,8 @@ export function renderSynastryReport(res,rawNameA,rawNameB,c,{shareBtn=true}={})
   ${shareBtn?`<button type="button" class="shareCities" data-sync-share="1">${t('Uyum kartını paylaş','Share match card')}</button>`:''}</div>
   <p class="coupleLead">${esc(verdict)}</p>
   ${fourPillars.map(p=>section(p.title,p.text)).join('')}
-  ${start?section(t('İlk günleriniz','How it began')+' · '+res.meeting.dateStr,start):''}
-  ${current?section(t('Bugünlerde','Right now'),current):''}
+  ${start?section(t('Tanışma tarihiniz','Your meeting date')+' · '+res.meeting.dateStr,start):''}
+  ${current?section(t('Şu anki öncelikleriniz','Current priorities'),current):''}
   ${sharedHouses(res,a,b,c)}
   ${unifiedTimeline.length?`<details class="more optionalDates"><summary>${t('İlişki takvimini incele','Explore the relationship calendar')}</summary>
    ${unifiedTimeline.map(it=>`<div class="coupleDate"><strong>${it.title}</strong><small>${it.when}</small><p>${it.text}</p></div>`).join('')}</details>`:''}
