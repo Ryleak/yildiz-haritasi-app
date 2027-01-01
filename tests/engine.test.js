@@ -97,8 +97,7 @@ test('Her temas gerçekten o açıdadır',()=>{
  for(const [t,p,k,ang] of encounters(s,b)){const d=Math.abs(wrap(s.calc_ut(t,p,4)[0]-b.x[k]+180)-180);near(d,ang,.001)}
  for(const [t,kind,x] of progressed(s,b)){
   const v=b.t+(t-b.t)/365.2422,sun=s.calc_ut(v,0,4)[0],moon=s.calc_ut(v,1,4)[0];
-  const target={new:0,first:90,full:180,last:270}[kind];
-  if(kind==='sun')near(Math.abs(wrap(sun-x*30+180)-180),0,.001);else near(Math.abs(wrap(moon-sun-target+180)-180),0,.001);
+  if(kind==='sun')near(Math.abs(wrap(sun-x*30+180)-180),0,.001);else near(Math.abs(wrap(moon-sun+180)-180),kind==='new'?0:180,.001);
  }
 });
 test('Yılbaşında devam eden dönemin başı kaybolmaz',()=>{

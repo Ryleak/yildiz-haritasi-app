@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import Swiss from 'swisseph-wasm';
-import {calculate,chart,compositeChart,encounters,progressed,progressedYear,relationshipTransits,scan,skyAt} from '../src/engine.js';
+import {calculate,chart,encounters,progressed,scan} from '../src/engine.js';
 import {terms,structure} from '../src/evidence.js';
 import {readChart,MAX_ASPECTS} from '../src/analysis.js';
 import {theme,aspectReading} from '../src/aspect-readings.js';
@@ -21,20 +21,12 @@ import {adult as remade} from '../src/past-2.js';
 import * as life from '../src/life.js';
 import {lines} from '../src/cities-text.js';
 import {doors,windows} from '../src/windows-text.js';
-import {periodRows,ownTurns,contactKey,contactText,headOf,isDoor} from '../src/periods.js';
-import {answerQuestion,questions} from '../src/ask.js';
+import {nowCard,periodRows,ownTurns,contactKey,contactText,headOf,isDoor} from '../src/periods.js';
+import {readdirSync,readFileSync} from 'node:fs';
+import {roleReading} from '../src/captions.js';
 import {allPartnerParts,allSynastryTexts,pairCompatibility,synastry} from '../src/synastry.js';
-import {allSynastryTransitTexts} from '../src/synastry-transits.js';
-import {allSynastryProTexts} from '../src/synastry-pro.js';
-import {renderSynastryReport} from '../src/synastry-view.js';
-import {allRectifyTexts,firdariaAt,formatRectifyHit,rectifyBirthTime} from '../src/rectify.js';
-import {allMasterAstroTexts} from '../src/master-astro.js';
-import {allYearConcreteTexts} from '../src/year-events-concrete.js';
-import {allCoupleSynthesisTexts} from '../src/synastry-synthesis.js';
-import {coupleCalendar} from '../src/couple-calendar.js';
 import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
 import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
-import {allYearSynthesisTexts} from '../src/year-synthesis.js';
 const swe=new Swiss();
 await swe.initSwissEph();
 const time=swe.julday(2000,1,1,10);
@@ -43,41 +35,15 @@ function sample(jd=time){
  const natal=[-10,0,10].map(d=>({...chart(swe,jd+d/1440,home),light:0.45,date:'2000-01-01 12.00'}));
  return {natal};
 }
-function render(sky,en,who,relationship='general'){
+function render(sky,en,who){
  const dom={};
  globalThis.document={getElementById(id){return dom[id]??={innerHTML:''}}};
  try{
- readChart(sky,{home,base:home,who,utc:'10:00',start:2026,offset:'+02:00'},terms(en),relationship);
+ readChart(sky,{home,base:home,who,utc:'10:00',start:2026,offset:'+02:00'},terms(en));
  return Object.values(dom).map(x=>x.textContent||x.innerHTML).join(' ');
  }finally{delete globalThis.document}
 }
 const confidential=html=>assert.doesNotMatch(html,/data-(book|page)|[.]pdf|PDF [0-9]|#ref-|#page=|<a [^>]*href="(?!#)/);
-test('Okur aynı yorumu iki başlıkta görmez, hesaplar ana metne karışmaz',()=>{
- for(const en of [false,true]){
-  const c=terms(en);
-  for(let i=0;i<36;i++){
-   const a=sample(time+i*93.9),b=i%6?sample(time-i*115.5):a;
-   const natal=render(a,en,'T').split(c.t('Doğum saatin ne kadar önemli?','How much does your birth time matter?'))[0];
-   const r=synastry(a.natal[1],b.natal[1],!!(i%2),c,{hasTimeA:!!(i%3),nameA:'Ada',nameB:'Deniz'});
-   const html=renderSynastryReport(r,'Ada','Deniz',c).split('<details')[0];
-   assert.deepEqual([...natal.matchAll(/data-house="(\d+)"/g)].map(x=>+x[1]).sort((a,b)=>a-b),Array.from({length:12},(_,i)=>i+1));
-   assert.equal(new Set([...natal.matchAll(/id="placement-(\d+)"/g)].map(x=>x[1])).size,12);
-   assert.equal((html.match(/<p[ >]/g)||[]).length,5);
-   const full=renderSynastryReport(r,'Ada','Deniz',c);
-   assert.equal((full.match(/ → (?:Ada|Deniz) · /g)||[]).length,Number(!!(i%2))+Number(!!(i%3)));
-   const prose=(natal+html).replace(/<[^>]+>/g,'\n');
-   assert.doesNotMatch(prose,/stelyum|stellium|kompozit|Juno|profeksiyon|asaletli|retrograde|°|undefined|\bNaN\b/i);
-   const lines=prose.replace(/(\d+)\. ev/g,'$1 ev').split(/\n|(?<=[.!?])\s+/).filter(x=>x.length>35);
-   assert.equal(new Set(lines).size,lines.length,lines.filter((x,i)=>lines.indexOf(x)!==i).join(" / "));
-  }
- }
-});
-test('İlişki takvimi aynı konuyu ve ayı tek kez gösterir',()=>{
- const rel={now:{t:2460000}},first={p:6,k:1,t:2460010,pri:9};
- const tr={timeline:[first,{...first,p:7,pri:7},{...first,t:2460080},{...first,p:8,t:2460110}]};
- const {unifiedTimeline}=coupleCalendar(tr,[],rel,null,terms(false));
- assert.deepEqual(unifiedTimeline.map(e=>e.dedupKey),['home','trust']);
-});
 test('Ad veya biyografi raporun içeriğini değiştirmez',()=>{
  for(const en of [false,true]){
  const data=sample(),one=render(data,en,'EXAMPLE-PRIVATE');
@@ -230,7 +196,7 @@ test('Hesaplanan her temasın iki dilde başlığı ve metni vardır',()=>{
   const said=list.map(h=>h.split('|')[i]);assert.deepEqual(said.filter((h,n)=>!h||said.indexOf(h)!==n),[]);
  }
  for(const p of [5,6,7,8,9])for(const k of [0,1,2,3,4,16,17])for(const ang of k>15?[0,180]:[0,90,180,120])assert.match(headOf(p,k,ang,true),/^[^|]+\|[^|]+$/);
- for(const kind of ['new','first','full','last','sun'])assert.equal(before.chapters[kind].length,12);
+ for(const kind of ['new','full','sun'])assert.equal(before.chapters[kind].length,12);
 });
 test('Her yılın adı kişiye aittir, tekrar etmez ve yaşanmışsa geçmiş zamanlıdır',()=>{
  for(const en of [false,true]){
@@ -258,7 +224,7 @@ function lived(jd,en,site=home){
  const sky=calculate(swe,{jd,home:site,base:site,locations:[site],birthYear,start}),b=sky.natal[1];
  for(const ch of sky.solar)ch.date=at(ch.t);
  const turns={own:local(encounters(swe,b)),chapters:local(progressed(swe,b))};
- const rows=periodRows(local(scan(swe,b,start)),turns,b,ageAt,c,{today,from:start,solar:sky.solar}),own=ownTurns(turns,b,ageAt);
+ const rows=periodRows(local(scan(swe,b,start)),turns,b,ageAt,c,{today,from:start}),own=ownTurns(turns,b,ageAt);
  return {b,start,ageAt,turns,own,rows,solar:sky.solar,years:yearRows(sky.solar,turns.own,own,rows.marks,b,start,c)};
 }
 let seed=11;const random=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -290,7 +256,7 @@ test('Yaş dönemleri yalnızca kişisel kırılmalardan oluşur, ortak eşik ba
  for(const p of people){
   assert.ok(p.own.length>=10&&p.own.length<=16);
   for(const a of new Set(p.own.map(e=>p.ageAt(e.dates[0]))))count.set(a,(count.get(a)||0)+1);
-  assert.match(p.rows.timeline,/Öne çıkan konular/);
+  assert.match(p.rows.timeline,/Yalnız sana ait kırılmalar/);
   assert.doesNotMatch(p.rows.timeline,/Herkesin geçtiği yaş eşikleri|Satürn dönüşü|Ay düğümü dönüşü/);
   assert.ok((p.rows.timeline.split('<details')[0].match(/<section/g)||[]).length<=6);
  }
@@ -337,29 +303,45 @@ test('Çocuğa aşk ve kariyer, ileri yaşta olana terfi dönemi yazılmaz',()=>
  const rows=periodRows(list,{},b,d=>+d.slice(0,4)-2000,c,{today:'2010-04-01',from:2010});
  const part=t=>rows.windows.split('data-key=').find(x=>x.includes(t+'</'))||'';
  assert.deepEqual([...part('İş ve kariyer').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
- assert.deepEqual([...part('Ortak kararlar').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
- assert.deepEqual([...part('Yakınlık ve arkadaşlık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30,75]);
+ assert.deepEqual([...part('Evlilik ve ortaklık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30]);
+ assert.deepEqual([...part('Aşk ve arkadaşlık').matchAll(/<strong>(\d+) yaş/g)].map(x=>+x[1]),[30,75]);
 });
-test('12 evde burç, yönetici, gezegenler ve ilişki bağlamı iki dilde doğru hesaplanır',()=>{
+test('Uygulama okura soru sormaz, başlıklar düz cümledir',()=>{
+ const bad=[];
+ for(const f of readdirSync('src').filter(f=>/\.(js|html)$/.test(f))){
+  const text=readFileSync('src/'+f,'utf8').replace(/^\s*\/\/.*$/gm,'');
+  for(const m of text.matchAll(/(?<=['"`|>])\p{L}[^'"`|<>${}=()[\].]{2,120}\p{L}\?(?=['"`|<])/gu))bad.push(f+': '+m[0]);
+ }
+ assert.deepEqual(bad,[]);
+ for(let i=0;i<18;i++)for(const en of [false,true])assert.ok(roleReading(i,en)&&!roleReading(i,en).includes('?'));
+});
+test('Bir raporda aynı konu iki kez öğütlenmez, aynı hayat alanı iki kez anlatılmaz',()=>{
+ const subjects=[/zirve/iu,/fiyat|ücret/iu,/derdini|herkesin yükü/iu];
+ for(let i=0;i<60;i++){
+  const html=render(sample(time+i*211.37),false,'T').split('Doğum saatinin etkisi')[0];
+  const closings=[...html.matchAll(/<p>([^<]{200,})<\/p>/g)].map(m=>split(m[1]).slice(-2).join(' '));
+  assert.equal(new Set(closings).size,closings.length);
+  for(const s of subjects)assert.ok(closings.filter(x=>s.test(x)).length<=2,s+' '+closings.filter(x=>s.test(x)).join(' // '));
+  const parts=[...html.matchAll(/<h4>([^<]+)<\/h4>/g)].map(m=>m[1]);
+  assert.equal(new Set(parts).size,parts.length,parts.join());
+ }
+});
+test('Yorumlar aynı “yaptığında olur” kalıbıyla bitmez ve kesin konuşur',()=>{
+ const tail=/(?:d|t)[ıiuü]ğ[ıiuü]?\p{L}*(?:da|de)(?=[\s,.])/u;
+ for(const f of ['synastry-signs-1','synastry-signs-2','synastry','synastry-deep','catalog-match','catalog-data','aspects-1','aspects-2','placements','sign-readings','points','sun-moon','life','cities-text','windows-text']){
+  const all=[...readFileSync('src/'+f+'.js','utf8').matchAll(/(?<=['"])([^'"|\n]{110,})(?=\|)/g)].map(m=>split(m[1]).at(-1));
+  const same=all.filter(s=>tail.test(s));
+  assert.ok(all.length>5&&same.length/all.length<=.21,f+': '+same.length+'/'+all.length);
+  assert.equal(new Set(all).size,all.length,f+' aynı son cümle');
+ }
+});
+test('Şu an kartı aynı başlığı iki kez yazmaz',()=>{
+ const p=person(0);
  for(const en of [false,true]){
-  const c=terms(en);
-  for(let i=0;i<24;i++){
-   const birth=sample(time+i*55.5).natal[1],chart=structure(birth);
-   for(const {id,h} of questions){
-    const a=answerQuestion(id,{birth,c});
-    assert.equal(a.s,Math.floor(birth.c[h]/30));
-    assert.equal(a.dest,birth.h[a.r]-1);
-    assert.deepEqual(a.planets,chart.groups[h]);
-    assert.ok(a.title&&a.text.length>95,id);
-    assert.doesNotMatch(a.text+a.why,/undefined|\bNaN\b|\[object|\||\d{4}|evlenecek|eşinle tanış|you will meet/i);
-    assert.doesNotMatch(a.text,hedge[+en],a.text);
-    assert.doesNotMatch(a.text,cliche[+en]);
-    const variants=['general','single','dating','married'].map(context=>answerQuestion(id,{birth,c,context}).text);
-    assert.equal(variants[0],a.text);
-    assert.equal(new Set(variants).size,[3,4,5,6,7].includes(h)?4:1);
-    for(const s of split(a.text))assert.ok(s.split(/\s+/).length<=27,id+' uzun '+s);
-   }
-  }
+  const c=terms(en),card=nowCard({solar:p.solar,present:0,years:p.years,marks:p.rows.marks,today:'2026-06-01',ageAt:p.ageAt,c});
+  assert.ok(card&&!/undefined|NaN/.test(card));
+  const heads=[...card.matchAll(/<b>(.*?)<\/b>/g)].map(m=>m[1]);
+  assert.equal(new Set(heads).size,heads.length);
  }
 });
 test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekrar ve kalıp kullanmaz',()=>{
@@ -383,13 +365,6 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
   for(const raw of allPartnerParts())check('partner',raw,90,2);
   for(const raw of allCatalogTexts())check('rehber',raw,130,3);
   for(const raw of allMatchTexts())check('uyum',raw,130,2);
-  for(const raw of allYearSynthesisTexts())check('sentez',raw,130,2);
-  for(const raw of allSynastryTransitTexts())check('sinastri-transit',raw,105,2);
-  for(const raw of allSynastryProTexts())check('sinastri-pro',raw,105,2);
-  for(const raw of allRectifyTexts())check('rektifikasyon',raw,120,2);
-  for(const raw of allMasterAstroTexts())check('usta-astro',raw,75,1);
-  for(const raw of allYearConcreteTexts())check('yil-somut',raw,75,1);
-  for(const raw of allCoupleSynthesisTexts())check('cift-sentez',raw,75,1);
   assert.deepEqual(bad,[]);
   const c=terms(en);
   assert.equal(signFacts.length,12);
@@ -414,122 +389,7 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
     assert.doesNotMatch(res.summary+res.overlayText+res.partnerProfile+res.sharedText+res.highlights.map(h=>h.title+h.cap+h.text).join(''),/undefined|NaN|\|/);
    }
    assert.ok(withTime.risingText.length>150&&noTime.risingText==='');
-   assert.ok(noTime.highlights.every(h=>h.b!==15&&h.b!==16&&h.b!==17));
-  }
-  // Full composite + 4-axes + 7th ruler + elements + dual progress + eclipses + live/upcoming transits + meeting chart + BiWheel SVG!
-  const a0=chart(swe,swe.julday(1992,12,5,8.5),home),b0=chart(swe,swe.julday(1995,8,14,15.25),home);
-  const nowJd=swe.julday(2026,12,26,12),meetJd=swe.julday(2024,5,19,18);
-  const comp0=compositeChart(a0,b0,true,true);
-  assert.ok(comp0.hasAsc&&comp0.x[0]!=null&&comp0.x[1]!=null&&comp0.x[3]!=null&&comp0.x[4]!=null);
-  const rel0=relationshipTransits(swe,a0,b0,true,true,nowJd);
-  rel0.progA=progressedYear(swe,a0,home,(nowJd-a0.t)/365.2422);
-  rel0.progB=progressedYear(swe,b0,home,(nowJd-b0.t)/365.2422);
-  assert.ok(rel0.upcoming.length>0);
-  const meet0=skyAt(swe,meetJd);
-  const fullRes=synastry(a0,b0,true,c,{hasTimeA:true,nameA:'Ahmet',nameB:'Deniz',rel:rel0,meet:meet0,meetDateStr:'19.05.2024'});
-  assert.ok(fullRes.composite.sunSign&&fullRes.composite.sunHouseText&&fullRes.composite.moonSign&&fullRes.composite.moonHouse&&fullRes.composite.venusSign&&fullRes.composite.venusHouse&&fullRes.composite.marsSign&&fullRes.composite.ascSign&&fullRes.composite.nodeText);
-  assert.equal(fullRes.coreAxes.length,4);
-  assert.equal(fullRes.elements.elems.length,4);
-  assert.equal(fullRes.seventhAndReceptions.seventh.length,2);
-  assert.ok(a0.juno&&b0.juno&&comp0.juno&&fullRes.juno&&fullRes.juno.aSign&&fullRes.juno.bSign&&fullRes.juno.compSign&&fullRes.juno.compText!==fullRes.juno.aText);
-  assert.ok(fullRes.dynamics&&fullRes.dynamics.strengths.length>=2&&fullRes.dynamics.frictions.length>=2&&fullRes.dynamics.homeMarriage.length>60);
-  assert.ok(fullRes.highlights.every(h=>h.text&&h.text.length>80));
-  assert.doesNotMatch(renderSynastryReport(fullRes,'idris','dilara',c),/Rol dağılımı|idris|dilara/);
-  assert.ok(fullRes.dualProgress&&fullRes.dualProgress.text.length>80);
-  assert.ok(fullRes.biWheel.includes('viewBox="-264 -264 528 528"')&&fullRes.techTable.includes('<details class="tech')&&fullRes.techTable.includes('Juno'));
-  assert.ok(fullRes.overlays.bInA.length>=3&&fullRes.overlays.aInB.length>=3);
-  assert.ok(fullRes.transits.timeline.length>0&&Array.isArray(fullRes.transits.commitmentWindows));
-  const {verdict,fourPillars,unifiedTimeline}=fullRes.synthesis;
-  assert.ok(verdict.length>120&&unifiedTimeline.length>0);
-  assert.deepEqual(fourPillars.map(p=>p.id),['passion','home','talk','marriage']);
-  assert.ok(fourPillars.every(p=>p.text.length>150&&split(p.text).length>=4));
-  // Zero duplicate transit cards between commitmentWindows and general 24-month timeline!
-  const cKeys=new Set(fullRes.transits.commitmentWindows.map(x=>`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`));
-  assert.ok(fullRes.transits.timeline.every(x=>!cKeys.has(`${x.p}-${x.who}-${x.k}-${x.ang}-${x.when}`)));
-  const uKeys=fullRes.synthesis.unifiedTimeline.map(x=>x.dedupKey);
-  assert.equal(new Set(uKeys).size,uKeys.length);
-  assert.ok(fullRes.meeting&&fullRes.meeting.phaseName&&fullRes.meeting.phaseText.length>100);
-  const html=renderSynastryReport(fullRes,'Ahmet','Deniz',c);
-  const prose=html.split('<details')[0];
-  assert.doesNotMatch(prose,/Kompozit|Transit|Progress|Stelyum|Juno|BiWheel|Kavuşum|\d+\. ev|%|role="tab"/i);
-  for(const line of [verdict,...fourPillars.map(p=>p.text),...unifiedTimeline.map(e=>e.text)]){
-   assert.equal(html.split(line).length,2,line);
-  }
-  assert.doesNotMatch(html,/undefined|NaN|\[object|style=|\|/);
-  // No degree symbols leak outside closed <details class="tech">!
-  assert.doesNotMatch(html.replace(/<details class="tech[\s\S]*?<\/details>/g,''),/°/);
-  // Firdaria Day vs Night Sect check
-  assert.equal(firdariaAt(true,5).main,0);
-  assert.equal(firdariaAt(false,5).main,1);
-  // 8-method Birth Time Rectification engine check across 24h window AND narrow minute range (17:40-17:59)!
-  const dayStartJd=swe.julday(1990,6,15,0)-3/24;
-  const sampleEvents=[
-   {type:'study',jd:swe.julday(2012,9,18,12),dateStr:'18.09.2012',note:'Üniversite'},
-   {type:'promotion',jd:swe.julday(2016,4,15,12),dateStr:'04.2016',approxDay:true,note:'Terfi'},
-   {type:'marriage',jd:swe.julday(2019,7,20,12),dateStr:'20.07.2019',note:'Nikâh'},
-   {type:'move',jd:swe.julday(2022,11,5,12),dateStr:'05.11.2022',note:'Yeni şehir'}
-  ];
-  const rectRes=rectifyBirthTime(swe,{dayStartJd,site:home,startMin:0,endMin:1439,career:'tech',ascHint:'air',events:sampleEvents});
-  assert.equal(rectRes.candidates.length,3);
-  assert.ok(rectRes.separation==='clear'||rectRes.separation==='close');
-  const narrowRes=rectifyBirthTime(swe,{dayStartJd,site:home,startMin:17*60+40,endMin:17*60+59,career:'tech',ascHint:'air',events:sampleEvents});
-  assert.equal(narrowRes.coarseStep,1);
-  assert.equal(narrowRes.minuteProfile.length,20);
-  assert.ok(narrowRes.candidates.every(x=>x.min>=17*60+40&&x.min<=17*60+59));
-  for(const cand of [...rectRes.candidates,...narrowRes.candidates]){
-   assert.match(cand.timeStr,/^\d\d:\d\d$/);
-   assert.ok(cand.confidence>=46&&cand.confidence<=95);
-   assert.ok(typeof cand.isDay==='boolean'&&typeof cand.counts.firdaria==='number');
-   assert.ok(cand.sunHouse>=1&&cand.sunHouse<=12&&cand.moonHouse>=1&&cand.moonHouse<=12&&cand.ascRulerHouse>=1&&cand.ascRulerHouse<=12);
-   assert.ok(typeof cand.counts.ruler==='number');
-   assert.equal(cand.proofs.length,4);
-   for(const pr of cand.proofs)for(const h of pr.hits){
-    const txt=formatRectifyHit(h,c);
-    assert.ok(txt.length>8&&!/undefined|NaN|°|\|/.test(txt),txt);
-   }
-  }
- }
-});
-
-test('İlişki durumu beş evin tamamını, Venüs yorumunu ve çiftin her bölümünü yeniden kurar',()=>{
- const modes=['general','single','dating','married'];
- for(const en of [false,true]){
-  const c=terms(en);
-  for(let i=0;i<24;i++){
-   const a=sample(time+i*601.3),b=sample(time-i*149.9),birth=a.natal[1];
-   const reports=modes.map(relationship=>render(a,en,'T',relationship).split(c.t('Doğum saatin ne kadar önemli?','How much does your birth time matter?'))[0]);
-   const distinct=xs=>assert.equal(new Set(xs).size,modes.length,xs.join(' / '));
-   for(const {id,h} of questions.filter(q=>q.h>=3&&q.h<=7)){
-    const readings=modes.map(context=>answerQuestion(id,{birth,context,c}));
-    distinct(readings.map(x=>x.title));
-    distinct(readings.map(x=>split(x.text)[0]));
-    distinct(readings.map(x=>split(x.text).at(-1)));
-    for(const [j,r] of readings.entries()){
-     assert.ok(reports[j].includes(r.title)&&reports[j].includes(r.text));
-     if(j)assert.ok(!r.text.includes(readings[0].text)&&split(r.text).length>=3&&r.detail.length>25,id);
-    }
-   }
-   distinct(reports.map(x=>x.match(/id="placement-3"[^>]*>([\s\S]*?)<\/details>/)[1]));
-   for(const [j,html] of reports.entries()){
-    assert.equal(html.includes('id="bond"'),j>0);
-    assert.doesNotMatch(html,/undefined|\bNaN\b|\[object|\|/);
-    const sentences=[...html.matchAll(/<p>(.*?)<\/p>/g)].flatMap(m=>split(m[1].replace(/(\d+)\. ev/g,'$1 ev'))).filter(x=>x.length>40);
-    assert.equal(new Set(sentences).size,sentences.length,sentences.filter((s,z)=>sentences.indexOf(s)!==z).join(' / '));
-   }
-   const pairs=modes.map(relationship=>synastry(birth,b.natal[1],i%2===0,c,{nameA:'Ada',nameB:'Deniz',hasTimeA:!!(i%3),relationship}));
-   distinct(pairs.map(r=>r.synthesis.verdict));
-   for(let k=0;k<4;k++){
-    distinct(pairs.map(r=>r.synthesis.fourPillars[k].title));
-    distinct(pairs.map(r=>split(r.synthesis.fourPillars[k].text)[0]));
-    distinct(pairs.map(r=>split(r.synthesis.fourPillars[k].text).at(-1)));
-   }
-   assert.ok(pairs.every(r=>r.overall===pairs[0].overall));
-   for(const r of pairs){
-    const prose=renderSynastryReport(r,'Ada','Deniz',c).split('<details class="tech')[0];
-    assert.doesNotMatch(prose,/undefined|\bNaN\b|\[object|\|/);
-    const paragraphs=[...prose.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(m=>m[1]);
-    assert.equal(new Set(paragraphs).size,paragraphs.length);
-   }
+   assert.ok(noTime.highlights.every(h=>h.b!==16));
   }
  }
 });

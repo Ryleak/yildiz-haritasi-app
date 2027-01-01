@@ -18,7 +18,7 @@ export function describe(el,birth){
  const text=excerpt(clean(el.querySelector('p:not(.inside)')?.textContent)),look=i=>({figure,tone}=zodiacLook(sign(birth.x[i])));
  if(summary&&el.dataset.turn)title=clean(summary.textContent).replace(/^.*? · /,'');
  const planet=/^p(\d+)$/.exec(el.id);
- if(el.id==='overview'){look(0);mood='happy';kicker=T('Haritam benim için ne diyor?','What does my chart say about me?')}
+ if(el.id==='overview'){look(0);mood='happy';kicker=T('Haritam beni anlatıyor','What my chart says about me')}
  else if(planet){look(+planet[1]);mood=planetMoods[planet[1]]||'smile'}
  else if(subjects[el.id]){[figure,tone,mood]=subjects[el.id];kicker=T('Haritamda','In my chart')}
  else if(el.dataset.pair){figure='link';tone='water';mood='wink'}
@@ -32,10 +32,9 @@ export function describe(el,birth){
  }else if(el.closest('#yearText')){
   const year=clean($('year').selectedOptions[0].textContent).slice(0,4),event='event' in el.dataset;
   [figure,tone,mood]=event?['bolt','turn','wow']:['star','gold','happy'];
-  if(event||!small)kicker=year+' · '+small.split(' · ')[0];else{kicker=year+' · '+title;title=small.split(' · ')[0]}
+  if(event)kicker=year+' · '+small.split(' · ')[0];else{kicker=year+' · '+title;title=small.split(' · ')[0]}
  }
  else if(el.id==='cityReading'){figure='pin';tone='air';mood='wow';kicker=T('Bana iyi gelen şehirler','Cities and me')}
-
  else if(el.classList.contains('syncTop')){figure='heart';tone='love';mood='love';kicker=el.dataset.kicker||T('Harita uyumu','Chart compatibility')}
  return {title,kicker,text,figure,tone,mood};
 }
@@ -45,7 +44,7 @@ function decorate(){
   if(el.id==='overview'||el.querySelector(':scope>.share')||!el.querySelector('p'))continue;
   const b=document.createElement('button');
   b.type='button';b.className='share';b.innerHTML=icon;b.title=T('Kartını paylaş','Share as a card');
-  b.setAttribute('aria-label',T('Kartını paylaş: ','Share as a card: ')+clean((el.querySelector(':scope>summary')||el.querySelector('h3,h4')).textContent));
+  b.setAttribute('aria-label',T('Kartını paylaş: ','Share as a card: ')+clean((el.querySelector('summary')||el.querySelector('h3,h4')).textContent));
   el.append(b);
  }
 }
@@ -95,7 +94,7 @@ function open(kind){
 export function openCustomCard(data){
  card={title:data.title,kicker:data.kicker,text:excerpt(data.text),figure:data.figure||'star',tone:data.tone||'night',mood:data.mood||'happy'};
  $('shareNameRow').hidden=!latest()?.profile?.who;
- const text=card.title+'. '+T('Benim haritam böyle diyor. Seninki ne diyor?','That is what my chart says. What does yours say?');
+ const text=card.title+'. '+T('Benim haritam böyle diyor. Seninkini de çıkar.','That is what my chart says. Get yours too.');
  $('shareWhatsapp').href='https://wa.me/?text='+encodeURIComponent(text+' '+link());
  $('shareX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(link());
  $('shareLinkedin').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(link());

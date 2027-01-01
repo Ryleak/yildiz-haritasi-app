@@ -15,17 +15,17 @@ export function reach(el){
 }
 function gather(){
  const list=[];let section='';
- for(const el of document.querySelectorAll('#text>h2,#text :is(.portrait,.period,.folds>details,.placement)')){
+ for(const el of document.querySelectorAll('#text>h2,#text :is(.portrait,.period,.folds>details)')){
   if(el.tagName==='H2'){section=clean(el.textContent);list.push({title:section,words:extra[el.id],go:()=>reach(el)});continue}
   if(el.closest('#yearText,.tech'))continue;
   const summary=el.querySelector(':scope>summary'),head=summary||el.querySelector('h3,h4');
   if(!head)continue;
   const small=clean((summary||el).querySelector('small')?.textContent);
-  list.push({title:clean([...head.childNodes].filter(n=>n.nodeName!=='SMALL').map(n=>n.textContent).join('')),page:section,words:(extra[el.id]||'')+' '+small,when:clean(el.querySelector('.when')?.textContent),text:clean([...el.querySelectorAll(el.classList.contains('house')?':scope>p':'p:not(.inside)')].map(p=>p.textContent).join(' ')),go:()=>reach(el)});
+  list.push({title:clean([...head.childNodes].filter(n=>n.nodeName!=='SMALL').map(n=>n.textContent).join('')),page:section,words:(extra[el.id]||'')+' '+small,when:clean(el.querySelector('.when')?.textContent),text:clean([...el.querySelectorAll('p:not(.inside)')].map(p=>p.textContent).join(' ')),go:()=>reach(el)});
  }
- for(const row of document.querySelectorAll('#returns .rows [data-year]')){
+ for(const row of document.querySelectorAll('#returns [data-year]')){
   const [when,title]=[...row.children].map(x=>clean(x.textContent)),[year,age]=when.split(' · ');
-  list.push({title:T(`${year}, ${age} yaş`,`${year}, age ${age}`),page:$('yillar').textContent,words:title,text:title,go:()=>{unfold(row);row.click()}});
+  list.push({title:T(`${year}, ${age} yaş`,`${year}, age ${age}`),page:$('yillar').textContent,words:title,text:title,go:()=>row.click()});
  }
  for(const o of $('skyCity').options)list.push({title:o.text,page:$('dunya').textContent,go:()=>{$('skyCity').value=o.value;$('skyCity').dispatchEvent(new Event('change'));reach($('cityReading'))}});
  return list.map(prepare);
@@ -46,11 +46,11 @@ function show(){
    family:T('Doğum haritası kaç çocuğun olacağını ya da hamilelik tarihini belirlemez. Bunun yerine yuva kurma, aile sıcaklığı ve ebeveynlik dönemlerine bakabilirsin.','A birth chart never fixes a child count or predicts pregnancy. Instead, you can read your home, family and parenting windows.'),
    health:T('Doğum haritası tıbbi tanı koymaz ve hastalık öngörüsü vermez. Sağlık kararları için hekime danış; haritanda ise yoğun çalışma ve dinlenme dönemlerini inceleyebilirsin.','A birth chart is not medical advice and does not predict illness. Consult a doctor for health matters, and use your chart for personal timing.')
   }[guard];
-  box.innerHTML=`<p>${copy}</p><div class="askChips"></div>`;
-  const chips=box.querySelector('.askChips');
+  box.innerHTML=`<p>${copy}</p><div class="findChips"></div>`;
+  const chips=box.querySelector('.findChips');
   const jump=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{$('finder').close();fn()};chips.append(b)};
   if(guard==='family'){
-   jump(T('Yuva, aile ve çocuk teması →','Home, family and children →'),()=>reach($('family')));
+   jump(T('Kapıların açıldığı yaşlara git →','Go to the ages when doors open →'),()=>reach($('windows')));
   }else{
    jump(T('Yaş dönemlerine git →','Go to life periods →'),()=>reach($('gecisler')));
   }

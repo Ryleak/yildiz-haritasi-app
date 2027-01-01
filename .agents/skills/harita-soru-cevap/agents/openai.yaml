@@ -1,4 +1,0 @@
-interface:
-  display_name: "Harita Soru Cevap"
-  short_description: "Eğitim notlarıyla doğum haritası ve çift yorumu"
-  default_prompt: "$harita-soru-cevap ile bu soruyu haritadaki göstergelere ve proje notlarına göre yanıtla."

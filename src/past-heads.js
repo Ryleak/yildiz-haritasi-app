@@ -132,18 +132,6 @@ export const chapters={
   'Aranızdaki bağ netleşti|You settled where the relationship stood','Kime güvendiğini anladın|You knew whom you trusted','İnandığını hayatta sınadın|You tested what you believed',
   'Yaptığın iş göz önüne çıktı|Your work was there to see','Gerçek dostlarını ayırt ettin|You recognised your real friends','İçinde tuttuğunu söyledin|You said what you had kept inside'
  ],
- first:[
-  'Kendi yolun için karar verdin|You made a firm call for yourself','Gelirini sağlam düzene bağladın|You put your earnings on firm ground','Fikrini çekinmeden ortaya koydun|You put your idea forward without delay',
-  'Ev düzeninin sorumluluğunu aldın|You took charge of your home base','Kalbini saklamadan adım attın|You acted on your heart without hiding','İş düzenini baştan sağlamlaştırdın|You built a sturdier daily routine',
-  'İlişkide duruşunu açıkça belirledin|You set your clear stance in partnership','Ortak hesapta net sınır çizdin|You drew clear lines in shared trusts','Ufkunu büyütmek için yola çıktın|You set out to widen your horizon',
-  'Hedefin için cesur hamle yaptın|You made a bold move for your career','Yeni bir çevrede yerini kurdun|You claimed your seat in a new circle','İçindeki düğümü çözüp hafifledin|You untied an inner knot and moved on'
- ],
- last:[
-  'Sana dar gelen rolü çıkardın|You shed a role that grew too tight','Değerini düşüren alışkanlığı bıraktın|You dropped habits that drained your worth','Boş gürültüyü kesip öze döndün|You cut empty noise and spoke plainly',
-  'Evde eskimiş düzeni yeniledin|You cleared out an outdated home script','Zevk almadığın uğraşı kapattın|You closed pursuits that lost their joy','Seni tüketen tempoyu sadeleştirdin|You stripped away a draining work pace',
-  'Yürümeyen ilişki kalıbını bıraktın|You left a worn relationship script','Eski borcu ve yükü temizledin|You settled old debts and quiet baggage','Artık inanmadığın fikri bıraktın|You outgrew beliefs that no longer fit',
-  'Sana uymayan unvanı geride bıraktın|You stepped past a title that no longer fits','Yorucu çevrelerden sakince ayrıldın|You stepped away from draining circles','Eski bir defteri tamamen kapattın|You closed an old chapter cleanly'
- ],
  sun:[
   'Beklemeyi bıraktın, başladın|You stopped waiting and started','Yavaşladın, sağlamını seçtin|You slowed down and chose well','Merakın seni konuşturdu|Your curiosity got you talking',
   'Sevdiklerini öne aldın|You put the people you love first','Saklanmayı bıraktın, göründün|You stopped hiding and stepped forward','Gösterişi bıraktın, işe baktın|You dropped show and did the work',

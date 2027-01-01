@@ -1,7 +1,5 @@
-import {mountQuestions} from './chart-questions.js';
-import {bond} from './bond.js';
-import {terms,cityOf,structure} from './evidence.js';
-import {themes,cityMatches,cityReading,ownTurns,periodRows,personal,strength,lineLabel} from './periods.js';
+import {terms,cityOf} from './evidence.js';
+import {themes,cityMatches,cityReading,nowCard,ownTurns,periodRows,personal,strength,lineLabel} from './periods.js';
 import {yearRows} from './years.js';
 import {lifeLine} from './lifeline.js';
 import {readChart} from './analysis.js';
@@ -9,9 +7,7 @@ import {roleReading} from './captions.js';
 import {en} from './language.js';
 import {reach} from './find.js';
 import {figures} from './card.js';
-import {houseHtml,modePicker} from './ask.js';
 import {synastry} from './synastry.js';
-import {hydrateSynastryReport,renderSynastryReport} from './synastry-view.js';
 import {openCustomCard} from './share.js';
 const $=id=>document.getElementById(id);
 export const english={İstanbul:'Istanbul',İzmir:'Izmir',Selanik:'Thessaloniki',Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'};
@@ -72,23 +68,21 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   return svg+'</svg>';
  }
  if(preview)return wheel(birth,0);
- let relationship=extras.relationship||'general';
- readChart(sky,profile,context,relationship);
- mountQuestions($('natalQuestions'),{a:birth,relationship},context);
- $('bigThree').innerHTML=[0,1,16].map(i=>{const s=Math.floor(birth.x[i]/30);return `<a href="#${i===1?'p1':'overview'}">${miniStar(s)}<span>${name[i]}</span><b>${zodiac[s]}</b></a>`}).join('');
+ readChart(sky,profile,context);
+ $('bigThree').innerHTML=[0,1,16].map(i=>{const s=Math.floor(birth.x[i]/30);return `<a href="#p${i}">${miniStar(s)}<span>${name[i]}</span><b>${zodiac[s]}</b></a>`}).join('');
 
  // The wheel shows where a planet stands. Its reading has one place in the report.
  $('natal').innerHTML=`<div class="skygrid"><div class="orbit"></div><div class="readingbox"><label>${t('Gezegen veya nokta','Planet or point')}<select id="planet">${options(name.slice(0,18),0)}</select></label><div class="explain" aria-live="polite"></div></div></div>
   <p class="wheelkey"><span>━</span> ${t('Zorlayan açı','Challenging aspect')} · <span>━</span> ${t('Destekleyen açı','Supporting aspect')} · ${t('Çemberdeki bir sembole dokun','Tap a symbol on the wheel')}</p>`;
  const pick=$('planet');
  function render(){
-  const i=+pick.value,target=i<10||i>=16?`placement-${i}`:null;
+  const i=+pick.value,target=i===17?'work':[0,1,2,3,4,6,16].includes(i)?'p'+i:'';
   const met=(i===11?birth.aspects.filter(([,b])=>b===10).map(([a,b,k])=>[a,11,180-k]):birth.aspects.filter(([a,b])=>a===i||b===i)).slice(0,6);
   $('natal').querySelector('.orbit').innerHTML=wheel(birth,i);
   $('natal').querySelector('.explain').innerHTML=`<strong>${name[i]} · ${zodiac[Math.floor(birth.x[i]/30)]}</strong><p>${roleReading(i,en)}</p><small class="cap">${areas[birth.h[i]-1]} · ${house(birth.h[i])}</small>${target?`<a class="jump" href="#${target}">${t('Yorumunu oku','Read about it')} ↓</a>`:''}${met.length?`<div class="miniangles">${met.map(([a,b,k])=>`<button data-dot="${a===i?b:a}">${name[a===i?b:a]} · ${kinds[k]}</button>`).join('')}</div>`:''}`;
  }
  pick.onchange=render;
- $('natal').onclick=e=>{const jump=e.target.closest('.jump');if(jump){e.preventDefault();reach($(jump.hash.slice(1)));return}const el=e.target.closest('[data-dot]');if(el){pick.value=el.dataset.dot;render();if(el.tagName==='BUTTON')pick.focus({preventScroll:true})}};
+ $('natal').onclick=e=>{const el=e.target.closest('[data-dot]');if(el){pick.value=el.dataset.dot;render();if(el.tagName==='BUTTON')pick.focus({preventScroll:true})}};
  render();
 
  // Birthdays. The list is drawn once at first with the subject alone, then with the meetings of each year.
@@ -115,8 +109,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   for(const b of strip.children)b.setAttribute('aria-pressed',b===chip);
   strip.scrollTo({left:chip.offsetLeft-(strip.clientWidth-chip.offsetWidth)/2});
   $('yearBack').disabled=!i;$('yearOn').disabled=i===solar.length-1;
-  const progLine=ch.prog?` · ${t('Progress Güneş','Prog. Sun')} ${degree(ch.prog.sun)} · ${t('Progress Ay','Prog. Moon')} ${degree(ch.prog.moon)}`:'';
-  $('yearText').innerHTML=years[i].html+`<details class="tech"><summary>${ch.year} ${t('yılı haritası','annual chart')}</summary>${wheel(ch,0)}<small>${display(ch.city)} · ${date(ch.date)} · ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}${progLine}</small></details>`;
+  $('yearText').innerHTML=years[i].html+`<details class="more"><summary>${ch.year} ${t('yılının haritası','chart')}</summary>${wheel(ch,0)}<small>${display(ch.city)} · ${date(ch.date)} · ASC ${degree(ch.x[16])} · MC ${degree(ch.x[17])}</small></details>`;
  }
  $('returns').onclick=e=>{
   const r=e.target.closest('[data-year]'),chip=e.target.closest('[data-pick]');
@@ -145,7 +138,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  }
  const nearest=(ch,lat,lon)=>ch.eq.flatMap((_,i)=>at(ch,i,lat).map((x,k)=>({i,k,x,d:Math.abs(signed(lon-x))}))).filter(v=>Number.isFinite(v.x)).sort((a,b)=>a.d-b.d);
  let chosen={j:0,i:0,k:0};
- $('themes').innerHTML=`<div class="skytools one"><label>${t('Hangi konu için şehir arıyorsun?','What are you looking for in a city?')}<select id="topic">${options(themes.map(([v])=>v.split('|')[+en]),0)}</select></label></div><div id="picks" class="rows"></div><button type="button" id="shareCities" class="shareCities">${t('Şehir kartını paylaş','Share top cities card')}</button>`;
+ $('themes').innerHTML=`<div class="skytools one"><label>${t('Konu','Topic')}<select id="topic">${options(themes.map(([v])=>v.split('|')[+en]),0)}</select></label></div><div id="picks" class="rows"></div><button type="button" id="shareCities" class="shareCities">${t('Şehir kartını paylaş','Share top cities card')}</button>`;
  $('atlas').innerHTML=`<div id="cityReading"></div><div id="carto"></div><div class="skytools one"><label>${t('Başka bir şehir seç','Choose another city')}<select id="skyCity">${cities.map((city,i)=>[display(city),i]).sort((a,b)=>a[0].localeCompare(b[0],en?'en':'tr')).map(([v,i])=>`<option value="${i}">${v}</option>`).join('')}</select></label></div>`;
  const row=({j,i,k,d})=>`<button data-city="${j}" data-body="${i}" data-line="${k}"${j===chosen.j&&i===chosen.i&&k===chosen.k?' aria-current="true"':''}><b>${display(cities[j])}</b><span>${strength(d,t)}</span></button>`;
  const find=(j,i,k)=>nearest(birth,...places[cities[j]]).find(l=>l.i===i&&l.k===k);
@@ -181,7 +174,7 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   const others=nearest(birth,lat,lon).filter(l=>l.i!==i||l.k!==k).slice(0,3);
   $('carto').innerHTML=`<div class="geo"><svg viewBox="-180 -80 360 150" role="img" aria-label="${display(city)} · ${name[i]}"><rect x="-180" y="-80" width="360" height="150" fill="#142336"/><path d="${sky.coast}" fill="#425c70" fill-rule="evenodd"/><path d="${grid}" stroke="#cce2f5" stroke-opacity=".21" stroke-width=".3" fill="none"/><g fill="none">${paths}</g><circle cx="${lon}" cy="${-lat}" r="2.8" fill="#fff" stroke="#111d2a" stroke-width="1.2"/></svg>
     <div class="geokey"><b>● ${display(city)}</b> ${t(['Meslek','Yuva','Kimlik','İlişki'],['Career','Home','Identity','Relationship']).map((a,q)=>`<span class="geo${q}">━ ${a}</span>`).join('')}</div></div>
-   <h4>${display(city)} ${t('sende başka neyi öne çıkarır?','brings out these sides too')}</h4><div class="rows">${others.map(l=>`<button data-city="${j}" data-body="${l.i}" data-line="${l.k}"><b>${lineLabel(l.i,l.k,context)}</b><span>${strength(l.d,t)}</span></button>`).join('')}</div>
+   <h4>${display(city)} ${t('şehrinin öne çıkardığı öteki yanların','brings out these sides too')}</h4><div class="rows">${others.map(l=>`<button data-city="${j}" data-body="${l.i}" data-line="${l.k}"><b>${lineLabel(l.i,l.k,context)}</b><span>${strength(l.d,t)}</span></button>`).join('')}</div>
    <details class="tech"><summary>${t('Hesap ayrıntısı','Calculation details')}</summary>${name[i]} ${axes[k]} · ${num(best.d)}° ${t('boylam farkı','longitude difference')} · ${num(Math.abs(lat))}° ${lat<0?t('G','S'):t('K','N')}, ${num(Math.abs(lon))}° ${lon<0?t('B','W'):t('D','E')}</details>`;
  }
  const fromRow=e=>{const r=e.target.closest('[data-city]');if(!r)return;show({j:+r.dataset.city,i:+r.dataset.body,k:+r.dataset.line});$('cityReading').scrollIntoView({block:'nearest'})};
@@ -191,42 +184,28 @@ export function skyGuide(sky,profile,preview=false,extras={}){
  $('skyCity').onchange=()=>{const j=+$('skyCity').value,l=nearest(birth,...places[cities[j]])[0];show({j,i:l.i,k:l.k})};
  first();
 
- let refreshCouple;
- function selectMode(mode){
-  if(relationship===mode)return;
-  relationship=mode;
-  mountQuestions($('natalQuestions'),{a:birth,relationship},context);
-  $('bondReading').innerHTML=bond(birth,context,mode);
-  for(const option of document.querySelectorAll('#ask [data-mode],#syncMode [data-sync-mode]'))option.setAttribute('aria-pressed',String((option.dataset.mode||option.dataset.syncMode)===mode));
-  const open=[...$('life').querySelectorAll('details[open]')].map(el=>el.id||el.closest('.house').id);
-  $('life').innerHTML=houseHtml(birth,context,relationship,structure(birth));
-  for(const id of open){const el=$(id);(el.matches('details')?el:el.querySelector('.basis')).open=true}
-  refreshCouple?.();
- }
- $('ask').onclick=e=>{
-  const link=e.target.closest('.houseLinks a');
-  if(link){e.preventDefault();reach($(link.hash.slice(1)));return}
-  const btn=e.target.closest('[data-mode]');
-  if(btn)selectMode(btn.dataset.mode);
+ // The card at the top leads to the year and the period it names.
+ $('nowCard').onclick=e=>{
+  const yr=e.target.closest('[data-year]');
+  if(yr){$('year').value=yr.dataset.year;renderYear();$('yillar').scrollIntoView();$('year').focus({preventScroll:true});return}
+  visit(e);
  };
 
- // Two-chart compatibility (Synastry + Composite + Relationship Transits) — runs completely locally in the browser
+ // Two-chart compatibility (Synastry) — runs completely locally in the browser
  const syncHost=$('synastry');
  if(syncHost){
-  $('synastryInfo').textContent=t('Diğer kişinin doğum bilgilerini gir. Bilgiler bu tarayıcıda kalır.','Enter the other person’s birth details. They stay in this browser.');
+  $('synastryInfo').textContent=t('Sevgilin, eşin ya da bir arkadaşınla haritanı karşılaştır. Doğum saatini bilmiyorsan da hesaplayabilirsin; girdiğin bilgiler yalnızca bu tarayıcıda kalır.','Compare your chart with a partner or friend. You can still run it if you do not know their birth time; everything stays in this browser.');
   const months=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2020,i,15))));
   const opt=(n,off=0,pad=false)=>Array.from({length:n},(_,i)=>{const v=i+off;return `<option value="${pad?String(v).padStart(2,'0'):v}">${pad?String(v).padStart(2,'0'):v}</option>`}).join('');
-  syncHost.innerHTML=`<div id="syncMode">${modePicker(context,relationship,'data-sync-mode')}</div><form id="synastryForm" autocomplete="off">
+  syncHost.innerHTML=`<form id="synastryForm" autocomplete="off">
    <label>${t('Karşılaştıracağın kişinin adı','Their name')} <small>${t('İsteğe bağlı','Optional')}</small><input id="syncWho" placeholder="${t('Örneğin Deniz','For example Alex')}" maxlength="45"></label>
    <div class="when-field"><span>${t('Doğum tarihi','Birth date')}</span><div class="dates"><select id="syncDay" aria-label="${t('Gün','Day')}" required><option value="">${t('Gün','Day')}</option>${opt(31,1)}</select><select id="syncMonth" aria-label="${t('Ay','Month')}" required><option value="">${t('Ay','Month')}</option>${months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('')}</select><input id="syncYear" aria-label="${t('Yıl','Year')}" placeholder="${t('Yıl','Year')}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div></div>
    <label class="check"><input id="syncNoTime" type="checkbox"> ${t('Doğum saatini bilmiyorum (öğlen saatiyle hesapla)','I do not know their birth time (use midday)')}</label>
    <div class="when-field" id="syncTimeWrap"><span>${t('Doğum saati','Birth time')}</span><div class="times"><select id="syncHour" aria-label="${t('Saat','Hour')}">${opt(24,0,true)}</select><b aria-hidden="true">:</b><select id="syncMinute" aria-label="${t('Dakika','Minute')}">${opt(60,0,true)}</select></div></div>
    <div id="syncCityWrap" class="field"><label for="syncCity">${t('Doğum yeri','Birthplace')}</label><input id="syncCity" placeholder="${t('Şehir veya ilçe ara','Search city or district')}" autocomplete="off"><div class="list" id="syncCityList" hidden></div></div>
-   <div class="when-field syncMeetRow"><span>${t('Tanışma / İlişki başlangıç tarihi','Meeting / Relationship start date')} <small>${t('İsteğe bağlı','Optional')}</small></span><div class="dates"><select id="syncMeetDay" aria-label="${t('Tanışma günü','Meeting day')}"><option value="">${t('Gün','Day')}</option>${opt(31,1)}</select><select id="syncMeetMonth" aria-label="${t('Tanışma ayı','Meeting month')}"><option value="">${t('Ay','Month')}</option>${months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('')}</select><input id="syncMeetYear" aria-label="${t('Tanışma yılı','Meeting year')}" placeholder="${t('Yıl','Year')}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"></div></div>
    <div id="syncProblem" role="alert"></div>
-   <button type="submit" id="syncSubmit" class="primary">${t('Uyumumuzu yorumla','Read our compatibility')}</button>
+   <button type="submit" id="syncSubmit" class="primary">${t('Uyumu hesapla','Calculate compatibility')}</button>
   </form><div id="synastryResult"></div>`;
-  $('syncMode').onclick=e=>{const btn=e.target.closest("[data-sync-mode]");if(btn)selectMode(btn.dataset.syncMode)};
   let partnerState=extras.partnerState||null,syncSite=partnerState?.site||null;
   const noTime=$('syncNoTime'),tWrap=$('syncTimeWrap');
   noTime.onchange=()=>{tWrap.hidden=noTime.checked};
@@ -235,59 +214,54 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   function drawSynastry(st){
    if(!st)return;
    partnerState=st;
-   const nameA=profile.who||t('İlk kişi','Person 1'),nameB=st.who||t('Diğer kişi','Person 2');
-   const res=synastry(birth,st.chart,st.hasTime,context,{relationship,hasTimeA:true,nameA,nameB,rel:st.rel||null,meet:st.meet||null,meetDateStr:st.meetDateStr||''});
-   $('synastryResult').innerHTML=renderSynastryReport(res,nameA,nameB,context);
-   mountQuestions($('synastryResult').querySelector('.chartQuestions'),{a:birth,b:st.chart,relationship,hasTimeA:true,hasTimeB:st.hasTime},context);
-   hydrateSynastryReport($('synastryResult'),{
-    onShare:()=>openCustomCard({
-     kicker:`${nameA} & ${nameB} · ${en?res.overall+'%':'%'+res.overall}`,
-     title:res.signTitle,
-     text:res.synthesis.verdict,
-     figure:'heart',tone:'love',mood:'love'
-    })
-   });
+   const res=synastry(birth,st.chart,st.hasTime,context);
+   const nameA=esc(profile.who||t('Sen','You')),nameB=esc(st.who||t('Diğer kişi','Partner'));
+   const bars=res.pillars.map(p=>`<div class="syncBar"><span><b>${p.label}</b><em>${p.score}%</em></span><div class="syncMeter"><i data-pct="${p.score}"></i></div></div>`).join('');
+   const notes=res.highlights.map(h=>`<section class="portrait"><h3>${h.title}</h3><small>${h.cap}</small><p>${h.text}</p></section>`).join('');
+   const cap=s=>s?s[0].toLocaleUpperCase(en?'en':'tr')+s.slice(1):'';
+   const stripA=`${nameA}: ${t('Güneş','Sun')} ${res.pairSigns.a[0]} · ${t('Ay','Moon')} ${res.pairSigns.a[1]} · ${t('Yükselen','Rising')} ${res.pairSigns.a[2]} · ${t('Venüs','Venus')} ${res.pairSigns.a[3]}`;
+   const stripB=`${nameB}: ${t('Güneş','Sun')} ${res.pairSigns.b[0]} · ${t('Ay','Moon')} ${res.pairSigns.b[1]}${res.pairSigns.b[2]?` · ${t('Yükselen','Rising')} ${res.pairSigns.b[2]}`:''} · ${t('Venüs','Venus')} ${res.pairSigns.b[3]}`;
+   const risingBlock=res.risingText
+    ?`<section class="portrait"><h3>${t('Yükselen karşılaştırması','Rising-sign comparison')} · ${res.risingTitle}</h3><small>${t('İlk izlenim, sosyal tempo ve günlük ritim','First impression, social pace and daily rhythm')}</small><p>${res.risingText}</p><h4>${t(`Haritanda canlandırdığı alan: ${cap(res.overlayArea)}`,`Area lit up in your chart: ${cap(res.overlayArea)}`)}</h4><p>${res.overlayText}</p></section>`
+    :`<section class="portrait"><h3>${t(`Haritanda canlandırdığı alan: ${cap(res.overlayArea)}`,`Area lit up in your chart: ${cap(res.overlayArea)}`)}</h3><small>${t('Karşındakinin doğum saatini girersen yükselen–yükselen uyumu da eklenir','Enter their birth time to unlock the Rising-to-Rising comparison too')}</small><p>${res.overlayText}</p></section>`;
+   const partnerBlock=`<section class="portrait"><h3>${t(`${nameB} ilişkide`,`${nameB} in a relationship`)}</h3><small>${t('Venüs','Venus')} ${res.partnerSigns.venus} · ${t('Ay','Moon')} ${res.partnerSigns.moon} · ${t('Mars','Mars')} ${res.partnerSigns.mars}</small><p>${res.partnerProfile}</p></section>`;
+   const sharedBlock=`<section class="portrait"><h3>${t('Ortak paydanız','Your shared ground')}</h3><small>${t('Ortak burç enerjisi: ','Composite midpoint sign: ')+res.compSign}</small><p>${res.sharedText}</p></section>`;
+   const aspectsHead=notes?`<h3 class="band">${t('Haritalarınız arasındaki en güçlü bağlar','Strongest cross-chart connections')}</h3>${notes}`:'';
+   $('synastryResult').innerHTML=`<div class="syncTop" data-kicker="${esc(nameA+' & '+nameB+' · '+res.overall+'%')}">
+    <div class="syncBadge"><strong>${res.overall}%</strong><span>${t('Genel uyum','Overall harmony')}</span></div>
+    <h3>${res.signTitle} · ${res.headline}</h3>
+    <p class="syncPairs">${stripA}<br>${stripB}</p>
+    <p>${res.summary}</p>
+    <div class="syncBars">${bars}</div>
+   </div>${risingBlock}${partnerBlock}${sharedBlock}${aspectsHead}`;
+   for(const el of $('synastryResult').querySelectorAll('[data-pct]'))el.style.width=el.dataset.pct+'%';
   }
-  refreshCouple=()=>drawSynastry(partnerState);
   if(partnerState){
    $('syncWho').value=partnerState.who||'';
    $('syncDay').value=partnerState.d||'';$('syncMonth').value=partnerState.m||'';$('syncYear').value=partnerState.y||'';
    noTime.checked=!partnerState.hasTime;noTime.onchange();
    if(partnerState.hh)$('syncHour').value=partnerState.hh;if(partnerState.mm)$('syncMinute').value=partnerState.mm;
    if(partnerState.cityText)$('syncCity').value=partnerState.cityText;
-   if(partnerState.md)$('syncMeetDay').value=partnerState.md;if(partnerState.mmth)$('syncMeetMonth').value=partnerState.mmth;if(partnerState.my)$('syncMeetYear').value=partnerState.my;
    drawSynastry(partnerState);
   }
   $('synastryForm').onsubmit=async e=>{
    e.preventDefault();$('syncProblem').textContent='';
-   if(!extras.computeSynastry&&!extras.computePartner)return;
+   if(!extras.computePartner)return;
    const d=+$('syncDay').value,m=+$('syncMonth').value,y=+$('syncYear').value;
    if(!d||!m||y<1881||y>new Date().getFullYear()){$('syncProblem').textContent=t('Geçerli bir doğum tarihi gir (1881 sonrası).','Enter a valid birth date (1881 or later).');return}
    const testDate=new Date(Date.UTC(y,m-1,d));
    if(testDate.getUTCMonth()!==m-1||testDate.getUTCDate()!==d){$('syncProblem').textContent=t('Bu tarih takvimde yok.','This date does not exist.');return}
    const hasTime=!noTime.checked,hh=hasTime?$('syncHour').value:'12',mm=hasTime?$('syncMinute').value:'00';
    const site=syncSite||profile.home;
-   const md=+$('syncMeetDay').value,mmth=+$('syncMeetMonth').value,my=+$('syncMeetYear').value;
-   let meetObj=null,meetDateStr='';
-   if(md||mmth||my){
-    const mt=new Date(Date.UTC(my,mmth-1,md));
-    if(!md||!mmth||my<1900||my>new Date().getFullYear()+1||mt.getUTCMonth()!==mmth-1||mt.getUTCDate()!==md){
-     $('syncProblem').textContent=t('Tanışma tarihini tam ve geçerli gir ya da boş bırak.','Enter a valid meeting date or leave it blank.');return;
-    }
-    meetObj={day:`${my}-${String(mmth).padStart(2,'0')}-${String(md).padStart(2,'0')}`,time:'12:00',site:profile.base||profile.home};
-    meetDateStr=`${String(md).padStart(2,'0')}.${String(mmth).padStart(2,'0')}.${my}`;
-   }
-   $('syncSubmit').disabled=true;$('syncSubmit').textContent=t('Yorum hazırlanıyor…','Preparing your reading…');
+   $('syncSubmit').disabled=true;$('syncSubmit').textContent=t('Hesaplanıyor…','Calculating…');
    try{
     const dayStr=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const data=extras.computeSynastry
-     ?await extras.computeSynastry({chartA:birth,hasTimeA:true,a:{site:profile.home},b:{day:dayStr,time:`${hh}:${mm}`,hasTime,site},meet:meetObj})
-     :{b:await extras.computePartner({day:dayStr,time:`${hh}:${mm}`,site}),rel:null,meet:null};
-    const st={who:$('syncWho').value.trim(),d,m,y,hh,mm,hasTime,site,cityText:$('syncCity').value,md,mmth,my,meetDateStr,chart:data.b,rel:data.rel,meet:data.meet};
+    const single=await extras.computePartner({day:dayStr,time:`${hh}:${mm}`,site});
+    const st={who:$('syncWho').value.trim(),d,m,y,hh,mm,hasTime,site,cityText:$('syncCity').value,chart:single};
     drawSynastry(st);
-    $('synastryResult').scrollIntoView({block:'start'});
+    $('synastryResult').scrollIntoView({block:'nearest'});
    }catch(err){$('syncProblem').textContent=err.message||t('Uyum hesaplanamadı.','Could not calculate compatibility.')}
-   finally{$('syncSubmit').disabled=false;$('syncSubmit').textContent=t('Uyumumuzu yorumla','Read our compatibility')}
+   finally{$('syncSubmit').disabled=false;$('syncSubmit').textContent=t('Uyumu hesapla','Calculate compatibility')}
   };
   var getPartner=()=>partnerState;
  }
@@ -296,13 +270,15 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   events.splice(0,events.length,...list);
   $('trRows').innerHTML=list.filter(([d])=>+d.slice(0,4)>=profile.start).map(([d,p,k,r])=>`<div class="transit"><b>${date(d)}</b><span>${name[p]} – ${name[k]}${r?' ℞':''}</span><small>${t('Yaş','Age')} ${ageAt(d)}</small></div>`).join('')||t('Bu aralıkta geçiş yok.','No transits in this range.');
   const today=new Date().toISOString().slice(0,10),alive=ageAt(today+' 12.00')<=100;
-  const rows=periodRows(list,turns,birth,ageAt,context,{today:alive?today:'',from:profile.start,solar});
+  const rows=periodRows(list,turns,birth,ageAt,context,{today:alive?today:'',from:profile.start});
   $('windows').innerHTML=rows.windows;
   $('timeline').innerHTML=rows.timeline;
   lifeLine($('lifeline'),rows.marks,ageAt,alive?ageAt(today+' 12.00'):0,t);
   drawYears(turns,rows.marks);
+  const cardHtml=nowCard({solar,present,years,marks:rows.marks,today:alive?today:'',ageAt,c:context});
+  if(cardHtml){$('nowCard').innerHTML=cardHtml;$('nowCard').hidden=false}
  };
  // The page restores the same reading after a change of language.
- fill.city=()=>chosen;fill.show=show;fill.selectMode=selectMode;fill.state=()=>({relationship,partnerState:getPartner?.()||null});
+ fill.city=()=>chosen;fill.show=show;fill.state=()=>({partnerState:getPartner?.()||null});
  return fill;
 }
