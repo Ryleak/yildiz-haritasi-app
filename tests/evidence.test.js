@@ -24,6 +24,7 @@ import {doors,windows} from '../src/windows-text.js';
 import {nowCard,periodRows,ownTurns,contactKey,contactText,headOf,isDoor} from '../src/periods.js';
 import {readdirSync,readFileSync} from 'node:fs';
 import {roleReading} from '../src/captions.js';
+import {firdariaAt,rectifyBirthTime,rectifyEvents} from '../src/rectify.js';
 import {allPartnerParts,allSynastryTexts,pairCompatibility,synastry} from '../src/synastry.js';
 import {allCatalogTexts,signCareers,signFacts,signHobbies,signStrengths,signWatchouts} from '../src/catalog-data.js';
 import {allMatchTexts,deepPairMatch} from '../src/catalog-match.js';
@@ -392,4 +393,29 @@ test('İki kişilik uyum (sinastri) ve burç rehberi iki dilde eksiksizdir, tekr
    assert.ok(noTime.highlights.every(h=>h.b!==16));
   }
  }
+});
+
+test('Doğum saatini bulma üç ayrı saat verir, dar aralığın dışına çıkmaz',async()=>{
+ globalThis.location??={search:'',pathname:'/'};
+ const {dayOf}=await import('../src/person.js');
+ for(const e of rectifyEvents){const [tr,en]=e.label.split('|');assert.ok(tr&&en&&!/\?/.test(e.label),e.id)}
+ const jd=(y,m,d)=>Date.UTC(y,m-1,d)/86400000+2440587.5,site={city:'İstanbul',lat:41.01,lon:28.95};
+ const events=[['marriage',2018,6,15],['firstjob',2012,9,3],['move',2015,4,15],['child',2021,2,9]].map(([type,y,m,d])=>({type,jd:jd(y,m,d)+.5,approxDay:d===15}));
+ const run=(startMin,endMin)=>rectifyBirthTime(swe,{dayStartJd:jd(1990,5,12)-3/24,site,startMin,endMin,events});
+ const all=run(0,1439),narrow=run(1060,1079);
+ assert.equal(all.candidates.length,3);
+ assert.equal(new Set(all.candidates.map(x=>x.timeStr)).size,3);
+ assert.ok(all.candidates.every((x,i,a)=>!i||a[i-1].score>=x.score));
+ assert.equal(narrow.scanned,20);
+ assert.ok(narrow.candidates.every(x=>x.min>=1060&&x.min<=1079));
+ assert.deepEqual(firdariaAt(true,0),firdariaAt(true,75));
+ assert.throws(()=>rectifyBirthTime(swe,{dayStartJd:jd(1990,5,12),site,events:[]}));
+ assert.equal(dayOf({d:'31',m:'2',y:'1990'}),'');
+ assert.equal(dayOf({d:'',m:'2',y:'1990'},15),'1990-02-15');
+});
+
+test('Eş uyumu raporun içinde değil, kendi sayfasındadır',()=>{
+ const html=readFileSync('src/index.html','utf8'),report=html.slice(html.indexOf('<div id="output"'));
+ assert.ok(!/id="(uyum|synastry)"/.test(report));
+ for(const page of ['match','time','guide'])assert.ok(html.includes(`data-page="${page}"`),page);
 });

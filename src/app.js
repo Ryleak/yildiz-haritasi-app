@@ -4,6 +4,8 @@ import {cityOf} from './evidence.js';
 import {setupShare} from './share.js';
 import {setupFinder,unfold} from './find.js';
 import {setupCatalog} from './catalog.js';
+import {setupMatch} from './match-page.js';
+import {setupTime} from './time-page.js';
 import {localTimes,firstYear} from './engine.js';
 import {day,time,fillClock} from './clock.js';
 const $=id=>document.getElementById(id);
@@ -97,20 +99,33 @@ function reset(){
  job?.terminate();job=null;latest=null;$('birthForm').reset();for(const field of Object.values(fields))field.site=null;
  $('manual').onchange();$('advanced').open=false;message('');busy(false);
  for(const l of document.querySelectorAll('.list')){l.replaceChildren();l.hidden=true}
- $('text').innerHTML=template;rendered=false;entry();$('who').focus();
+ $('text').innerHTML=template;rendered=false;ownKey='';views.match.clear();views.time.clear();entry();$('who').focus();
 }
-function entry(){
+// Pages outside the report. Each has its own address, so the back gesture works.
+const pages={guide:['guideView','#burclar'],match:['matchView','#uyum'],time:['timeView','#saat']};
+const pageAt=hash=>Object.keys(pages).find(k=>pages[k][1]===hash)||(hash==='#rehber'?'guide':'');
+const openedPage=()=>Object.keys(pages).find(k=>!$(pages[k][0]).hidden)||'';
+function clearStage(){
  document.body.classList.remove('report');closeMenu();
- $('entry').hidden=false;$('guideView').hidden=true;$('output').hidden=true;
+ for(const id of ['entry','output',...Object.values(pages).map(x=>x[0])])$(id).hidden=true;
  $('menu').hidden=$('find').hidden=true;$('here').textContent='';
- $('info').hidden=false;history.replaceState(null,'',route());window.scrollTo(0,0);
 }
-function openGuide(){
- document.body.classList.remove('report');closeMenu();
- $('entry').hidden=true;$('output').hidden=true;$('guideView').hidden=false;
- $('menu').hidden=$('find').hidden=true;$('here').textContent='';
- $('info').hidden=false;catalog.render();window.scrollTo(0,0);
+function entry(){clearStage();$('entry').hidden=false;history.replaceState(null,'',route());window.scrollTo(0,0)}
+// What the reader has already typed or calculated is not asked again.
+function own(){
+ const row=fields.home.row,site=$('manual').checked?null:fields.home.site,[y,m,d]=(day.value||'').split('-'),[hh,mm]=(time.value||'').split(':');
+ return {who:$('who').value.trim(),d:d?String(+d):'',m:m?String(+m):'',y:y||'',hh:hh||'',mm:mm||'',site,row:site?row:null,city:site?label(row):''};
 }
+let ownKey='';
+function openPage(name,push=true){
+ const mine=own(),key=JSON.stringify([mine.who,mine.d,mine.m,mine.y,mine.hh,mine.mm,mine.city]);
+ if(key!==ownKey&&(mine.y||mine.city)){ownKey=key;views.match.own(mine);views.time.own(mine)}
+ clearStage();$(pages[name][0]).hidden=false;views[name].render();
+ if(push)history.pushState(null,'',route()+pages[name][1]);
+ window.scrollTo(0,0);
+}
+function leavePage(){if(rendered&&latest){history.pushState(null,'',route());reveal();window.scrollTo(0,0)}else entry()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-page]');if(a){e.preventDefault();if(openedPage()===a.dataset.page)leavePage();else openPage(a.dataset.page)}});
 // The drawer follows the finger and goes where the movement was heading. Its open and closed states live in the style sheet.
 function setMenu(open){
  $('rail').style.transform=$('veil').style.opacity='';$('rail').classList.remove('held');
@@ -143,7 +158,7 @@ $('veil').onclick=closeMenu;
 $('menu').onclick=()=>setMenu(!$('rail').classList.contains('open'));
 $('rail').onclick=e=>{if(e.target.closest('a'))closeMenu()};
 $('reset').onclick=reset;$('edit').onclick=()=>{history.pushState(null,'',route());entry()};
-document.querySelector('.brand').onclick=e=>{e.preventDefault();if(!$('guideView').hidden){if(rendered)reveal();else entry()}else if(rendered)entry();else window.scrollTo(0,0)};
+document.querySelector('.brand').onclick=e=>{e.preventDefault();if(openedPage())leavePage();else if(rendered)entry();else window.scrollTo(0,0)};
 $('up').onclick=()=>{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('chartTitle').focus({preventScroll:true})};
 // A link may point into a closed list. It opens before the browser goes there.
 $('text').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),el=a&&document.getElementById(a.hash.slice(1));if(el)unfold(el)});
@@ -154,8 +169,12 @@ document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 let latest=null,sample=null;
 const template=$('text').innerHTML;
 setupShare(()=>latest);setupFinder();
-const catalog=setupCatalog($('guideView'),()=>{if(rendered&&latest){reveal();window.scrollTo(0,0)}else entry()});
-$('catalogBtn').onclick=()=>{if(!$('guideView').hidden){if(rendered&&latest)reveal();else entry()}else openGuide()};
+const views={guide:setupCatalog($('guideView'),leavePage),match:setupMatch($('matchView'),{bindCity,compute:computePartner,back:leavePage}),time:setupTime($('timeView'),{bindCity,compute:computeHours,back:leavePage,open:openWith})};
+// The chosen time goes into the entry form and the chart opens with it.
+function openWith({who,d,m,y,hh,mm,row}){
+ const keep=ownKey;reset();ownKey=keep;
+ day.value=[y,m.padStart(2,'0'),d.padStart(2,'0')].join('-');time.value=hh+':'+mm;fields.home.select(row);$('who').value=who;$('birthForm').requestSubmit();
+}
 function controls(){
  $('language').textContent=T('EN','TR');
  $('language').ariaLabel=T('Switch to English','Türkçeye geç');
@@ -167,29 +186,29 @@ controls();
 $('language').onclick=()=>{
  const active=document.body.classList.contains('report');
  const target=lastHash;
- const state=active?[...$('text').querySelectorAll('select:not(#synastryForm select)')].map(s=>s.value):[];
+ const state=active?[...$('text').querySelectorAll('select')].map(s=>s.value):[];
  swap();controls();for(const [id,f] of Object.entries(fields))if(f.site&&f.row)$(id).value=label(f.row);history.replaceState(null,'',route());
  if(sample)$('sampleChart').innerHTML=skyGuide(sample.sky,sample.profile,true);
  if(active&&latest){
   const {sky,profile,list,turns}=latest;
-  const city=latest.fill.city(),saved=latest.fill.state?.()||{};
-  const callback=draw(sky,profile,saved);latest.fill=callback;
+  const city=latest.fill.city();
+  const callback=draw(sky,profile);latest.fill=callback;
   if(list)callback(list,turns);
-  [...$('text').querySelectorAll('select:not(#synastryForm select)')].forEach((el,i)=>{
+  [...$('text').querySelectorAll('select')].forEach((el,i)=>{
    if(state[i]!==undefined&&Array.from(el.options).some(o=>o.value===state[i])){
     el.value=state[i];el.dispatchEvent(new Event('change',{bubbles:true}));
    }
   });
   callback.show(city);
   if(target!=='harita')$(target)?.scrollIntoView();
- }else if(!$('guideView').hidden){catalog.render()}
+ }else if(openedPage()){views[openedPage()].keep?.();views[openedPage()].render()}
  else {busy($('demo').disabled);showZone();message('')}
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 function navigate(){
  const groups={harita:T('Sen','You'),gecisler:T('Zaman ve yer','Time and place'),yontem:T('Hesaplama','Method')};
  const links=[['harita',T('Haritan','Your chart')],...[...document.querySelectorAll('article h2[id]')].map(el=>[el.id,el.textContent])];
- $('links').innerHTML=links.map(([id,t])=>(groups[id]?'<strong>'+groups[id]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
+ $('links').innerHTML=links.map(([id,t])=>(groups[id]?'<strong>'+groups[id]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('')+`<strong>${T('Başka sayfalar','Other pages')}</strong><a href="#uyum" data-page="match">${T('Eş uyumu','Compatibility')}</a><a href="#burclar" data-page="guide">${T('Burç rehberi','Sign guide')}</a><a href="#saat" data-page="time">${T('Doğum saatini bul','Find your birth time')}</a>`;
  function track(){
   $('up').classList.toggle('on',scrollY>innerHeight);
   if($('output').hidden)return;
@@ -202,11 +221,14 @@ function navigate(){
 }
 function reveal(){
  document.body.classList.add('report');
- $('entry').hidden=true;$('guideView').hidden=true;$('output').hidden=false;$('info').hidden=true;
+ $('entry').hidden=true;for(const [id] of Object.values(pages))$(id).hidden=true;$('output').hidden=false;
  $('menu').hidden=$('find').hidden=false;
 }
 // Back from the form returns to the section of the report the reader came from.
 window.addEventListener('popstate',()=>{
+ const page=pageAt(location.hash);
+ if(page){openPage(page,false);return}
+ if(openedPage()&&!rendered){entry();return}
  if(!rendered||!$('output').hidden)return;
  reveal();
  const el=location.hash&&document.querySelector('#text '+location.hash);
@@ -226,17 +248,17 @@ function bindCity(input,list,onPick){
   for(const [i,r] of results.entries()){
    const el=document.createElement('div');el.textContent=label(r);
    el.onmousedown=e=>e.preventDefault();
-   el.onclick=()=>{input.value=label(r);onPick(rowSite(r));close()};
+   el.onclick=()=>{input.value=label(r);onPick(rowSite(r),r);close()};
    list.append(el);
   }
   if(!results.length)list.textContent=T('Yer bulunamadı.','No match.');
   list.hidden=false;
  };
- input.oninput=()=>{onPick(null);show()};
+ input.oninput=()=>{onPick(null,null);show()};
  input.onfocus=show;input.onblur=()=>setTimeout(close,150);
  input.onkeydown=e=>{
   if(e.key==='Escape')close();
-  if(!list.hidden&&results.length&&e.key==='Enter'){e.preventDefault();input.value=label(results[active]);onPick(rowSite(results[active]));close()}
+  if(!list.hidden&&results.length&&e.key==='Enter'){e.preventDefault();input.value=label(results[active]);onPick(rowSite(results[active]),results[active]);close()}
  };
 }
 function computePartner({day:dayStr,time:timeStr,site}){
@@ -251,12 +273,22 @@ function computePartner({day:dayStr,time:timeStr,site}){
   w.postMessage({mode:'chart',jd:ms/86400000+2440587.5,home:site});
  });
 }
-function draw(sky,profile,saved={}){
+function computeHours({day:dayStr,site,startMin,endMin,events}){
+ // Midnight is counted back from noon, because some clock changes skip midnight itself.
+ const noon=d=>localTimes(moment,d,'12:00',site.zone)[0]/86400000+2440587.5;
+ return new Promise((resolve,reject)=>{
+  const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'}),stop=()=>{w.terminate();reject(Error(T('Saatler karşılaştırılamadı. Yeniden dene.','The times could not be compared. Try again.')))};
+  w.onerror=stop;
+  w.onmessage=e=>{if(!e.data?.hours)return stop();w.terminate();resolve(e.data.hours)};
+  w.postMessage({mode:'rectify',dayStartJd:noon(dayStr)-.5,site,startMin,endMin,events:events.map(ev=>({...ev,jd:noon(ev.day)}))});
+ });
+}
+function draw(sky,profile){
  $('text').innerHTML=template;translate($('text'));
  $('references').innerHTML=library();
  $('chartTitle').textContent=profile.who||T('Doğum haritan','Natal chart');
  $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+cityOf(profile.home,en)+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
- const fill=skyGuide({...sky,events:[]},profile,false,{bindCity,computePartner,...saved});
+ const fill=skyGuide({...sky,events:[]},profile);
  $('copy').onclick=async()=>{
   const summary=$('overview').querySelector('h2').textContent+'. '+$('overview').querySelector('p').textContent+' '+location.origin+route();
   try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Özet ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}
@@ -333,6 +365,6 @@ async function init(){
   reset();day.value=example.day;time.value=example.time;fields.home.select(row);$('who').value=example.who;$('birthForm').requestSubmit();
  };
  start({ms:localTimes(moment,example.day,example.time,home.zone)[0],home,base:home,birthYear,start:birthYear},true);
- if(location.hash==='#rehber')openGuide();
+ if(pageAt(location.hash))openPage(pageAt(location.hash),false);
 }
 init().catch(e=>{console.error(e);message(T('Şehir veya saat verisi yüklenemedi. Sayfayı yenile.','Location or time data unavailable. Reload the page.'))});

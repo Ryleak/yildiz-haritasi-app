@@ -28,6 +28,7 @@ function gather(){
   list.push({title:T(`${year}, ${age} yaş`,`${year}, age ${age}`),page:$('yillar').textContent,words:title,text:title,go:()=>row.click()});
  }
  for(const o of $('skyCity').options)list.push({title:o.text,page:$('dunya').textContent,go:()=>{$('skyCity').value=o.value;$('skyCity').dispatchEvent(new Event('change'));reach($('cityReading'))}});
+ list.push({title:T('Eş uyumu','Compatibility'),words:extra.match,go:()=>document.querySelector('.skylinks [data-page=match]').click()},{title:T('Doğum saatini bul','Find your birth time'),words:'saat bilmiyorum birth time unknown',go:()=>document.querySelector('#entry [data-page=time]').click()});
  return list.map(prepare);
 }
 function show(){

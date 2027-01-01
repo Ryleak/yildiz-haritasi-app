@@ -7,7 +7,6 @@ import {roleReading} from './captions.js';
 import {en} from './language.js';
 import {reach} from './find.js';
 import {figures} from './card.js';
-import {synastry} from './synastry.js';
 import {openCustomCard} from './share.js';
 const $=id=>document.getElementById(id);
 export const english={İstanbul:'Istanbul',İzmir:'Izmir',Selanik:'Thessaloniki',Atina:'Athens',Barselona:'Barcelona',Lizbon:'Lisbon',Londra:'London',Münih:'Munich',Singapur:'Singapore',Varşova:'Warsaw',Viyana:'Vienna',Zürih:'Zurich'};
@@ -20,7 +19,7 @@ const miniStar=s=>{
  return `<svg class="miniStar" viewBox="0 0 100 100" aria-hidden="true">${ls}${ps}</svg>`;
 };
 const esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-export function skyGuide(sky,profile,preview=false,extras={}){
+export function skyGuide(sky,profile,preview=false){
  const {natal,rel,solar,places,events}=sky, birth=natal[1];
  const own=[profile.home,profile.base,profile.other].filter(s=>s?.names);
  const display=city=>{const site=own.find(s=>s.city===city);return site?cityOf(site,en):en&&Object.hasOwn(english,city)?english[city]:city};
@@ -191,81 +190,6 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   visit(e);
  };
 
- // Two-chart compatibility (Synastry) — runs completely locally in the browser
- const syncHost=$('synastry');
- if(syncHost){
-  $('synastryInfo').textContent=t('Sevgilin, eşin ya da bir arkadaşınla haritanı karşılaştır. Doğum saatini bilmiyorsan da hesaplayabilirsin; girdiğin bilgiler yalnızca bu tarayıcıda kalır.','Compare your chart with a partner or friend. You can still run it if you do not know their birth time; everything stays in this browser.');
-  const months=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2020,i,15))));
-  const opt=(n,off=0,pad=false)=>Array.from({length:n},(_,i)=>{const v=i+off;return `<option value="${pad?String(v).padStart(2,'0'):v}">${pad?String(v).padStart(2,'0'):v}</option>`}).join('');
-  syncHost.innerHTML=`<form id="synastryForm" autocomplete="off">
-   <label>${t('Karşılaştıracağın kişinin adı','Their name')} <small>${t('İsteğe bağlı','Optional')}</small><input id="syncWho" placeholder="${t('Örneğin Deniz','For example Alex')}" maxlength="45"></label>
-   <div class="when-field"><span>${t('Doğum tarihi','Birth date')}</span><div class="dates"><select id="syncDay" aria-label="${t('Gün','Day')}" required><option value="">${t('Gün','Day')}</option>${opt(31,1)}</select><select id="syncMonth" aria-label="${t('Ay','Month')}" required><option value="">${t('Ay','Month')}</option>${months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('')}</select><input id="syncYear" aria-label="${t('Yıl','Year')}" placeholder="${t('Yıl','Year')}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div></div>
-   <label class="check"><input id="syncNoTime" type="checkbox"> ${t('Doğum saatini bilmiyorum (öğlen saatiyle hesapla)','I do not know their birth time (use midday)')}</label>
-   <div class="when-field" id="syncTimeWrap"><span>${t('Doğum saati','Birth time')}</span><div class="times"><select id="syncHour" aria-label="${t('Saat','Hour')}">${opt(24,0,true)}</select><b aria-hidden="true">:</b><select id="syncMinute" aria-label="${t('Dakika','Minute')}">${opt(60,0,true)}</select></div></div>
-   <div id="syncCityWrap" class="field"><label for="syncCity">${t('Doğum yeri','Birthplace')}</label><input id="syncCity" placeholder="${t('Şehir veya ilçe ara','Search city or district')}" autocomplete="off"><div class="list" id="syncCityList" hidden></div></div>
-   <div id="syncProblem" role="alert"></div>
-   <button type="submit" id="syncSubmit" class="primary">${t('Uyumu hesapla','Calculate compatibility')}</button>
-  </form><div id="synastryResult"></div>`;
-  let partnerState=extras.partnerState||null,syncSite=partnerState?.site||null;
-  const noTime=$('syncNoTime'),tWrap=$('syncTimeWrap');
-  noTime.onchange=()=>{tWrap.hidden=noTime.checked};
-  $('syncHour').value='12';$('syncMinute').value='00';
-  if(extras.bindCity)extras.bindCity($('syncCity'),$('syncCityList'),site=>{syncSite=site});
-  function drawSynastry(st){
-   if(!st)return;
-   partnerState=st;
-   const res=synastry(birth,st.chart,st.hasTime,context);
-   const nameA=esc(profile.who||t('Sen','You')),nameB=esc(st.who||t('Diğer kişi','Partner'));
-   const bars=res.pillars.map(p=>`<div class="syncBar"><span><b>${p.label}</b><em>${p.score}%</em></span><div class="syncMeter"><i data-pct="${p.score}"></i></div></div>`).join('');
-   const notes=res.highlights.map(h=>`<section class="portrait"><h3>${h.title}</h3><small>${h.cap}</small><p>${h.text}</p></section>`).join('');
-   const cap=s=>s?s[0].toLocaleUpperCase(en?'en':'tr')+s.slice(1):'';
-   const stripA=`${nameA}: ${t('Güneş','Sun')} ${res.pairSigns.a[0]} · ${t('Ay','Moon')} ${res.pairSigns.a[1]} · ${t('Yükselen','Rising')} ${res.pairSigns.a[2]} · ${t('Venüs','Venus')} ${res.pairSigns.a[3]}`;
-   const stripB=`${nameB}: ${t('Güneş','Sun')} ${res.pairSigns.b[0]} · ${t('Ay','Moon')} ${res.pairSigns.b[1]}${res.pairSigns.b[2]?` · ${t('Yükselen','Rising')} ${res.pairSigns.b[2]}`:''} · ${t('Venüs','Venus')} ${res.pairSigns.b[3]}`;
-   const risingBlock=res.risingText
-    ?`<section class="portrait"><h3>${t('Yükselen karşılaştırması','Rising-sign comparison')} · ${res.risingTitle}</h3><small>${t('İlk izlenim, sosyal tempo ve günlük ritim','First impression, social pace and daily rhythm')}</small><p>${res.risingText}</p><h4>${t(`Haritanda canlandırdığı alan: ${cap(res.overlayArea)}`,`Area lit up in your chart: ${cap(res.overlayArea)}`)}</h4><p>${res.overlayText}</p></section>`
-    :`<section class="portrait"><h3>${t(`Haritanda canlandırdığı alan: ${cap(res.overlayArea)}`,`Area lit up in your chart: ${cap(res.overlayArea)}`)}</h3><small>${t('Karşındakinin doğum saatini girersen yükselen–yükselen uyumu da eklenir','Enter their birth time to unlock the Rising-to-Rising comparison too')}</small><p>${res.overlayText}</p></section>`;
-   const partnerBlock=`<section class="portrait"><h3>${t(`${nameB} ilişkide`,`${nameB} in a relationship`)}</h3><small>${t('Venüs','Venus')} ${res.partnerSigns.venus} · ${t('Ay','Moon')} ${res.partnerSigns.moon} · ${t('Mars','Mars')} ${res.partnerSigns.mars}</small><p>${res.partnerProfile}</p></section>`;
-   const sharedBlock=`<section class="portrait"><h3>${t('Ortak paydanız','Your shared ground')}</h3><small>${t('Ortak burç enerjisi: ','Composite midpoint sign: ')+res.compSign}</small><p>${res.sharedText}</p></section>`;
-   const aspectsHead=notes?`<h3 class="band">${t('Haritalarınız arasındaki en güçlü bağlar','Strongest cross-chart connections')}</h3>${notes}`:'';
-   $('synastryResult').innerHTML=`<div class="syncTop" data-kicker="${esc(nameA+' & '+nameB+' · '+res.overall+'%')}">
-    <div class="syncBadge"><strong>${res.overall}%</strong><span>${t('Genel uyum','Overall harmony')}</span></div>
-    <h3>${res.signTitle} · ${res.headline}</h3>
-    <p class="syncPairs">${stripA}<br>${stripB}</p>
-    <p>${res.summary}</p>
-    <div class="syncBars">${bars}</div>
-   </div>${risingBlock}${partnerBlock}${sharedBlock}${aspectsHead}`;
-   for(const el of $('synastryResult').querySelectorAll('[data-pct]'))el.style.width=el.dataset.pct+'%';
-  }
-  if(partnerState){
-   $('syncWho').value=partnerState.who||'';
-   $('syncDay').value=partnerState.d||'';$('syncMonth').value=partnerState.m||'';$('syncYear').value=partnerState.y||'';
-   noTime.checked=!partnerState.hasTime;noTime.onchange();
-   if(partnerState.hh)$('syncHour').value=partnerState.hh;if(partnerState.mm)$('syncMinute').value=partnerState.mm;
-   if(partnerState.cityText)$('syncCity').value=partnerState.cityText;
-   drawSynastry(partnerState);
-  }
-  $('synastryForm').onsubmit=async e=>{
-   e.preventDefault();$('syncProblem').textContent='';
-   if(!extras.computePartner)return;
-   const d=+$('syncDay').value,m=+$('syncMonth').value,y=+$('syncYear').value;
-   if(!d||!m||y<1881||y>new Date().getFullYear()){$('syncProblem').textContent=t('Geçerli bir doğum tarihi gir (1881 sonrası).','Enter a valid birth date (1881 or later).');return}
-   const testDate=new Date(Date.UTC(y,m-1,d));
-   if(testDate.getUTCMonth()!==m-1||testDate.getUTCDate()!==d){$('syncProblem').textContent=t('Bu tarih takvimde yok.','This date does not exist.');return}
-   const hasTime=!noTime.checked,hh=hasTime?$('syncHour').value:'12',mm=hasTime?$('syncMinute').value:'00';
-   const site=syncSite||profile.home;
-   $('syncSubmit').disabled=true;$('syncSubmit').textContent=t('Hesaplanıyor…','Calculating…');
-   try{
-    const dayStr=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const single=await extras.computePartner({day:dayStr,time:`${hh}:${mm}`,site});
-    const st={who:$('syncWho').value.trim(),d,m,y,hh,mm,hasTime,site,cityText:$('syncCity').value,chart:single};
-    drawSynastry(st);
-    $('synastryResult').scrollIntoView({block:'nearest'});
-   }catch(err){$('syncProblem').textContent=err.message||t('Uyum hesaplanamadı.','Could not calculate compatibility.')}
-   finally{$('syncSubmit').disabled=false;$('syncSubmit').textContent=t('Uyumu hesapla','Calculate compatibility')}
-  };
-  var getPartner=()=>partnerState;
- }
-
  const fill=(list,turns)=>{
   events.splice(0,events.length,...list);
   $('trRows').innerHTML=list.filter(([d])=>+d.slice(0,4)>=profile.start).map(([d,p,k,r])=>`<div class="transit"><b>${date(d)}</b><span>${name[p]} – ${name[k]}${r?' ℞':''}</span><small>${t('Yaş','Age')} ${ageAt(d)}</small></div>`).join('')||t('Bu aralıkta geçiş yok.','No transits in this range.');
@@ -279,6 +203,6 @@ export function skyGuide(sky,profile,preview=false,extras={}){
   if(cardHtml){$('nowCard').innerHTML=cardHtml;$('nowCard').hidden=false}
  };
  // The page restores the same reading after a change of language.
- fill.city=()=>chosen;fill.show=show;fill.state=()=>({partnerState:getPartner?.()||null});
+ fill.city=()=>chosen;fill.show=show;
  return fill;
 }

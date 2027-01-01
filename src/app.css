@@ -15,11 +15,11 @@ header{position:sticky;top:0;background:var(--glass);-webkit-backdrop-filter:blu
 h1{font-size:clamp(2rem,3vw,2.66rem);line-height:1.12;font-weight:740;letter-spacing:-.032em;text-wrap:balance}
 .intro>p{color:var(--muted);line-height:1.62;margin:16px 0 29px}
 .split{display:grid;grid-template-columns:1.32fr 1fr;gap:16px}
-#birthForm label{font-size:.9rem;font-weight:600;min-width:0;display:block;margin:0 0 18px}
-#birthForm .field label{margin:0}
-#birthForm label small{padding-left:5px}
-#birthForm input:not([type=checkbox]),#birthForm select{display:block;padding:0 13px;background:var(--paper);border:1px solid color-mix(in srgb,var(--line),var(--muted) 22%);border-radius:9px;height:48px;min-width:0;width:100%;margin-top:8px;font-size:1rem;font-weight:460}
-#birthForm input::placeholder{color:var(--muted)}
+:is(#birthForm,.calcForm) label{font-size:.9rem;font-weight:600;min-width:0;display:block;margin:0 0 18px}
+:is(#birthForm,.calcForm) .field label{margin:0}
+:is(#birthForm,.calcForm) label small{padding-left:5px}
+:is(#birthForm,.calcForm) input:not([type=checkbox]),:is(#birthForm,.calcForm) select{display:block;padding:0 13px;background:var(--paper);border:1px solid color-mix(in srgb,var(--line),var(--muted) 22%);border-radius:9px;height:48px;min-width:0;width:100%;margin-top:8px;font-size:1rem;font-weight:460}
+:is(#birthForm,.calcForm) input::placeholder{color:var(--muted)}
 .field{position:relative}.list{position:absolute;top:100%;z-index:4;border:1px solid var(--line);border-radius:10px;background:var(--paper);width:100%;box-shadow:0 12px 26px #0e22321a;max-height:220px;overflow:auto;padding:6px;font-size:.87rem}
 .list div{padding:11px 8px;cursor:pointer;border-radius:6px}.list [aria-selected=true],.list div:hover{background:var(--rose);color:var(--red)}
 #zoneInfo:not(:empty){margin:9px 0}#advanced{margin:12px 0 16px;font-size:.87rem;line-height:1.55}
@@ -76,9 +76,9 @@ dialog p,article p{margin:15px 0;max-width:76ch}
 .dates,.times{display:grid;gap:10px;align-items:center;margin-top:8px}
 .dates{grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr) minmax(0,1fr)}
 .times{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-#birthForm .when-field :is(select,input){margin:0;height:50px}
-#birthForm select{appearance:none;-webkit-appearance:none;padding-right:30px;text-overflow:ellipsis;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%237b858f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/11px}
-#birthForm .hint:empty{display:none}
+:is(#birthForm,.calcForm) .when-field :is(select,input){margin:0;height:50px}
+:is(#birthForm,.calcForm) select{appearance:none;-webkit-appearance:none;padding-right:30px;text-overflow:ellipsis;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%237b858f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/11px}
+:is(#birthForm,.calcForm) .hint:empty{display:none}
 
 /* Report */
 #language{min-width:40px;color:var(--red);font-size:.86rem;font-weight:700}
@@ -122,7 +122,7 @@ dialog p,article p{margin:15px 0;max-width:76ch}
  .field .list{max-height:min(290px,42svh);font-size:1rem}.list div{padding:13px 10px}
 }
 @media(max-width:380px){header{font-size:.76rem}header button{padding:4px}.brand img{display:none}.brand{font-size:.93rem}}
-@media(max-width:380px){.dates,.times{gap:7px}.dates{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr)}#birthForm .when-field :is(select,input){padding-left:10px}#birthForm .when-field select{padding-right:22px;background-position:right 8px center}}
+@media(max-width:380px){.dates,.times{gap:7px}.dates{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr)}:is(#birthForm,.calcForm) .when-field :is(select,input){padding-left:10px}:is(#birthForm,.calcForm) .when-field select{padding-right:22px;background-position:right 8px center}}
 
 /* Share cards and PDF */
 .portrait,.period,#cityReading,.folds details{position:relative}
@@ -200,7 +200,7 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 }
 @media(prefers-reduced-transparency:reduce){:root{--glass:var(--paper)}header{-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-contrast:more){:root{--glass:var(--paper);--line:var(--muted)}header{border-bottom:1px solid var(--ink)}header::after{display:none}.lifeline,.breaks,#timeline>.period{border:1px solid var(--ink)}}
-@media print{.lifeline,#nowCard,#synastryForm,.shareCities{display:none}details::details-content{opacity:1;transition:none}}
+@media print{.lifeline,#nowCard,.shareCities{display:none}details::details-content{opacity:1;transition:none}}
 
 /* Right-now card, quick Q&A and synastry */
 #nowCard{max-width:74ch;margin:18px 0 22px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,var(--wash),var(--rose));border:1px solid color-mix(in srgb,var(--red) 18%,var(--line))}
@@ -220,14 +220,6 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 .findGuard .findChips{margin:0}
 
 /* Two-chart compatibility (Synastry) */
-#synastry{max-width:74ch}
-#synastryForm{background:var(--wash);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:14px 0 20px;display:grid;gap:14px}
-#synastryForm label{font-size:.86rem;font-weight:600;display:block;min-width:0}
-#synastryForm input:not([type=checkbox]),#synastryForm select{display:block;width:100%;min-width:0;height:46px;padding:0 12px;margin-top:6px;border-radius:9px;border:1px solid color-mix(in srgb,var(--line),var(--muted) 22%);background:var(--paper);font-size:.95rem}
-#synastryForm .when-field{margin:0}#synastryForm .when-field>span{font-size:.86rem}#synastryForm .when-field :is(select,input){margin:0;height:46px}
-#synastryForm .check{display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer}#synastryForm input[type=checkbox]{width:17px;height:17px;accent-color:var(--red)}
-#syncProblem{color:var(--red);font-size:.86rem;min-height:1em}
-#synastryResult{margin-top:18px}
 .syncTop{position:relative;background:linear-gradient(135deg,var(--wash),var(--rose));border:1px solid color-mix(in srgb,var(--red) 20%,var(--line));border-radius:18px;padding:20px;margin-bottom:18px}
 .syncBadge{display:inline-flex;align-items:baseline;gap:8px;margin-bottom:8px}
 .syncBadge strong{font-size:1.95rem;font-weight:750;letter-spacing:-.03em;color:var(--red);line-height:1}
@@ -238,11 +230,31 @@ details::details-content{opacity:0;transition:opacity .22s ease,content-visibili
 .syncBar label,.syncBar span{display:flex;justify-content:space-between;font-size:.83rem;font-weight:600;margin-bottom:4px}
 .syncMeter{height:7px;border-radius:99px;background:color-mix(in srgb,var(--muted) 22%,transparent);overflow:hidden}
 .syncMeter i{display:block;height:100%;border-radius:99px;background:var(--red)}
-@media(max-width:560px){.syncBars{grid-template-columns:1fr}#nowCard,#synastryForm,.syncTop{padding:15px 16px;border-radius:15px}}
+@media(max-width:560px){.syncBars{grid-template-columns:1fr}#nowCard,.syncTop{padding:15px 16px;border-radius:15px}}
+
+/* Compatibility and birth time pages */
+.calcForm{display:grid;gap:16px;max-width:840px}
+.calcForm .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.calcForm fieldset{min-width:0;margin:0;padding:16px 18px 18px;border:1px solid var(--line);border-radius:16px;background:var(--wash);display:grid;gap:14px;align-content:start}
+.calcForm legend{float:left;width:100%;padding:0;font-size:1.08rem;font-weight:700}
+:is(.calcForm,#none) .when-field,:is(.calcForm,#none) label{margin:0}.calcForm label,.calcForm .when-field>span{font-size:.9rem;font-weight:600}
+:is(.calcForm,#none) .check{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:500}.calcForm .check input{width:19px;height:19px;margin:0;accent-color:var(--red)}
+.calcForm .problem:empty{display:none}.calcForm .problem{color:var(--red);font-size:.92rem}
+.sideLink{display:inline-flex;align-items:center;min-height:44px;color:var(--red);font-size:.9rem;font-weight:600;text-decoration:none}.sideLink:hover{text-decoration:underline}
+.choices{display:flex;flex-wrap:wrap;gap:8px}.choices button{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--paper);font-size:.9rem}.choices [aria-pressed=true]{background:#bc272d;border-color:#bc272d;color:#fff}
+.event{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}.eventHead{display:flex;gap:6px;align-items:center}:is(.calcForm,#none) .event :is(select,input){margin:0}:is(.calcForm,#none) .eventHead select{flex:1}
+#moreEvents{min-height:46px;border:1px dashed color-mix(in srgb,var(--red) 45%,var(--line));color:var(--red);font-weight:620}
+.quiet{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55}
+#matchResult,#timeResult{max-width:74ch;margin-top:26px;scroll-margin-top:calc(var(--bar) + 14px)}
+.hours{display:grid;gap:12px;margin:14px 0 18px}.hour{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--wash)}.hour.best{background:var(--rose)}
+.hour strong{display:block;font-size:1.8rem;letter-spacing:-.02em;line-height:1.2}.hour span{color:var(--muted);font-size:.9rem;font-weight:600}.hour p{margin:10px 0 14px;line-height:1.6}.hour button:not(.primary){min-height:46px;width:100%;border:1px solid var(--line);background:var(--paper)}
+#info{min-height:0;padding:0;font-size:inherit;font-weight:inherit;color:inherit}
+@media(max-width:380px){header :is(.brand,button){white-space:nowrap}.brand{letter-spacing:-.03em}:is(.calcForm,#none) .event .dates :is(select,input){padding-left:10px}:is(.calcForm,#none) .event .dates select{padding-right:22px;background-position:right 8px center}}
+@media(max-width:760px){.calcForm .pair{grid-template-columns:1fr}.report :is(#catalogBtn,#matchBtn){display:none}.skylinks [data-page]{grid-column:1/-1}}
 
 /* Measurement-free Signs, Moon, Rising & Compatibility Guide */
-#catalogBtn{color:var(--ink);font-weight:600}
-#guideView{max-width:980px;width:92%;margin:0 auto;padding:28px 0 80px}
+#catalogBtn,#matchBtn{color:var(--ink);font-weight:600}
+.page{max-width:980px;width:92%;margin:0 auto;padding:28px 0 80px}
 .catHead{max-width:840px;margin-bottom:20px}
 .catHead h1{font-size:clamp(1.75rem,3.6vw,2.35rem);line-height:1.15;letter-spacing:-.026em;margin:8px 0 8px}
 .catHead p{color:var(--muted);line-height:1.6;margin:0 0 16px;max-width:68ch}

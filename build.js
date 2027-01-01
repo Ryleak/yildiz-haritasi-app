@@ -2,7 +2,7 @@ import {cpSync,copyFileSync,mkdirSync,readdirSync,readFileSync,rmSync,writeFileS
 import {createHash} from 'node:crypto';
 mkdirSync('dist/vendor',{recursive:true});
 // Drop obsolete generated story bundles when upgrading an existing local build.
-for(const name of ['aspect-stories','combined','contexts','house-stories','interpret','pair-notes','reading','scenes','sign-stories','story','synthesis','houses-en','cusps','aspect-examples','portrait','thread','scopes','turns','ages-text','houses','houses-1','houses-2','houses-3','thresholds','ask','bond','chart-questions','context-questions','couple-calendar','daily-reading','daily-variants','house-cusps','house-links','house-routes','house-stories','master-astro','natal-questions','outer-placements','pair-dynamics','pair-questions','personal-contacts','rectify','relationship-houses','relationship-pair','synastry-pro','synastry-synthesis','synastry-transits','synastry-view','year-events-concrete','year-synthesis']){
+for(const name of ['aspect-stories','combined','contexts','house-stories','interpret','pair-notes','reading','scenes','sign-stories','story','synthesis','houses-en','cusps','aspect-examples','portrait','thread','scopes','turns','ages-text','houses','houses-1','houses-2','houses-3','thresholds','ask','bond','chart-questions','context-questions','couple-calendar','daily-reading','daily-variants','house-cusps','house-links','house-routes','house-stories','master-astro','natal-questions','outer-placements','pair-dynamics','pair-questions','personal-contacts','relationship-houses','relationship-pair','synastry-pro','synastry-synthesis','synastry-transits','synastry-view','year-events-concrete','year-synthesis']){
  rmSync('dist/'+name+'.js',{force:true});
 }
 cpSync('src','dist',{recursive:true});
