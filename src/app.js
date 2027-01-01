@@ -99,37 +99,17 @@ function reset(){
  for(const l of document.querySelectorAll('.list')){l.replaceChildren();l.hidden=true}
  $('text').innerHTML=template;rendered=false;entry();$('who').focus();
 }
-const pageHashes={home:'',sign:'#burclar',match:'#uyum-hesapla',rectify:'#saat-bul'};
-const hashToPage=h=>h==='#burclar'||h==='#rehber'?'sign':h==='#uyum-hesapla'?'match':h==='#saat-bul'?'rectify':'home';
-let activePage='home';
-function syncNav(page){
- activePage=page;
- for(const a of document.querySelectorAll('#topNav [data-page]')){
-  if(a.dataset.page===page)a.setAttribute('aria-current','page');
-  else a.removeAttribute('aria-current');
- }
-}
-function entry(pushHash=false){
- document.body.classList.remove('report');closeMenu();syncNav('home');
+function entry(){
+ document.body.classList.remove('report');closeMenu();
  $('entry').hidden=false;$('guideView').hidden=true;$('output').hidden=true;
  $('menu').hidden=$('find').hidden=true;$('here').textContent='';
- $('info').hidden=false;
- history[pushHash?'pushState':'replaceState'](null,'',route());
- window.scrollTo(0,0);
+ $('info').hidden=false;history.replaceState(null,'',route());window.scrollTo(0,0);
 }
-function openPage(page,pushHash=true){
- if(page==='home'){
-  if(rendered&&latest){reveal();syncNav('home');history[pushHash?'pushState':'replaceState'](null,'',route());window.scrollTo(0,0)}
-  else entry(pushHash);
-  return;
- }
- document.body.classList.remove('report');closeMenu();syncNav(page);
+function openGuide(){
+ document.body.classList.remove('report');closeMenu();
  $('entry').hidden=true;$('output').hidden=true;$('guideView').hidden=false;
  $('menu').hidden=$('find').hidden=true;$('here').textContent='';
- $('info').hidden=false;
- catalog.openPage(page);
- history[pushHash?'pushState':'replaceState'](null,'',route()+pageHashes[page]);
- window.scrollTo(0,0);
+ $('info').hidden=false;catalog.render();window.scrollTo(0,0);
 }
 // The drawer follows the finger and goes where the movement was heading. Its open and closed states live in the style sheet.
 function setMenu(open){
@@ -163,7 +143,7 @@ $('veil').onclick=closeMenu;
 $('menu').onclick=()=>setMenu(!$('rail').classList.contains('open'));
 $('rail').onclick=e=>{if(e.target.closest('a'))closeMenu()};
 $('reset').onclick=reset;$('edit').onclick=()=>{history.pushState(null,'',route());entry()};
-document.querySelector('.brand').onclick=e=>{e.preventDefault();if(activePage!=='home')openPage('home',true);else if(rendered)entry(true);else window.scrollTo(0,0)};
+document.querySelector('.brand').onclick=e=>{e.preventDefault();if(!$('guideView').hidden){if(rendered)reveal();else entry()}else if(rendered)entry();else window.scrollTo(0,0)};
 $('up').onclick=()=>{window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('chartTitle').focus({preventScroll:true})};
 // A link may point into a closed list. It opens before the browser goes there.
 $('text').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),el=a&&document.getElementById(a.hash.slice(1));if(el)unfold(el)});
@@ -174,31 +154,8 @@ document.onkeydown=e=>{if(e.key==='Escape')closeMenu()};
 let latest=null,sample=null;
 const template=$('text').innerHTML;
 setupShare(()=>latest);setupFinder();
-const catalog=setupCatalog($('guideView'),()=>openPage('home',true),{
- relationship:()=>latest?.fill?.state().relationship,
- setRelationship:mode=>latest?.fill?.selectMode(mode),
- bindCity,computeSynastry,computeRectify,defaultSite:()=>fallbackSite(),
- onNavigate(page){syncNav(page);history.pushState(null,'',route()+pageHashes[page])},
- applyBirthTime({who,dayStr,timeStr,site}){
-  reset();
-  if(who)$('who').value=who;
-  day.value=dayStr;time.value=timeStr;
-  if(site){
-   const found=rows.find(r=>r[0]===site.names?.[0]||r[0]===site.city||(Math.abs(r[2]-site.lat)<.02&&Math.abs(r[3]-site.lon)<.02));
-   if(found)fields.home.select(found);
-   else{fields.home.site=site;$('home').value=site.city}
-  }
-  showZone();
-  $('birthForm').requestSubmit();
- }
-});
-$('topNav').onclick=e=>{
- const a=e.target.closest('[data-page]');
- if(!a)return;
- e.preventDefault();
- openPage(a.dataset.page,true);
-};
-$('openRectify').onclick=()=>{catalog.openRectify({who:$('who').value.trim(),dayStr:day.value,site:fields.home.site,cityText:$('home').value});openPage('rectify',true)};
+const catalog=setupCatalog($('guideView'),()=>{if(rendered&&latest){reveal();window.scrollTo(0,0)}else entry()});
+$('catalogBtn').onclick=()=>{if(!$('guideView').hidden){if(rendered&&latest)reveal();else entry()}else openGuide()};
 function controls(){
  $('language').textContent=T('EN','TR');
  $('language').ariaLabel=T('Switch to English','Türkçeye geç');
@@ -211,7 +168,7 @@ $('language').onclick=()=>{
  const active=document.body.classList.contains('report');
  const target=lastHash;
  const state=active?[...$('text').querySelectorAll('select:not(#synastryForm select)')].map(s=>s.value):[];
- swap();controls();for(const [id,f] of Object.entries(fields))if(f.site&&f.row)$(id).value=label(f.row);history.replaceState(null,'',route()+(pageHashes[activePage]||''));
+ swap();controls();for(const [id,f] of Object.entries(fields))if(f.site&&f.row)$(id).value=label(f.row);history.replaceState(null,'',route());
  if(sample)$('sampleChart').innerHTML=skyGuide(sample.sky,sample.profile,true);
  if(active&&latest){
   const {sky,profile,list,turns}=latest;
@@ -230,7 +187,7 @@ $('language').onclick=()=>{
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 function navigate(){
- const groups={harita:T('Sen','You'),uyum:T('İlişkiler, yer ve zaman','Relationships, place and time'),yontem:T('Hesaplama','Method')};
+ const groups={harita:T('Sen','You'),gecisler:T('Zaman ve yer','Time and place'),yontem:T('Hesaplama','Method')};
  const links=[['harita',T('Haritan','Your chart')],...[...document.querySelectorAll('article h2[id]')].map(el=>[el.id,el.textContent])];
  $('links').innerHTML=links.map(([id,t])=>(groups[id]?'<strong>'+groups[id]+'</strong>':'')+`<a href="#${id}">${t}</a>`).join('');
  function track(){
@@ -244,22 +201,17 @@ function navigate(){
  lastHash='';window.onscroll=track;track();
 }
 function reveal(){
- document.body.classList.add('report');syncNav('home');
+ document.body.classList.add('report');
  $('entry').hidden=true;$('guideView').hidden=true;$('output').hidden=false;$('info').hidden=true;
  $('menu').hidden=$('find').hidden=false;
 }
-// Back / Forward and direct URL hashes route cleanly across dedicated pages.
-function applyHash(){
- const p=hashToPage(location.hash);
- if(p!=='home'){openPage(p,false);return}
- if(!$('guideView').hidden){if(rendered&&latest)reveal();else entry(false);return}
+// Back from the form returns to the section of the report the reader came from.
+window.addEventListener('popstate',()=>{
  if(!rendered||!$('output').hidden)return;
  reveal();
  const el=location.hash&&document.querySelector('#text '+location.hash);
  if(el)el.scrollIntoView();else window.scrollTo(0,0);
-}
-window.addEventListener('popstate',applyHash);
-window.addEventListener('hashchange',applyHash);
+});
 // Paper has no closed sections to open.
 let unfolded=[];
 window.addEventListener('beforeprint',()=>{unfolded=[...$('text').querySelectorAll('details:not([open]):not(.tech)')];for(const el of unfolded)el.open=true});
@@ -287,57 +239,6 @@ function bindCity(input,list,onPick){
   if(!list.hidden&&results.length&&e.key==='Enter'){e.preventDefault();input.value=label(results[active]);onPick(rowSite(results[active]));close()}
  };
 }
-function fallbackSite(){
- const ist=rows.find(r=>r[0]==='İstanbul'||r[0]==='Istanbul');
- return ist?rowSite(ist):{city:'İstanbul',names:['İstanbul','Istanbul'],lat:41.0082,lon:28.9784,zone:'Europe/Istanbul'};
-}
-function toJd(dayStr,timeStr,site){
- const times=localTimes(moment,dayStr,timeStr,site.zone);
- if(!times.length)throw Error(T('Bu saat o gün saat değişimi yüzünden yaşanmadı.','The clock skipped this local time on that day.'));
- const ms=times[0];
- if(ms>Date.now())throw Error(T('Doğum anı gelecekte olamaz.','Birth time cannot be in the future.'));
- return ms/86400000+2440587.5;
-}
-function computeRectify({day:dayStr,site,startMin,endMin,events,career,ascHint}){
- return new Promise((resolve,reject)=>{
-  try{
-   const home=site||fallbackSite();
-   // Compute birth-day midnight via local noon minus 12h so historical midnight DST jumps never fail!
-   const noonTimes=localTimes(moment,dayStr,'12:00',home.zone);
-   if(!noonTimes.length)throw Error(T('Doğum tarihi bu konum için geçersiz.','Birth date is invalid for this location.'));
-   const dayStartJd=(noonTimes[0]-43200000)/86400000+2440587.5;
-   const evRows=events.map(ev=>{
-    const ts=localTimes(moment,ev.day,'12:00',home.zone);
-    if(!ts.length)throw Error(T('Olay tarihlerinden biri geçersiz.','One of the event dates is invalid.'));
-    return {...ev,jd:ts[0]/86400000+2440587.5};
-   });
-   const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
-   w.onerror=()=>{w.terminate();reject(Error(T('Rektifikasyon tamamlanamadı.','Rectification failed.')))};
-   w.onmessage=e=>{w.terminate();if(e.data?.rectifyData)resolve(e.data.rectifyData);else reject(Error(T('Rektifikasyon tamamlanamadı.','Rectification failed.')))};
-   w.postMessage({mode:'rectify',dayStartJd,site:home,startMin,endMin,events:evRows,career,ascHint});
-  }catch(err){reject(err)}
- });
-}
-function computeSynastry({chartA=null,hasTimeA=true,a=null,b,meet=null}){
- return new Promise((resolve,reject)=>{
-  try{
-   const homeA=a?.site||fallbackSite(),homeB=b.site||fallbackSite();
-   const jdA=chartA?null:toJd(a.day,a.time,homeA);
-   const jdB=toJd(b.day,b.time,homeB);
-   const nowJd=Date.now()/86400000+2440587.5;
-   let meetJd=null;
-   if(meet?.day){
-    const mSite=meet.site||homeA;
-    const mTimes=localTimes(moment,meet.day,meet.time||'12:00',mSite.zone);
-    if(mTimes.length)meetJd=mTimes[0]/86400000+2440587.5;
-   }
-   const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
-   w.onerror=()=>{w.terminate();reject(Error(T('Hesap tamamlanamadı.','Calculation failed.')))};
-   w.onmessage=e=>{w.terminate();if(e.data?.synastryData)resolve(e.data.synastryData);else reject(Error(T('Hesap tamamlanamadı.','Calculation failed.')))};
-   w.postMessage({mode:'synastry',chartA,jdA,homeA,hasTimeA,jdB,homeB,hasTimeB:b.hasTime!==false,nowJd,meetJd});
-  }catch(err){reject(err)}
- });
-}
 function computePartner({day:dayStr,time:timeStr,site}){
  const times=localTimes(moment,dayStr,timeStr,site.zone);
  if(!times.length)return Promise.reject(Error(T('Bu saat o gün saat değişimi yüzünden yaşanmadı.','The clock skipped this local time on that day.')));
@@ -355,9 +256,9 @@ function draw(sky,profile,saved={}){
  $('references').innerHTML=library();
  $('chartTitle').textContent=profile.who||T('Doğum haritan','Natal chart');
  $('birthInfo').textContent=moment.tz(profile.ms,profile.home.zone).format('DD.MM.YYYY · HH.mm')+' · '+cityOf(profile.home,en)+(profile.assumed?T(' · Varsayılan tarih ve saat',' · Assumed date and time'):'');
- const fill=skyGuide({...sky,events:[]},profile,false,{bindCity,computePartner,computeSynastry,...saved});
+ const fill=skyGuide({...sky,events:[]},profile,false,{bindCity,computePartner,...saved});
  $('copy').onclick=async()=>{
-  const summary=$('overview').querySelector('h2').textContent+' '+$('overview').querySelector('p').textContent+' '+location.origin+route();
+  const summary=$('overview').querySelector('h2').textContent+'. '+$('overview').querySelector('p').textContent+' '+location.origin+route();
   try{await navigator.clipboard.writeText(summary);$('feedback').textContent=T('Özet ve boş formun bağlantısı kopyalandı.','Summary and blank form link copied.')}
   catch{$('feedback').textContent=summary}
  };
@@ -367,25 +268,24 @@ function draw(sky,profile,saved={}){
 // Round in local time. Old local mean times have offsets with seconds.
 const toLocal=(t,z)=>moment.tz(Math.round((t-2440587.5)*86400)*1000,z).add(30,'s').format('YYYY-MM-DD HH.mm');
 function start(profile,preview=false){
- if(!preview)job?.terminate();
- const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
- if(!preview)job=w;
+ job?.terminate();
+ const w=job=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
  let fill;
  function fail(){
-  w.terminate();if(!preview)busy(false);else $('demo').disabled=false;
+  w.terminate();busy(false);
   const msg=T('Hesap tamamlanamadı. Bağlantını ve konumu kontrol edip yeniden dene.','Calculation failed. Check the connection and coordinates.');
-  if(fill)$('trRows').textContent=msg;else if(!preview)message(msg);
+  if(fill)$('trRows').textContent=msg;else message(msg);
  }
  w.onerror=fail;
  w.onmessage=e=>{
-  if(!preview&&w!==job)return;
+  if(w!==job)return;
   try{
    const {sky,events,turns,failed}=e.data;
    if(failed)return fail();
    if(sky){
     for(const ch of [...sky.natal,...sky.rel])ch.date=toLocal(ch.t,profile.home.zone);
     for(const ch of sky.solar)ch.date=toLocal(ch.t,profile.base.zone);
-    if(preview){sample={sky,profile};$('sampleChart').innerHTML=skyGuide(sky,profile,true);w.terminate();if(!job)busy(false);else $('demo').disabled=false;return}
+    if(preview){sample={sky,profile};$('sampleChart').innerHTML=skyGuide(sky,profile,true);w.terminate();busy(false);return}
     sky.coast=coast;sky.events=[];latest={sky,profile};fill=draw(sky,profile);latest.fill=fill;busy(false);
    }else if(events){
     const local=rows=>rows.map(([t,...a])=>[toLocal(t,profile.base.zone),...a]);
@@ -433,7 +333,6 @@ async function init(){
   reset();day.value=example.day;time.value=example.time;fields.home.select(row);$('who').value=example.who;$('birthForm').requestSubmit();
  };
  start({ms:localTimes(moment,example.day,example.time,home.zone)[0],home,base:home,birthYear,start:birthYear},true);
- const initPage=hashToPage(location.hash);
- if(initPage!=='home')openPage(initPage,false);
+ if(location.hash==='#rehber')openGuide();
 }
 init().catch(e=>{console.error(e);message(T('Şehir veya saat verisi yüklenemedi. Sayfayı yenile.','Location or time data unavailable. Reload the page.'))});

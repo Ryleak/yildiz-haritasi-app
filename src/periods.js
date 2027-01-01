@@ -38,7 +38,7 @@ export function cityMatches(topic,{cities,places,birth,nearest}){
   return line?[{city,j,...line}]:[];
  }).sort((a,b)=>a.d-b.d);
 }
-const opening=[[18,'Ortak kararlar|Shared decisions',6],[17,'İş ve kariyer|Work and career',9],[3,'Yakınlık ve arkadaşlık|Affection and friendship',-1],[20,'Ev ve aile|Home and family',3],[19,'Eğitim ve yurt dışı|Study and life abroad',8],[5,'Büyüme ve yeni bir sayfa|Growth and a new page']];
+const opening=[[18,'Evlilik ve ortaklık|Marriage and partnership',6],[17,'İş ve kariyer|Work and career',9],[3,'Aşk ve arkadaşlık|Love and friendship',-1],[20,'Ev ve aile|Home and family',3],[19,'Eğitim ve yurt dışı|Study and life abroad',8],[5,'Büyüme ve yeni bir sayfa|Growth and a new page']];
 const transits={heads:{...fast.heads,...sudden.heads,...deep.heads},now:{...fast.now,...sudden.now,...deep.now},past:{...fast.past,...sudden.past,...deep.past}};
 // What someone lived at twenty and at fifty is not the same story.
 for(const [key,v] of Object.entries({...grown,...remade}))transits.past[key+'-a']=v;
@@ -76,8 +76,7 @@ const heavy={6:3.5,7:4.5,8:4,9:5},TURNS=16;
 export function ownTurns({own=[],chapters=[]},birth,ageAt){
  const list=periodsOf(own.filter(([,p,k,ang])=>p>5&&(k>15||p>6&&k<2&&ang!==120))).map(e=>({...e,score:heavy[e.p]-(e.k>15?0:e.ang?1:.5)}));
  // A chapter of thirty years is not promised to someone of eighty.
- const chapScore={new:4.6,full:4.2,first:3.8,last:3.8,sun:3.5};
- for(const [date,kind,x] of chapters)if(ageAt(date)<=72)list.push({kind,at:kind==='sun'?x:houseAt(x,birth.c),lon:kind==='sun'?null:x,dates:[date],score:chapScore[kind]||3.5});
+ for(const [date,kind,x] of chapters)if(ageAt(date)<=72)list.push({kind,at:kind==='sun'?x:houseAt(x,birth.c),dates:[date],score:kind==='new'?4.5:3.5});
  // Turning points that fall together weigh more.
  const span=(a,b)=>Math.max(0,days(a.dates.at(-1),b.dates[0]),days(b.dates.at(-1),a.dates[0]));
  for(const a of list)a.weight=a.score+.5*Math.min(3,list.filter(b=>b!==a&&span(a,b)<366).length);
@@ -85,13 +84,7 @@ export function ownTurns({own=[],chapters=[]},birth,ageAt){
   .sort((a,b)=>b.weight-a.weight||(a.dates[0]<b.dates[0]?-1:1)).slice(0,TURNS).sort((a,b)=>a.dates[0]<b.dates[0]?-1:1);
 }
 export const turnHead=(e,past,age)=>e.kind?(past?lived.chapters:chapterText.heads)[e.kind][e.at]:headOf(e.p,e.k,e.ang,past,age);
-const chapterNames={
- new:'İlerletilmiş Yeni Ay · Yeni dönem|Progressed New Moon · New chapter',
- first:'İlerletilmiş İlk Dördün · Karar ve inşa|Progressed First Quarter · Turning choice',
- full:'İlerletilmiş Dolunay · Görünür hasat|Progressed Full Moon · Clear harvest',
- last:'İlerletilmiş Son Dördün · Ayıklama|Progressed Last Quarter · Realignment',
- sun:'İlerletilmiş Güneş · Tavır değişimi|Progressed Sun · Shift in manner'
-};
+const chapterNames={new:'Yeni bir hayat bölümü|A new chapter of life',full:'Emeğin görünür olduğu dönem|The time your effort shows',sun:'Tavrının değiştiği dönem|The time your manner changes'};
 // One line under the title: which meeting this is and where in the chart it falls.
 export function contactName(e,c){
  const {name,kinds,areas,en}=c;
@@ -102,7 +95,7 @@ export function contactName(e,c){
 // A child is not told about love or a career, nor someone of eighty about a promotion.
 const fits=(k,age)=>age>=([18,17,3].includes(k)?18:12)&&age<=([17,18,19].includes(k)?70:90);
 const near=150; // days before and after the exact dates in which a period is felt
-export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}={}){
+export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
  const {t,en}=c;
  const phase=g=>!today?+g.at(-1).slice(0,4)<from?0:2:days(g.at(-1),today)>near?0:days(today,g[0])>near?2:1;
  const suits=(k,g)=>fits(k,Math.max(ageAt(g[0]),Math.min(ageAt(g.at(-1)),25)));
@@ -111,11 +104,10 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}
   return `<li${now?' class="now"':gone?' class="gone"':''}><strong>${t(age+' yaş','Age '+age)}</strong> ${[...new Set(g.map(d=>month(d,en)))].join(', ')}${now?` <b>${t('Şu an buradasın','You are here now')}</b>`:gone?` <b>${t('Geride kaldı','Behind you')}</b>`:''}</li>`;
  }).join('');
  const agesOf=b=>b.groups.map(g=>ageAt(g[0])).join(', ');
- const section=b=>`<section class="period" data-turn="${b.id}"><h4>${b.title}</h4><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p></section>`;
- const fold=b=>`<details data-turn="${b.id}"><summary><b>${t(agesOf(b)+' yaş','Age '+agesOf(b))}</b> · ${b.title}</summary><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p></details>`;
+ const section=b=>`<section class="period" data-turn="${b.id}"><h4>${b.title}</h4><small class="turn">${b.cap}</small><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p></section>`;
+ const fold=b=>`<details data-turn="${b.id}"><summary><b>${t(agesOf(b)+' yaş','Age '+agesOf(b))}</b> · ${b.title}</summary><small class="turn">${b.cap}</small><ul class="when">${chips(b.groups)}</ul><p>${b.text}</p></details>`;
  const more=(title,v,note='')=>v.length?`<details class="more"><summary>${title} (${v.length})</summary>${note&&`<p>${note}</p>`}<div class="folds">${v.map(fold).join('')}</div></details>`:'';
  const marks=[]; // what the year by year section points to
-
  // Blocks that would print the same text are joined.
  const gather=items=>{
   const blocks=new Map();
@@ -129,16 +121,16 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}
  // Personal turning points only — no generic age thresholds shared by everyone.
  const own=gather(ownTurns(turning,birth,ageAt).map(e=>{
   const past=!phase(e.dates),age=ageAt(e.dates[0]);
-  return {key:e.kind?e.kind+'-'+e.at:contactKey(e.p,e.k,e.ang,past,age),dates:e.dates,title:say(turnHead(e,past,age),en),was:say(turnHead(e,true,age),en),personal:true,
+  return {key:e.kind?e.kind+'-'+e.at:contactKey(e.p,e.k,e.ang,past,age),dates:e.dates,title:say(turnHead(e,past,age),en),was:say(turnHead(e,true,age),en),cap:contactName(e,c),personal:true,
    now:e.kind?chapterText.now[e.kind][e.at]:contactText(e.p,e.k,e.ang),past:e.kind?chapterText.past[e.kind][e.at]:contactText(e.p,e.k,e.ang,true,age)};
  }));
  const live=own.filter(b=>b.groups.some(g=>phase(g)===1)),ahead=own.filter(b=>!b.gone&&!live.includes(b)),past=own.filter(b=>b.gone).sort((a,b)=>a.groups.at(-1)[0]<b.groups.at(-1)[0]?1:-1);
  const recent=past[0]&&!live.length&&(!today||days(past[0].groups.at(-1).at(-1),today)<=365.25*6)?past.splice(0,1):[];
  const next=ahead.splice(0,2);
- const timeline=`<h3 class="band">${t('Öne çıkan konular','Highlighted themes')}</h3>`+
-  ([...recent,...live,...next].map(section).join('')||`<p>${t('Bu tarih aralığında yeni bir dönem görünmüyor.','No new period appears in this date range.')}</p>`)+
-  more(t('İlerideki dönemler','Later periods'),ahead)+
-  more(t('Geçmiş dönemler','Earlier periods'),past);
+ const timeline=`<h3 class="band">${t('Yalnız sana ait kırılmalar','Turning points that are yours alone')}</h3>`+
+  ([...recent,...live,...next].map(section).join('')||`<p>${t('Büyük dönüm noktalarını geride bıraktın. Aşağıda hepsini bir arada görürsün.','The great turning points are behind you. Below you see them all together.')}</p>`)+
+  more(t('Sonraki kırılmaların','Your later turning points'),ahead)+
+  more(t('Geride bıraktığın kırılmalar','The turning points behind you'),past);
  // Open doors
  const seen=new Set();
  const door=house=>{const h=birth.h[house<0?3:owner(birth.c[house])];if(seen.has(h))return '';seen.add(h);return ' '+say(doors[h-1],en)};
@@ -146,7 +138,28 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0,solar=[]}
   const x=k===18?birth.c[6]:k===19?birth.c[8]:k===20?birth.c[3]:birth.x[k];
   const groups=grouped(list.filter(([,p,q])=>p===5&&q===k).map(r=>r[0]),days).filter(g=>phase(g)&&suits(k,g));
   for(const dates of groups)marks.push({id:'door-'+k,dates,title:say(title,en),door:true});
-  return groups.length?{k,groups,title:say(title,en),text:`<ul class="when">${chips(groups)}</ul><p>${say(opens[k][sign(x)%4],en)}${house==null||k===18||k===3?'':door(house)}</p>`}:null;
+  return groups.length?{k,groups,title:say(title,en),text:`<ul class="when">${chips(groups)}</ul><p>${say(opens[k][sign(x)%4],en)}${house==null?'':door(house)}</p>`}:null;
  }).filter(Boolean).sort((a,b)=>a.groups[0][0]<b.groups[0][0]?-1:1).map((w,i)=>i?`<details data-key="${w.k}" data-turn="door-${w.k}"><summary><b>${t(agesOf(w)+' yaş','Age '+agesOf(w))}</b> · ${w.title}</summary>${w.text}</details>`:`<section class="period" data-key="${w.k}" data-turn="door-${w.k}"><h4>${w.title}</h4>${w.text}</section>`);
- return {marks,timeline,windows:windows.length?`<h3 class="band">${t('Konulara göre tarihler','Dates by topic')}</h3>${windows[0]}<div class="folds">${windows.slice(1).join('')}</div>`:''};
+ return {marks,timeline,windows:windows.length?`<h3 class="band">${t('Kapıların açıldığı yaşlar','The ages when doors open')}</h3>${windows[0]}<div class="folds">${windows.slice(1).join('')}</div>`:''};
+}
+
+const phaseIn=(g,today,from)=>!today?(+g.at(-1).slice(0,4)<from?0:2):days(g.at(-1),today)>near?0:days(today,g[0])>near?2:1;
+const ageSpan=(g,ageAt,t)=>{const a=ageAt(g[0]),z=ageAt(g.at(-1));return a===z?t(a+' yaş','Age '+a):t(a+'–'+z+' yaş','Ages '+a+'–'+z)};
+const monthSpan=(g,en)=>{const m=[...new Set(g.map(d=>month(d,en)))];return m.length>3?m[0]+' – '+m.at(-1):m.join(', ')};
+// The card at the top of the report: this birthday year and the turning point that is open or comes next.
+export function nowCard({solar,present,years,marks,today,ageAt,c}){
+ const {t,en}=c,ch=solar[present],yr=years[present];
+ if(!ch||!yr)return '';
+ const alive=!!today;
+ const live=marks.find(m=>m.own&&alive&&phaseIn(m.dates,today,ch.year)===1)||marks.find(m=>m.door&&alive&&phaseIn(m.dates,today,ch.year)===1);
+ const next=!live&&marks.filter(m=>phaseIn(m.dates,today,ch.year)>0).sort((a,b)=>a.dates[0]<b.dates[0]?-1:1)[0];
+ const pick=live||next;
+ const pill=pick
+  ?`<div class="nowRow"><span>${live?t('Şu an açık dönem','Open right now'):t('Sıradaki dönüm noktası','Next turning point')}</span>${pick.title===yr.title?'':`<b>${pick.title}</b>`}<small>${ageSpan(pick.dates,ageAt,t)} · ${monthSpan(pick.dates,en)}</small><button type="button" class="jumpTo" data-goto="${pick.id}">${t('Dönemi oku','Read this period')} →</button></div>`
+  :'';
+ return `<div class="nowHead"><span>${t('Şu an','Right now')}</span></div>
+  <div class="nowGrid">
+   <div class="nowRow"><span>${ch.year} · ${t(ch.age+' yaş','Age '+ch.age)}</span><b>${yr.title}</b><small>${t('Bu yaşının ana başlığı','Main theme of this birthday year')}</small><button type="button" class="jumpTo" data-year="${present}">${t('Bu yılı oku','Read this year')} →</button></div>
+   ${pill}
+  </div>`;
 }
