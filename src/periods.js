@@ -63,6 +63,7 @@ export function grouped(dates,days){
  return groups;
 }
 export const month=(s,en)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s.slice(0,10)+'T12:00:00Z'));
+export const date=(s,en)=>new Intl.DateTimeFormat(en?'en-GB':'tr-TR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s.slice(0,10)+'T12:00:00Z'));
 export const days=(a,b)=>(Date.parse(b.slice(0,10))-Date.parse(a.slice(0,10)))/864e5;
 // Every contact of a slow planet as one period with all its passes.
 export function periodsOf(rows){
@@ -114,7 +115,7 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
   for(const {key,dates,...b} of items){
    const gone=!phase(dates),id=key+(gone?'-g':'');
    if(!blocks.has(id))blocks.set(id,{id,gone,groups:[],...b,text:say(gone?b.past:b.now,en)});
-   blocks.get(id).groups.push(dates);marks.push({id,dates,title:b.title,was:b.was,own:b.personal});
+   blocks.get(id).groups.push(dates);marks.push({id,dates,title:b.title,was:b.was,own:b.personal,text:say(gone?b.past:b.now,en)});
   }
   return [...blocks.values()];
  };
@@ -137,7 +138,7 @@ export function periodRows(list,turning,birth,ageAt,c,{today='',from=0}={}){
  const windows=opening.map(([k,title,house])=>{
   const x=k===18?birth.c[6]:k===19?birth.c[8]:k===20?birth.c[3]:birth.x[k];
   const groups=grouped(list.filter(([,p,q])=>p===5&&q===k).map(r=>r[0]),days).filter(g=>phase(g)&&suits(k,g));
-  for(const dates of groups)marks.push({id:'door-'+k,dates,title:say(title,en),door:true});
+  for(const dates of groups)marks.push({id:'door-'+k,dates,title:say(title,en),door:true,text:say(opens[k][sign(x)%4],en)});
   return groups.length?{k,groups,title:say(title,en),text:`<ul class="when">${chips(groups)}</ul><p>${say(opens[k][sign(x)%4],en)}${house==null?'':door(house)}</p>`}:null;
  }).filter(Boolean).sort((a,b)=>a.groups[0][0]<b.groups[0][0]?-1:1).map((w,i)=>i?`<details data-key="${w.k}" data-turn="door-${w.k}"><summary><b>${t(agesOf(w)+' yaş','Age '+agesOf(w))}</b> · ${w.title}</summary>${w.text}</details>`:`<section class="period" data-key="${w.k}" data-turn="door-${w.k}"><h4>${w.title}</h4>${w.text}</section>`);
  return {marks,timeline,windows:windows.length?`<h3 class="band">${t('Kapıların açıldığı yaşlar','The ages when doors open')}</h3>${windows[0]}<div class="folds">${windows.slice(1).join('')}</div>`:''};

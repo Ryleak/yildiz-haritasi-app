@@ -43,9 +43,9 @@ function show(){
  if(guard){
   const box=document.createElement('div');box.className='findGuard';
   const copy={
-   life:T('Doğum haritası ölüm ya da yaşam süresi hakkında öngörü vermez. Bunun yerine hayatındaki gerçek dönüşüm ve kırılma yıllarına bakabilirsin.','A birth chart never predicts death or lifespan. Instead, you can explore the real turning points and chapters of your life.'),
-   family:T('Doğum haritası kaç çocuğun olacağını ya da hamilelik tarihini belirlemez. Bunun yerine yuva kurma, aile sıcaklığı ve ebeveynlik dönemlerine bakabilirsin.','A birth chart never fixes a child count or predicts pregnancy. Instead, you can read your home, family and parenting windows.'),
-   health:T('Doğum haritası tıbbi tanı koymaz ve hastalık öngörüsü vermez. Sağlık kararları için hekime danış; haritanda ise yoğun çalışma ve dinlenme dönemlerini inceleyebilirsin.','A birth chart is not medical advice and does not predict illness. Consult a doctor for health matters, and use your chart for personal timing.')
+   life:T('Doğum haritası ölüm ya da yaşam süresi hakkında öngörü vermez. Hayatındaki gerçek dönüşüm ve kırılma yılları yaş dönemlerinde yazar.','A birth chart never predicts death or lifespan. The real turning points of your life are in your life periods.'),
+   family:T('Doğum haritası kaç çocuğun olacağını ya da hamilelik tarihini belirlemez. Yuva kurma ve aile dönemleri, kapıların açıldığı yaşlarda yazar.','A birth chart never fixes a child count or predicts pregnancy. Your home and family periods are among the ages when doors open.'),
+   health:T('Doğum haritası tıbbi tanı koymaz ve hastalık öngörüsü vermez. Sağlık konusunda söz hekimindir.','A birth chart is not medical advice and does not predict illness. Health matters belong to a doctor.')
   }[guard];
   box.innerHTML=`<p>${copy}</p><div class="findChips"></div>`;
   const chips=box.querySelector('.findChips');

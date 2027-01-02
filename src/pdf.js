@@ -39,6 +39,8 @@ export function collect(root){
   if(el.matches('ul')){items.push({kind:'when',text:[...el.children].map(x=>clean(x.textContent)).join('\n')});continue}
   if(el.closest('.breaks')&&el.tagName==='SMALL')continue;
   if(el.matches('.breaks button')){items.push({kind:'own',text:[...el.childNodes].map(x=>clean(x.textContent)).filter(Boolean).join(' · ')});continue}
+  // Any other button only moves the reader. In a house it says where the planet was told, so its words stay.
+  if(el.matches('button[data-goto]')){if(el.closest('#houses'))items.push({kind:'p',text:clean(el.textContent.replace(/[↑→]/g,''))});continue}
   if(el.matches('[data-year]')){items.push({kind:'row',text:[...el.children].map(x=>clean(x.textContent)).join('   ')});continue}
   if(el.tagName==='SUMMARY'){
    const small=el.querySelector('small');
@@ -49,11 +51,11 @@ export function collect(root){
   const text=clean(el.textContent);
   if(!text)continue;
   if(el.closest('#yearText')&&!items.some(x=>x.year))items.push({kind:'label',year:true,text:clean(root.querySelector('#year').selectedOptions[0].textContent)});
-  items.push({kind:el.closest('.folds')&&el.tagName==='H4'?'':el.classList.contains('own')?'own':el.tagName.toLowerCase(),text});
+  items.push({kind:el.closest('.folds')&&!el.closest('#houses')&&el.tagName==='H4'?'':el.classList.contains('own')?'own':el.tagName.toLowerCase(),text});
  }
  return items.filter(x=>x.kind&&x.text);
 }
-const styles={h2:[46,750,1.2,64,16,'#bc272d'],label:[34,700,1.3,40,6,'#20242a'],h3:[32,700,1.3,34,2,'#20242a'],h4:[27,700,1.35,18,0,'#20242a'],small:[22,500,1.4,0,4,'#5d656e'],when:[24,600,1.5,4,4,'#bc272d'],row:[24,500,1.65,0,0,'#20242a'],p:[26,430,1.56,8,8,'#20242a'],own:[26,700,1.5,2,8,'#20242a']};
+export const styles={h2:[46,750,1.2,64,16,'#bc272d'],label:[34,700,1.3,40,6,'#20242a'],h3:[32,700,1.3,34,2,'#20242a'],h4:[27,700,1.35,18,0,'#20242a'],small:[22,500,1.4,0,4,'#5d656e'],when:[24,600,1.5,4,4,'#bc272d'],row:[24,500,1.65,0,0,'#20242a'],p:[26,430,1.56,8,8,'#20242a'],own:[26,700,1.5,2,8,'#20242a']};
 // The wheel on paper. Its colours are fixed here: a dark theme or a browser that recolours pages must not reach the file.
 const ink={fill:'#20242a','font-size':14,'font-weight':550,'text-anchor':'middle','dominant-baseline':'central'};
 const wheelRules=[

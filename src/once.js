@@ -32,12 +32,3 @@ export function once(){
   return b.slice(0,Math.max(Math.min(KEEP,b.length),b.length-(a.length-cut))).join(' ');
  };
 }
-// The part of life is told by the first planet there. Love, work and money have their own section,
-// and a planet in the house that matches its sign has already said the same thing through the sign, as has the ruler of the Ascendant in the first.
-export function housesTold(paths,signs,ruler){
- const told=new Set([2,7,10,paths[1]+1,paths[6]+1]);
- return (p,h)=>{
-  if(told.has(h)||signs[p]+1===h||h===1&&p===ruler)return true;
-  told.add(h);return false;
- };
-}

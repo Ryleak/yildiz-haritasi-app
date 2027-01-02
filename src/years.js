@@ -1,17 +1,16 @@
 // One year of life, from one birthday to the next. What makes it personal: the planet that rules the year,
-// the houses of the Sun and the Moon on the birthday, and the slow planets that meet the chart in those months.
+// the house of the Sun on the birthday, and the slow planets that meet the chart in those months.
 import {main} from './year-main.js';
-import {moods} from './year-moon.js';
-import {contactKey,contactName,contactText,headOf,isDoor,month,periodsOf} from './periods.js';
+import {houseName} from './houses.js';
+import {contactKey,contactName,contactText,date,headOf,isDoor,periodsOf} from './periods.js';
 import {owner,sign} from './evidence.js';
 const say=(v,en)=>v.split('|')[+en];
 // Each year of life moves one sign on from the Ascendant. The ruler of that sign rules the year.
 export const rulerOfYear=(b,age)=>owner((sign(b.x[16])+age)%12*30);
 export const yearMain=(b,ch,en)=>say(main[rulerOfYear(b,ch.age)][ch.h[0]-1],en);
-export const yearMood=(ch,en)=>say(moods[ch.h[1]-1][sign(ch.x[1])%4],en);
 const planet={5:1.5,6:3,7:4.5,8:4,9:5},point={0:1.5,1:1.5,16:1.5,17:1.5};
 const contact=ang=>ang===0?1.3:ang===120?.8:1.15;
-export const SHOWN=2,LOOKED_BACK=2;
+export const SHOWN=3,LOOKED_BACK=2;
 // The strongest meetings of every year. Each text is told once: a meeting that returns only names the place where it was told.
 export function yearEvents(solar,rows,turns,marks,b,start){
  const own=new Set(turns.filter(e=>!e.kind).map(e=>[e.p,e.k,e.ang,e.dates[0]].join()));
@@ -50,33 +49,45 @@ export function yearNames(solar,box,marks,start,{en,areas}){
  }
  return names;
 }
-// Readings of all years. Turning points are named here and told once, in their own section.
+// The exact days on which a meeting is complete. One day is its peak; several days are its course.
+const course=[['Doruk günü|The peak'],['Başlar|It begins','Sonuçlanır|It is settled'],['Konu açılır|The subject opens','Geri döner|It returns','Sonuçlanır|It is settled']];
+export function passes(dates,en){
+ const list=[...new Set(dates.map(d=>d.slice(0,10)))],words=course[Math.min(list.length,3)-1];
+ return `<ul class="when">${list.map((d,i)=>`<li><strong>${date(d,en)}</strong> ${say(words[!i?0:i===list.length-1?words.length-1:1],en)}</li>`).join('')}</ul>`;
+}
+// Readings of all years. Each year opens with its subject and then goes through its breaks by exact date.
+// Turning points are named here and told once, in their own section.
 export function yearRows(solar,rows,turns,marks,b,start,c){
  const {t,en,areas,name}=c,capital=s=>s[0].toLocaleUpperCase(en?'en':'tr')+s.slice(1);
- const box=yearEvents(solar,rows,turns,marks,b,start),felt=new Map(),names=yearNames(solar,box,marks,start,c),mains=new Map();
- // A reading of feelings shared by several years stands in the present year, or else in the year with the least to tell.
- const told=i=>box[i].filter(e=>!e.told).length;
- solar.forEach((ch,i)=>{if(ch.year<start)return;const text=yearMood(ch,en),kept=felt.get(text);if(kept===undefined||solar[kept].year!==start&&told(i)<told(kept))felt.set(text,i)});
+ const box=yearEvents(solar,rows,turns,marks,b,start),names=yearNames(solar,box,marks,start,c),mains=new Map();
  solar.forEach((ch,i)=>{const text=yearMain(b,ch,en);if(ch.year>=start&&!mains.has(text))mains.set(text,i)});
  return solar.map((ch,i)=>{
-  const past=ch.year<start,end=solar[i+1]?.date||String(ch.year+1)+ch.date.slice(4);
-  const here=marks.filter(m=>m.dates.some(d=>d>=ch.date&&d<end)).filter((m,n,v)=>v.findIndex(x=>x.id===m.id)===n),breaks=here.filter(m=>m.own);
-  const link=list=>list.map(m=>`<button type="button" data-goto="${m.id}">${past&&m.was||m.title}</button>`).join('');
-  const block=(head,links)=>links&&`<div class="breaks"><p><b>${head}</b></p>${links}</div>`;
-  const area=capital(areas[ch.h[0]-1]),mood=capital(areas[ch.h[1]-1]);
-  const part=(head,small,text)=>`<section class="portrait"><h3>${head}</h3><small>${small}</small><p>${text}</p></section>`;
-  const headline=(e,gone=past,age=ch.age)=>say(headOf(e.p,e.k,e.ang,gone,age),en),when=e=>[...new Set(e.dates.map(d=>month(d,en)))].join(', ');
-  const fresh=box[i].filter(e=>!e.told),events=fresh.map(e=>part(headline(e),when(e)+' · '+contactName(e,c),say(contactText(e.p,e.k,e.ang,past,ch.age),en)).replace('<section','<section data-event'));
-  const again=box[i].filter(e=>e.told).map(e=>`<button type="button" ${e.told.turn?`data-goto="${e.told.turn}"`:`data-year="${e.told.year}"`}>${e.told.head||headline(e.told.of,solar[e.told.year].year<start,solar[e.told.year].age)}<small>${when(e)} · ${e.told.turn?t('Yorumu yaş dönemlerinde','Its reading is in your turning points'):t('Yorumu '+solar[e.told.year].year+' yılında','Its reading is in '+solar[e.told.year].year)}</small></button>`);
-  const feeling=yearMood(ch,en),main=yearMain(b,ch,en);
-  if(!past&&mains.get(main)!==i)again.unshift(`<button type="button" data-year="${mains.get(main)}">${t('Yılın ana konusu','The main subject of the year')}: ${areas[ch.h[0]-1]}<small>${t('Yorumu '+solar[mains.get(main)].year+' yılında','Its reading is in '+solar[mains.get(main)].year)}</small></button>`);
-  if(!past&&felt.get(feeling)!==i)again.push(`<button type="button" data-year="${felt.get(feeling)}">${t('Duyguların','Your feelings')}: ${areas[ch.h[1]-1]}<small>${t('Yorumu '+solar[felt.get(feeling)].year+' yılında','Its reading is in '+solar[felt.get(feeling)].year)}</small></button>`);
-  const feels=!past&&felt.get(feeling)===i?part(t('Duyguların','Your feelings'),mood,feeling):'';
-  return {past,mark:breaks.length>0,title:names[i],
-   html:block(past?t('O yıl bir kırılma yaşadın','You lived a turning point that year'):t('Bu yıl bir kırılma yılıdır','This is a year of a turning point'),link(breaks))+
-    block(t('Bu yıl açılan kapı','A door that opens this year'),link(here.filter(m=>m.door)))+
-    (past?`<p class="look">${ch.age<18?'':t(`O yıl gündeminin ilk sırasında şu konu vardı: ${areas[ch.h[0]-1]}.`,`That year this subject came first for you: ${areas[ch.h[0]-1]}.`)}${fresh.length?' '+t('Aşağıdakileri o günlerde yaşadıklarınla karşılaştır.','Compare what follows with what you lived in those days.'):''}</p>`+events.join(''):
-     (mains.get(main)!==i?'':part(t('Yılın ana konusu','The main subject of the year'),area+' · '+t('Yılın gezegeni: ','Planet of the year: ')+name[rulerOfYear(b,ch.age)],main))+events.join('')+feels)+
-    block(past?t('O yıl yeniden yaşadığın konular','Subjects that returned that year'):t('Bu yıl yeniden önüne gelen konular','Subjects that return this year'),again.join(''))};
+  const past=ch.year<start,end=solar[i+1]?.date||String(ch.year+1)+ch.date.slice(4),inside=d=>d>=ch.date&&d<end;
+  const here=marks.filter(m=>m.dates.some(inside)).filter((m,n,v)=>v.findIndex(x=>x.id===m.id)===n);
+  const area=capital(areas[ch.h[0]-1]),first=e=>e.dates.find(inside)||e.dates[0];
+  const headline=(e,gone=past,age=ch.age)=>say(headOf(e.p,e.k,e.ang,gone,age),en),when=e=>[...new Set(e.dates.filter(inside).map(d=>date(d,en)))].join(', ');
+  // A text told elsewhere is named with its days and its first sentence, so the year can be read on its own.
+  const gist=text=>{if(!text)return '';return `<span>${text.split(/(?<=[.!])\s/)[0]}</span>`};
+  const row=(goal,head,small,text)=>`<button type="button" ${goal}>${head}<small>${small}</small>${gist(text)}</button>`;
+  const items=[
+   ...here.map(m=>({at:first(m),row:row(`data-goto="${m.id}"`,past&&m.was||m.title,`${when(m)} · ${m.own?t('Büyük kırılma','Major turning point'):t('Açılan kapı','Open door')} · ${t('tamamı yaş dönemlerinde','in full in your turning points')}`,m.text)})),
+   ...box[i].map(e=>({at:first(e),
+    row:e.told&&row(e.told.turn?`data-goto="${e.told.turn}"`:`data-year="${e.told.year}"`,e.told.head||headline(e.told.of,solar[e.told.year].year<start,solar[e.told.year].age),`${when(e)} · ${e.told.turn?t('tamamı yaş dönemlerinde','in full in your turning points'):t('tamamı '+solar[e.told.year].year+' yılında','in full in '+solar[e.told.year].year)}`,say(contactText(e.p,e.k,e.ang,past,ch.age),en)),
+    text:!e.told&&`<section class="portrait" data-event><h3>${headline(e)}</h3><small>${contactName(e,c)}${e.k<16?' · '+houseName(b.h[e.k],en):''}</small>${passes(e.dates,en)}<p>${say(contactText(e.p,e.k,e.ang,past,ch.age),en)}</p></section>`}))
+  ].sort((x,y)=>x.at<y.at?-1:1);
+  // Neighbouring rows share one box.
+  let list='',open=false;
+  for(const x of items){
+   if(!!x.row!==open){list+=open?'</div>':'<div class="breaks">';open=!open}
+   list+=x.row||x.text;
+   if(!x.row)open=false;
+  }
+  if(open)list+='</div>';
+  const main=yearMain(b,ch,en),home=mains.get(main);
+  const subject=past?'':home===i?`<section class="portrait"><h3>${t('Yılın ana konusu','The main subject of the year')}</h3><small>${area} · ${t('Yılın gezegeni: ','Planet of the year: ')+name[rulerOfYear(b,ch.age)]}</small><p>${main}</p></section>`:
+   `<div class="breaks">${row(`data-year="${home}"`,`${t('Yılın ana konusu','The main subject of the year')}: ${areas[ch.h[0]-1]}`,t('Tamamı '+solar[home].year+' yılında','In full in '+solar[home].year),main)}</div>`;
+  const empty=past&&ch.age>=18?t(`O yıl gündeminin ilk sırasında şu konu vardı: ${areas[ch.h[0]-1]}.`,`That year this subject came first for you: ${areas[ch.h[0]-1]}.`):t('Haritanda bu yıla düşen keskin bir tarih yok.','No sharp date falls in this year in your chart.');
+  return {past,mark:here.some(m=>m.own),title:names[i],
+   html:subject+(items.length?`<h3 class="band">${past?t('O yılın kırılımı','That year, date by date'):t('Yılın kırılımı','The year, date by date')}</h3>${list}`:`<p class="look">${empty}</p>`)};
  });
 }
