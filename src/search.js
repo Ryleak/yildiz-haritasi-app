@@ -3,7 +3,9 @@ export const fold=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('N
 const flat=s=>' '+fold(s).replace(/[^a-z0-9]+/g,' ').trim()+' ';
 // Words people type that the title itself does not contain.
 export const extra={
- uclu:'kişilik karakter character',gezegenler:'gezegen planet',acilar:'açı kare üçgen kavuşum karşıt aspect',gecisler:'yaş kırılma dönem period turning point',yillar:'yıl year',dunya:'şehir ülke taşınma yurt dışı city country',match:'uyum sinastri sevgili eş arkadaş ilişki uyumu compatibility synastry partner match',yontem:'derece hesap method',
+ uclu:'kişilik karakter character',gezegenler:'gezegen planet',golge:'huysuz olumsuz kötü kusur karanlık zayıf negative flaws dark',evler:'ev evler house houses',
+ ev2:'para kazanç money',ev3:'kardeş komşu okul sibling',ev4:'anne baba aile yuva mother father family',ev5:'aşk çocuk hobi flört love children hobby',ev6:'iş düzen sağlık work routine',ev7:'evlilik eş ortak marriage spouse',ev8:'miras borç cinsellik tutku inheritance debt',ev9:'yurt dışı üniversite inanç abroad university faith',ev10:'kariyer meslek ün career fame',ev11:'arkadaş dost hayal friends dreams',ev12:'yalnızlık rüya sır solitude secrets',
+ g0:'inat ego gurur stubborn pride',g1:'küs alıngan üzgün sad',g4:'öfke sinir kavga anger',g3:'kıskançlık aşk jealousy',g2:'laf söz kırıcı words',g16:'ilk izlenim first impression',acilar:'açı kare üçgen kavuşum karşıt aspect',gecisler:'yaş kırılma dönem period turning point',yillar:'yıl year',dunya:'şehir ülke taşınma yurt dışı city country',match:'uyum sinastri sevgili eş arkadaş ilişki uyumu compatibility synastry partner match',yontem:'derece hesap method',
  love:'aşk sevgi sevgili evlilik evlen evlenme eş partner ilişki flört ayrılık boşanma love marriage partner relationship dating breakup divorce',
  work:'iş meslek kariyer patron yönetici çalışma job career boss profession',
  money:'para maaş borç kazanç gelir harcama money salary debt income',

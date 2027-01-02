@@ -87,13 +87,13 @@ async function paint(){
 function open(kind){
  labels();$('shareCard').hidden=kind!=='card';$('sharePicture').hidden=true;$('sharePicture').removeAttribute('src');
  $('shareTitle').textContent=kind==='card'?T('Kartın','Your card'):T('PDF raporun','Your PDF report');
- $('shareHint').textContent=kind==='card'?T('Kartta doğum tarihin, saatin ve yerin yazmaz.','Your birth date, time and place are not on the card.'):T('Dosyada doğum tarihin, saatin ve yerin de yazar. Paylaşırken bunu göz önünde tut.','The file also contains your birth date, time and place. Keep this in mind when you share it.');
+ $('shareHint').textContent=kind==='card'?T('Kartta doğum tarihin, saatin ve yerin yazmaz.','Your birth date, time and place are not on the card.'):T('Dosyada doğum tarihin, saatin ve yerin de yazar.','The file also contains your birth date, time and place.');
  if(!$('share').open)$('share').showModal();
 }
 export function openCustomCard(data){
  card={title:data.title,kicker:data.kicker,text:excerpt(data.text),figure:data.figure||'star',tone:data.tone||'night',mood:data.mood||'happy'};
  $('shareNameRow').hidden=!latest()?.profile?.who;
- const text=card.title+'. '+T('Benim haritam böyle diyor. Seninkini de çıkar.','That is what my chart says. Get yours too.');
+ const text=card.title+'. '+T('Benim haritam böyle diyor. Seninki de burada.','That is what my chart says. Yours is here too.');
  $('shareWhatsapp').href='https://wa.me/?text='+encodeURIComponent(text+' '+link());
  $('shareX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(link());
  $('shareLinkedin').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(link());
@@ -111,7 +111,7 @@ export async function openPdf(){
   const name=$('chartTitle').textContent,plain=T('Doğum haritan','Natal chart'),title=name===plain?name:name+T(' · Doğum haritası',' · Natal chart'),blob=await makePdf($('text'),{
    title,info:$('birthInfo').textContent,brand:brand(),site:site(),link:link(),look:zodiacLook(sign(sky.natal[1].x[0])),
    three:[...$('bigThree').children].map(a=>['span','b'].map(q=>a.querySelector(q).textContent)),
-   note:T('Bu rapor eğlence ve kendini tanıma içindir. Sağlık, hukuk ve para konusunda karar vermek için kullanılmaz.','This report is for enjoyment and self-knowledge. Do not use it to decide on health, legal or money matters.')
+   note:T('Bu rapor eğlence ve kendini tanıma içindir. Sağlık, hukuk ve para konusunda karar vermek için kullanılmaz.','This report is for enjoyment and self-knowledge. It is not used to decide on health, legal or money matters.')
   },n=>{if(turn!==ticket)throw Error('cancelled');say(T(`PDF hazırlanıyor… ${n}. sayfa`,`Preparing the PDF… page ${n}`))});
   if(turn!==ticket)return;
   file=new File([blob],slug(brand()+'-'+(profile.who||T('raporum','report')))+'.pdf',{type:'application/pdf'});

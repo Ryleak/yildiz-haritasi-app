@@ -36,7 +36,7 @@ Doğum tarihini, saatini ve yerini gir. Uygulama haritanı tarayıcında hesapla
 | **Doğum saatini bulma** | Saatini bilmeyenler için, hayatındaki olayların tarihlerinden en uygun üç saat. |
 | **Gezegenler, evler ve açılar** | On gezegen, hayatının on iki alanı, içindeki uyum ve çatışmalar. |
 | **Yaş dönemlerin** | Hayatını tek çizgide gösteren yaşam çizgisi, yalnız sana ait kırılmalar, herkesin geçtiği yaş eşikleri, şu an nerede olduğun ve kapıların açıldığı yaşlar. |
-| **Yıl yıl hayatın** | Önündeki yılların ana konusu, tarihli olayları ve duyguları; on beş yaşından bugüne yaşadığın yıllar ve kırılmaları. |
+| **Yıl yıl hayatın** | Önündeki yılların ana konusu ve gün gün kırılımı; on beş yaşından bugüne yaşadığın yıllar ve kırılmaları. |
 | **Şehirlerin** | 30 şehir arasından aşk, kariyer, eğitim ve yuva için sana en uygun olanlar. |
 
 Yorumlar dolu paragraflar hâlindedir. Dereceler ve hesaplar rapor sonundaki “Hesap ayrıntısı” bölümündedir.
@@ -88,7 +88,7 @@ Ardından <http://127.0.0.1:4217/> adresini aç. Dosyayı doğrudan açmak çal�
 | `src/engine.js`, `src/worker.js` | Astronomik hesap |
 | `src/analysis.js`, `src/guide.js` | Raporun ve çemberlerin kurulması |
 | `src/card.js`, `src/pdf.js`, `src/share.js` | Paylaşım kartları ve PDF rapor |
-| `src/*-readings.js`, `src/aspects-*.js`, `src/houses-*.js`, `src/placements.js`, `src/points.js`, `src/sun-moon.js`, `src/life.js`, `src/years.js`, `src/*-text.js` | Yorum metinleri |
+| `src/*-readings.js`, `src/aspects-*.js`, `src/depth.js`, `src/shadow.js`, `src/houses.js`, `src/house-signs.js`, `src/placements.js`, `src/points.js`, `src/sun-moon.js`, `src/life.js`, `src/years.js`, `src/*-text.js` | Yorum metinleri |
 | `tests/` | Hesap, metin doluluğu ve tekrar testleri |
 | `data.py` | Şehir dizinini güncelleyen betik |
 
