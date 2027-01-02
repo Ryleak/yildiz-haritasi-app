@@ -3,7 +3,7 @@ export const fold=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('N
 const flat=s=>' '+fold(s).replace(/[^a-z0-9]+/g,' ').trim()+' ';
 // Words people type that the title itself does not contain.
 export const extra={
- uclu:'kişilik karakter character',gezegenler:'gezegen planet',acilar:'açı kare üçgen kavuşum karşıt aspect',gecisler:'yaş kırılma dönem period turning point',yillar:'yıl year',dunya:'şehir ülke taşınma yurt dışı city country',uyum:'uyum sinastri sevgili eş arkadaş ilişki uyumu compatibility synastry partner match',yontem:'derece hesap method',
+ uclu:'kişilik karakter character',gezegenler:'gezegen planet',acilar:'açı kare üçgen kavuşum karşıt aspect',gecisler:'yaş kırılma dönem period turning point',yillar:'yıl year',dunya:'şehir ülke taşınma yurt dışı city country',match:'uyum sinastri sevgili eş arkadaş ilişki uyumu compatibility synastry partner match',yontem:'derece hesap method',
  love:'aşk sevgi sevgili evlilik evlen evlenme eş partner ilişki flört ayrılık boşanma love marriage partner relationship dating breakup divorce',
  work:'iş meslek kariyer patron yönetici çalışma job career boss profession',
  money:'para maaş borç kazanç gelir harcama money salary debt income',

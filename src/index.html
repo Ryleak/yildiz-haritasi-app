@@ -18,8 +18,7 @@
 <header id="baslangic">
 <button id="menu" class="round" hidden aria-label="Bölümler" aria-controls="rail" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
 <a class="brand" href="#baslangic"><img src="./star.svg" width="35" height="35" alt="">Yıldız Haritası</a><span id="here" aria-hidden="true"></span>
-<div class="spacer"></div><button id="find" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Ara</button><button id="catalogBtn" type="button">Burçlar</button><button id="language" type="button">EN</button>
-<button id="info">Nasıl çalışır</button>
+<div class="spacer"></div><button id="find" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Ara</button><button id="catalogBtn" type="button" data-page="guide">Burçlar</button><button id="matchBtn" type="button" data-page="match">Eş uyumu</button><button id="language" type="button">EN</button>
 <button class="round" id="theme" aria-label="Koyu tema" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.4a9 9 0 1 0 10.5 10.6Z"/></svg></button>
 </header>
 <main id="entry">
@@ -29,7 +28,7 @@
 <form id="birthForm" autocomplete="off">
 <label>Adın <small>İsteğe bağlı</small><input id="who" placeholder="Örneğin Deniz" maxlength="45"></label>
 <div class="when-field" role="group" aria-labelledby="dayLabel"><span id="dayLabel">Doğum tarihi</span><div class="dates"><select id="birthDay" aria-label="Gün" required></select><select id="birthMonth" aria-label="Ay" required></select><input id="birthYear" aria-label="Yıl" placeholder="Yıl" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div></div>
-<div class="when-field" role="group" aria-labelledby="timeLabel"><span id="timeLabel">Doğum saati</span><div class="times"><select id="birthHour" aria-label="Saat" required></select><b aria-hidden="true">:</b><select id="birthMinute" aria-label="Dakika" required></select></div></div>
+<div class="when-field" role="group" aria-labelledby="timeLabel"><span id="timeLabel">Doğum saati</span><div class="times"><select id="birthHour" aria-label="Saat" required></select><b aria-hidden="true">:</b><select id="birthMinute" aria-label="Dakika" required></select></div><a class="sideLink" href="#saat" data-page="time">Doğum saatimi bilmiyorum, bul</a></div>
 <div id="homeField"></div>
 <div id="zoneInfo" class="hint"></div>
 <label id="foldRow" hidden>Bu saat iki kez yaşanmış. Birini seç<select id="fold"></select></label>
@@ -47,7 +46,9 @@
 </form></div>
 <div id="example"><div id="sampleChart" aria-hidden="true"></div><button id="demo" disabled>Örnek haritayı incele <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button><strong>Mustafa Kemal Atatürk</strong><small>4 Ocak 1881 · 11.33 · Selanik</small><small>Kesin doğum kaydı yok. Tarih ve saat varsayılmıştır.</small></div>
 </main>
-<main id="guideView" hidden></main>
+<main id="guideView" class="page" hidden></main>
+<main id="matchView" class="page" hidden></main>
+<main id="timeView" class="page" hidden></main>
 <div id="output" hidden>
 <button id="veil" aria-label="Menüyü kapat"></button>
 <aside id="rail"><nav id="links" aria-label="Harita bölümleri"></nav><div class="railtools"><button id="edit">Bilgileri düzenle</button><button id="reset">Yeni harita</button></div></aside>
@@ -56,7 +57,7 @@
 <h1 id="chartTitle" tabindex="-1"></h1>
 <p id="birthInfo"></p>
 <div id="bigThree"></div>
-<nav class="skylinks" aria-label="Kısa yollar"><a href="#uclu">Kişiliğin</a><a href="#hayat">Aşk, iş ve para</a><a href="#gezegenler">Gezegenlerin</a><a href="#gecisler">Yaş dönemlerin</a><a href="#yillar">Yıl yıl hayatın</a><a href="#dunya">Şehirlerin</a></nav>
+<nav class="skylinks" aria-label="Kısa yollar"><a href="#uclu">Kişiliğin</a><a href="#hayat">Aşk, iş ve para</a><a href="#gezegenler">Gezegenlerin</a><a href="#gecisler">Yaş dönemlerin</a><a href="#yillar">Yıl yıl hayatın</a><a href="#dunya">Şehirlerin</a><a href="#uyum" data-page="match">Eş uyumu</a></nav>
 <div id="overview"></div>
 <div class="actions"><button id="shareTop">Kartını paylaş</button><button id="pdf">PDF indir</button><button id="copy">Özeti kopyala</button><small id="feedback" role="status"></small></div>
 <div id="nowCard" hidden></div>
@@ -68,10 +69,9 @@
 <h2 id="gecisler">Yaş dönemlerin</h2><p id="period"></p><div id="lifeline"></div><div id="timeline"></div><div id="windows"></div>
 <h2 id="yillar">Yıl yıl hayatın</h2><p id="yearIntro"></p><div id="returns"></div>
 <h2 id="dunya">Şehirlerin</h2><p id="citiesInfo"></p><div id="themes"></div><div id="atlas"></div>
-<h2 id="uyum">Biriyle uyumun</h2><p id="synastryInfo"></p><div id="synastry"></div>
 <h2 id="yontem">Hesap ve yöntem</h2><details class="tech"><summary>Hesap ayrıntısı</summary><p id="coordinates"></p><div id="calculation"></div><h3>Bütün geçişlerin takvimi</h3><div id="trRows"></div><div id="references"></div></details>
 </article></main><button id="up" type="button" class="round" aria-label="Başa dön"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button></div>
-<footer><span>Sembolik yorumlar bilimsel öngörü değildir.</span><div class="footAuthor"><strong>Muhammed AK</strong><a href="https://www.instagram.com/muhammmedak" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/in/muhammed-ak" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/Ryleak" target="_blank" rel="noopener noreferrer">GitHub</a></div><div class="footMeta"><a href="https://github.com/Ryleak/yildiz-haritasi-app" target="_blank" rel="noopener noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></div></footer>
+<footer><span>Sembolik yorumlar bilimsel öngörü değildir.</span><div class="footAuthor"><strong>Muhammed AK</strong><a href="https://www.instagram.com/muhammmedak" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/in/muhammed-ak" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/Ryleak" target="_blank" rel="noopener noreferrer">GitHub</a></div><div class="footMeta"><button id="info" type="button">Nasıl çalışır</button><a href="https://github.com/Ryleak/yildiz-haritasi-app" target="_blank" rel="noopener noreferrer">Kaynak kodu</a><a href="./LICENSE.txt">AGPL 3.0</a></div></footer>
 <dialog id="help"><form method="dialog"><button>Kapat</button></form><h2>Nasıl çalışır</h2><div id="about"></div></dialog>
 <dialog id="finder" aria-label="Raporda ara"><div class="findbar"><input id="findText" type="search" enterkeyhint="search" autocomplete="off" aria-label="Raporda ara"><button id="findClose" type="button">Kapat</button></div><p id="findNote" role="status"></p><div id="findList"></div></dialog>
 <dialog id="share" aria-labelledby="shareTitle"><button id="shareClose" class="round"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><h2 id="shareTitle"></h2>

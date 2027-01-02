@@ -32,6 +32,8 @@ Doğum tarihini, saatini ve yerini gir. Uygulama haritanı tarayıcında hesapla
 |---|---|
 | **Kişiliğin** | Güneş, Ay ve Yükselen burcun; nasıl biri olduğun ve insanların seni nasıl gördüğü. |
 | **Aşk, iş, para ve eğitim** | Hayatın dört büyük konusunda neye yatkın olduğun ve nerede zorlandığın. |
+| **Eş uyumu** | İki kişinin haritasını karşılaştıran ayrı sayfa. |
+| **Doğum saatini bulma** | Saatini bilmeyenler için, hayatındaki olayların tarihlerinden en uygun üç saat. |
 | **Gezegenler, evler ve açılar** | On gezegen, hayatının on iki alanı, içindeki uyum ve çatışmalar. |
 | **Yaş dönemlerin** | Hayatını tek çizgide gösteren yaşam çizgisi, yalnız sana ait kırılmalar, herkesin geçtiği yaş eşikleri, şu an nerede olduğun ve kapıların açıldığı yaşlar. |
 | **Yıl yıl hayatın** | Önündeki yılların ana konusu, tarihli olayları ve duyguları; on beş yaşından bugüne yaşadığın yıllar ve kırılmaları. |

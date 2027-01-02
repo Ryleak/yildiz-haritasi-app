@@ -7,7 +7,7 @@ const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 const site=()=>location.host+location.pathname.replace(/\/(index\.html)?$/,'');
 const link=()=>location.origin+location.pathname+(en?'?lang=en':'');
 const brand=()=>T('Yıldız Haritası','Natal Chart');
-const blocks='#overview,.portrait,.period,#cityReading,#timeline .folds>details,#windows .folds>details,.syncTop';
+const blocks='#overview,.portrait,.period,#cityReading,#timeline .folds>details,#windows .folds>details';
 const subjects={love:['heart','love','love'],work:['peak','earth','brave'],money:['gem','gold','wow']};
 const doors={18:['heart','love','love'],17:['peak','earth','brave'],3:['heart','love','wink'],20:['home','gold','happy'],19:['plane','air','happy'],5:['sprout','earth','happy']};
 const planetMoods={0:'happy',1:'sleepy',2:'wink',3:'love',4:'brave',5:'wow',6:'brave',7:'wink',8:'sleepy',9:'wow',16:'smile'};
@@ -35,7 +35,6 @@ export function describe(el,birth){
   if(event)kicker=year+' · '+small.split(' · ')[0];else{kicker=year+' · '+title;title=small.split(' · ')[0]}
  }
  else if(el.id==='cityReading'){figure='pin';tone='air';mood='wow';kicker=T('Bana iyi gelen şehirler','Cities and me')}
- else if(el.classList.contains('syncTop')){figure='heart';tone='love';mood='love';kicker=el.dataset.kicker||T('Harita uyumu','Chart compatibility')}
  return {title,kicker,text,figure,tone,mood};
 }
 const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>';
